@@ -1,0 +1,2953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory Monitoring Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              red: '#D62828',
+              redDark: '#991B1B',
+              redTint: '#FEE2E2',
+              redSoft: '#FEF2F2',
+              grayBg: '#F8F9FA',
+              grayCard: '#F3F4F6',
+              grayBorder: '#E5E7EB',
+              grayLine: '#D1D5DB',
+              grayMuted: '#9CA3AF',
+              grayText: '#6B7280',
+              grayDark: '#374151',
+              grayCharcoal: '#1F2937',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #F8F9FA;
+      color: #1F2937;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3F4F6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D1D5DB;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9CA3AF;
+    }
+    .table-scroll-wrapper {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 68vh;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+    .table-scroll-wrapper table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .table-scroll-wrapper thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #F8F9FA;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    .sticky-col-left {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      background-color: inherit;
+    }
+    thead th.sticky-col-left {
+      z-index: 15;
+      background-color: #F8F9FA;
+    }
+    .sticky-col-right {
+      position: sticky;
+      right: 0;
+      z-index: 5;
+      background-color: inherit;
+      box-shadow: -4px 0 8px -4px rgba(31, 41, 55, 0.08);
+    }
+    thead th.sticky-col-right {
+      z-index: 15;
+      background-color: #F8F9FA;
+    }
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+    }
+    th.sortable:hover {
+      background-color: #E5E7EB;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1F2937]">
+
+  <header id="topAppHeader" class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-[#E5E7EB]">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            
+            <button id="mobileMenuBtn" type="button" aria-label="Open Navigation"
+              class="lg:hidden p-2 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+
+            <div id="companyLogoContainer" class="flex items-center gap-3 pr-3.5 sm:border-r sm:border-[#E5E7EB] shrink-0" title="Company Logo">
+              <img
+                id="headerBrandLogo"
+                src="img/og-removebg-preview.png"
+                alt="Company Logo"
+                class="h-25 w-auto max-w-[140px] object-contain"
+                onerror="this.style.display='none'; document.getElementById('headerLogoFallback').classList.remove('hidden');"
+              />
+              <div id="headerLogoFallback" class="hidden items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA]">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#D62828]"></span>
+                <span class="text-xs font-extrabold tracking-wide text-[#1F2937]">MUSASHI</span>
+              </div>
+            </div>
+
+            <div>
+              <h1 class="text-sm sm:text-base font-bold tracking-tight text-[#1F2937] mt-0.5">
+                Inventory Monitoring Warehouse
+              </h1>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <div class="flex-1 sm:flex-initial min-w-[165px]">
+            <label for="globalPlantFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+              Plant Location
+            </label>
+            <select id="globalPlantFilter"
+              class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] hover:bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#1F2937] focus:bg-white focus:outline-none focus:border-[#D62828] transition-colors">
+              <option value="ALL">All Plants</option>
+            </select>
+          </div>
+
+          <div class="flex-1 sm:flex-initial min-w-[195px]">
+            <label for="globalWarehouseFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+              Warehouse Category
+            </label>
+            <select id="globalWarehouseFilter"
+              class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] hover:bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#1F2937] focus:bg-white focus:outline-none focus:border-[#D62828] transition-colors">
+              <option value="ALL">All Warehouses</option>
+            </select>
+          </div>
+
+          <div class="self-end flex items-center gap-2">
+            <button id="openSettingsModalBtn" type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs sm:text-sm font-semibold text-[#374151] transition-colors">
+              <svg class="w-4 h-4 text-[#D62828]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>Settings</span>
+            </button>
+            <button id="openExportModalBtn" type="button" disabled
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs sm:text-sm font-semibold text-[#374151] transition-colors disabled:opacity-45 disabled:cursor-not-allowed">
+              <svg class="w-4 h-4 text-[#D62828]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Export</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-2.5 pt-2.5 border-t border-[#F3F4F6] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6B7280]">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <div class="flex items-center gap-1.5">
+            <span id="sapConnectionBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F3F4F6] text-[#374151] border border-[#E5E7EB]">
+              <span id="sapConnectionDot" class="w-1.5 h-1.5 rounded-full bg-[#9CA3AF]"></span>
+              <span id="sapConnectionText">Initializing...</span>
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="font-medium text-[#374151]">Sync:</span>
+            <span id="syncStatusText" class="text-[#6B7280]">Loading internal API configuration...</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 tabular-nums">
+          <div>
+            <span class="text-[#6B7280]">Last Refresh:</span>
+            <span id="lastRefreshText" class="font-medium text-[#374151]">—</span>
+          </div>
+          <div>
+            <span class="text-[#6B7280]">Next (10m):</span>
+            <span id="nextRefreshText" class="font-medium text-[#374151]">—</span>
+          </div>
+          <button id="manualSyncBtn" type="button"
+            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] hover:bg-[#F3F4F6] text-[11px] font-semibold text-[#374151] transition-colors">
+            <svg class="w-3 h-3 text-[#D62828]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Sync Now</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex-1 flex items-start max-w-[1600px] w-full mx-auto">
+
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-[#1F2937]/35 z-40 hidden lg:hidden"></div>
+
+    <aside id="sidebarDrawer"
+      class="fixed lg:sticky top-0 lg:top-[104px] left-0 z-50 lg:z-20 w-60 h-screen lg:h-[calc(100vh-104px)] bg-white border-r border-[#E5E7EB] transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between shrink-0 overflow-y-auto">
+      <div class="p-4">
+        <div class="flex items-center justify-between lg:hidden pb-3 mb-3 border-b border-[#E5E7EB]">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#6B7280]">Navigation</span>
+          <button id="closeMobileMenuBtn" type="button" class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF] px-3 mb-2">
+          Views
+        </div>
+        <nav class="space-y-1" aria-label="Sidebar Navigation">
+          <button type="button" data-nav="overview"
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-[#D62828] text-white transition-colors">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span>Overview</span>
+          </button>
+
+          <button type="button" data-nav="monitoring"
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Inventory Monitoring</span>
+          </button>
+
+          <button type="button" data-nav="analytics"
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <span>Usage Analytics</span>
+          </button>
+
+          <button type="button" data-nav="details"
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+            <span>Material Details</span>
+          </button>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-7 min-w-0 overflow-x-hidden">
+
+      <section id="disconnectedEmptyState" class="bg-white rounded-2xl border border-[#E5E7EB] p-8 sm:p-12">
+        <div class="max-w-xl mx-auto text-center">
+          <div class="inline-flex items-center justify-center px-6 py-4 rounded-2xl bg-[#F8F9FA] border border-[#E5E7EB] mb-5">
+            <img
+              src="img/og-removebg-preview.png"
+              alt="Company Logo"
+              class="h-16 w-auto max-w-[180px] object-contain"
+              onerror="this.style.display='none'; document.getElementById('emptyLogoFallback').classList.remove('hidden');"
+            />
+            <div id="emptyLogoFallback" class="hidden text-lg font-extrabold tracking-wide text-[#1F2937]">
+              MUSASHI
+            </div>
+          </div>
+
+          <div>
+            <span id="emptyStatusPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F3F4F6] text-[#374151] border border-[#E5E7EB]">
+              <span class="w-2 h-2 rounded-full bg-[#D62828]"></span>
+              <span id="emptyStatusPillText">Connection Status: Connecting...</span>
+            </span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-[#1F2937] mt-4">
+            Dashboard Inventory Monitoring Warehouse
+          </h2>
+
+          <div class="mt-6 p-4 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA]">
+            <p id="emptyErrorNote" class="hidden mb-3 text-xs font-medium text-[#D62828]"></p>
+            <button id="retryInternalApiBtn" type="button"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#D62828] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-semibold transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Reload Data from SAP API</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div id="activeDashboardContent" class="hidden space-y-6">
+
+        <div class="bg-white rounded-xl border border-[#E5E7EB] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-medium text-[#6B7280]">Scope:</span>
+            <span id="scopePlantTag" class="px-2.5 py-1 rounded-lg bg-[#F8F9FA] text-[#1F2937] font-semibold border border-[#E5E7EB]">
+              All Plants
+            </span>
+            <span class="text-[#9CA3AF]">/</span>
+            <span id="scopeWarehouseTag" class="px-2.5 py-1 rounded-lg bg-[#F8F9FA] text-[#1F2937] font-semibold border border-[#E5E7EB]">
+              All Warehouses
+            </span>
+            <span id="scopeSchemaTag" class="px-2.5 py-1 rounded-lg bg-[#FEF2F2] text-[#991B1B] font-semibold border border-[#FECACA]">
+              0 Fields Detected
+            </span>
+          </div>
+          <button id="resetGlobalFiltersBtn" type="button"
+            class="text-xs font-semibold text-[#D62828] hover:text-[#991B1B] transition-colors">
+            Reset Filters
+          </button>
+        </div>
+
+        <section id="view-overview" class="view-section space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Total Materials</span>
+                <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiUniqueMaterials" class="text-3xl font-extrabold text-[#1F2937] mt-2.5 tabular-nums">0</div>
+              <p class="text-xs text-[#6B7280] mt-1">Unique material codes</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Inventory Records</span>
+                <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiTotalRecords" class="text-3xl font-extrabold text-[#1F2937] mt-2.5 tabular-nums">0</div>
+              <p class="text-xs text-[#6B7280] mt-1">Total rows from API</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border-2 border-[#D62828] p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#D62828]">Critical Stock</span>
+                <div class="w-8 h-8 rounded-xl bg-[#FEE2E2] flex items-center justify-center text-[#D62828]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiCriticalCount" class="text-3xl font-extrabold text-[#D62828] mt-2.5 tabular-nums">0</div>
+              <p class="text-xs text-[#991B1B] mt-1">&le; Reorder Level</p>
+            </div>
+
+            <div class="bg-[#F3F4F6] rounded-2xl border border-[#D62828] p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#991B1B]">Low Stock Items</span>
+                <div class="w-8 h-8 rounded-xl bg-white border border-[#D62828] flex items-center justify-center text-[#D62828]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiLowCount" class="text-3xl font-extrabold text-[#1F2937] mt-2.5 tabular-nums">0</div>
+              <p class="text-xs text-[#6B7280] mt-1">Approaching Min Stock</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Normal Stock</span>
+                <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiNormalCount" class="text-3xl font-extrabold text-[#374151] mt-2.5 tabular-nums">0</div>
+              <p id="kpiUnclassifiedNote" class="text-xs text-[#6B7280] mt-1">Healthy stock levels</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E5E7EB] p-5 flex flex-col">
+              <div class="mb-4">
+                <h3 class="text-sm font-bold text-[#1F2937]">Stock Health Distribution</h3>
+                <p class="text-xs text-[#6B7280]">Breakdown of inventory records by threshold status</p>
+              </div>
+              <div class="relative flex-1 min-h-[250px] flex items-center justify-center">
+                <canvas id="overviewStatusChart"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E5E7EB] p-5 flex flex-col">
+              <div class="mb-4">
+                <h3 class="text-sm font-bold text-[#1F2937]">Warehouse Stock Condition Matrix</h3>
+                <p class="text-xs text-[#6B7280]">Critical, Low, and Normal item counts across detected warehouses</p>
+              </div>
+              <div class="relative flex-1 min-h-[250px]">
+                <canvas id="overviewWarehouseChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E5E7EB] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-[#1F2937]">Attention Required: Critical &amp; Low Stock Watchlist</h3>
+                <p class="text-xs text-[#6B7280]">Materials at or below Minimum Stock threshold requiring replenishment review</p>
+              </div>
+              <button type="button" data-jump="monitoring"
+                class="px-3.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] hover:bg-[#F3F4F6] text-xs font-semibold text-[#374151] transition-colors">
+                Full Dynamic Table &rarr;
+              </button>
+            </div>
+            <div class="table-scroll-wrapper" style="max-height: 360px;">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-[#F8F9FA] border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                    <th class="py-3 px-4">Plant</th>
+                    <th class="py-3 px-4">Warehouse</th>
+                    <th class="py-3 px-4">Material Code</th>
+                    <th class="py-3 px-4">Material Name</th>
+                    <th class="py-3 px-4 text-right">Current</th>
+                    <th class="py-3 px-4 text-right">Reorder Lvl</th>
+                    <th class="py-3 px-4 text-right">Min Stock</th>
+                    <th class="py-3 px-4 text-right">Lead Time</th>
+                    <th class="py-3 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewWatchlistBody" class="divide-y divide-[#E5E7EB]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-monitoring" class="view-section hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
+              <div>
+                <h2 class="text-base font-bold text-[#1F2937]">Multi-Warehouse Inventory Monitoring (API Field Layout)</h2>
+                <p id="monitoringSchemaSubtitle" class="text-xs text-[#6B7280]">Penempatan dan urutan kolom tabel disesuaikan langsung dengan field dari data API</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="exportFilteredBtn" type="button"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#D62828] hover:bg-[#991B1B] text-white text-xs font-semibold transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span>Export Filtered (.xlsx)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+              <div class="sm:col-span-2">
+                <label for="tableSearchInput" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Search Across All API Fields
+                </label>
+                <div class="relative">
+                  <input id="tableSearchInput" type="text" placeholder="Cari kata kunci di seluruh field data API..."
+                    class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white pl-9 pr-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors" />
+                  <svg class="w-4 h-4 text-[#9CA3AF] absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
+              </div>
+
+              <div>
+                <label for="tableStatusFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Stock Status
+                </label>
+                <select id="tableStatusFilter"
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Critical">Critical</option>
+                  <option value="Low Stock">Low Stock</option>
+                  <option value="Normal">Normal</option>
+                  <option value="Unclassified">Unclassified</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="tableCategoryFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Material Category
+                </label>
+                <select id="tableCategoryFilter"
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                  <option value="ALL">All Categories</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-4 border border-[#E5E7EB] rounded-xl overflow-hidden bg-white">
+              <div class="px-3.5 py-2 bg-[#F8F9FA] border-b border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#6B7280]">
+                <span>Geser tabel ke kanan/kiri untuk melihat seluruh field API</span>
+                <span id="tableColumnCounter" class="font-semibold text-[#374151] tabular-nums">0 Field API</span>
+              </div>
+              <div class="table-scroll-wrapper">
+                <table class="text-left text-xs">
+                  <thead id="monitoringTableHead"></thead>
+                  <tbody id="monitoringTableBody" class="divide-y divide-[#E5E7EB] bg-white"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7280]">
+              <div id="paginationSummary" class="tabular-nums">Showing 0 to 0 of 0 entries</div>
+              <div class="flex items-center gap-2">
+                <label for="pageSizeSelect" class="text-[#6B7280]">Rows:</label>
+                <select id="pageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]">
+                  <option value="10">10</option>
+                  <option value="20" selected>20</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+                <button id="prevPageBtn" type="button"
+                  class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] font-semibold text-[#374151] disabled:opacity-40">
+                  Previous
+                </button>
+                <span id="pageIndicator" class="px-2 font-semibold text-[#1F2937] tabular-nums">Page 1 of 1</span>
+                <button id="nextPageBtn" type="button"
+                  class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] font-semibold text-[#374151] disabled:opacity-40">
+                  Next
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-analytics" class="view-section hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[#E5E7EB]">
+              <div>
+                <h2 class="text-base font-bold text-[#1F2937]">Historical &amp; Current Material Usage Analytics</h2>
+                <p class="text-xs text-[#6B7280]">Multi-year consumption trends preserved across fiscal years (2024–2026)</p>
+              </div>
+              <button id="resetAnalyticsFiltersBtn" type="button"
+                class="px-3.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] hover:bg-[#F3F4F6] text-xs font-semibold text-[#374151] transition-colors">
+                Reset Filters
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label for="analyticsYearFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Fiscal Year
+                </label>
+                <select id="analyticsYearFilter"
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                  <option value="2026" selected>2026 (Current Year)</option>
+                  <option value="2025">2025 (Archived)</option>
+                  <option value="2024">2024 (Archived)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="analyticsMonthFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Month Scope
+                </label>
+                <select id="analyticsMonthFilter"
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                  <option value="ALL">All Months (Full Year)</option>
+                  <option value="0">January</option>
+                  <option value="1">February</option>
+                  <option value="2">March</option>
+                  <option value="3">April</option>
+                  <option value="4">May</option>
+                  <option value="5">June</option>
+                  <option value="6">July</option>
+                  <option value="7">August</option>
+                  <option value="8">September</option>
+                  <option value="9">October</option>
+                  <option value="10">November</option>
+                  <option value="11">December</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="analyticsCategoryFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Material Category
+                </label>
+                <select id="analyticsCategoryFilter"
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                  <option value="ALL">All Categories</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="analyticsMaterialFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Specific Material Code
+                </label>
+                <select id="analyticsMaterialFilter"
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                  <option value="ALL">All Materials</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">1. Monthly Material Usage Trend</h3>
+                <p id="chart1Subtitle" class="text-xs text-[#6B7280]">Selected year monthly consumption trajectory vs prior year</p>
+              </div>
+              <div class="h-[280px]">
+                <canvas id="chartMonthlyTrend"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">2. Year-over-Year Usage Comparison</h3>
+                <p class="text-xs text-[#6B7280]">Preserved annual totals (2024 vs 2025 vs 2026)</p>
+              </div>
+              <div class="h-[280px]">
+                <canvas id="chartYoYComparison"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">3. Top 10 Most Frequently Used Materials</h3>
+                <p class="text-xs text-[#6B7280]">Ranked by active withdrawal frequency &amp; replenishment velocity</p>
+              </div>
+              <div class="h-[310px]">
+                <canvas id="chartTopFrequent"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">4. Highest Material Consumption (Total Units)</h3>
+                <p class="text-xs text-[#6B7280]">Top materials ranked by cumulative unit volume consumed</p>
+              </div>
+              <div class="h-[310px]">
+                <canvas id="chartHighestConsumption"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">5. Consumption by Warehouse</h3>
+                <p class="text-xs text-[#6B7280]">Share across detected warehouses</p>
+              </div>
+              <div class="h-[270px]">
+                <canvas id="chartByWarehouse"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-3 bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">6. Consumption by Plant</h3>
+                <p class="text-xs text-[#6B7280]">Share across detected plants</p>
+              </div>
+              <div class="h-[270px]">
+                <canvas id="chartByPlant"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">7. Monthly Comparison Between Plants</h3>
+                <p class="text-xs text-[#6B7280]">Plant-by-plant monthly consumption curve</p>
+              </div>
+              <div class="h-[270px]">
+                <canvas id="chartPlantMonthlyCompare"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-details" class="view-section hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold text-[#1F2937]">Material Master &amp; Full API Field Inspection</h2>
+                <p class="text-xs text-[#6B7280]">Inspect stock parameters, all raw JSON attributes from API, and multi-year consumption</p>
+              </div>
+              <div class="w-full sm:w-80">
+                <label for="detailMaterialSelector" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Select Material / Row
+                </label>
+                <select id="detailMaterialSelector"
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                </select>
+              </div>
+            </div>
+
+            <div id="materialDetailHeaderCard" class="mt-5 p-4 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Material Code / ID</div>
+                <div id="detailMatCode" class="text-base font-extrabold text-[#D62828] mt-0.5 tabular-nums">—</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Material Description</div>
+                <div id="detailMatName" class="text-sm font-bold text-[#1F2937] mt-0.5">—</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Category</div>
+                <div id="detailMatCategory" class="text-sm font-semibold text-[#374151] mt-0.5">—</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Combined Available Stock</div>
+                <div id="detailTotalStock" class="text-base font-extrabold text-[#1F2937] mt-0.5 tabular-nums">0 Units</div>
+              </div>
+            </div>
+
+            <div class="mt-5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#6B7280] mb-3">
+                Storage Locations &amp; Complete API Field Attributes
+              </h3>
+              <div id="detailLocationsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <div class="mt-6 pt-5 border-t border-[#E5E7EB]">
+              <h3 class="text-sm font-bold text-[#1F2937] mb-1">Multi-Year Monthly Consumption Profile (2024–2026)</h3>
+              <p class="text-xs text-[#6B7280] mb-4">Aggregated usage across visible plants &amp; warehouses for the selected material</p>
+              <div class="h-[270px]">
+                <canvas id="materialDetailChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <div id="stockSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1F2937]/45 p-4">
+    <div class="bg-white rounded-2xl border border-[#E5E7EB] max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-[#D62828]">STOCK RULES &amp; CHECKLIST</span>
+          <h3 class="text-base font-bold text-[#1F2937]">Pengaturan Minimal, Max &amp; Normal Stock per Jenis Barang</h3>
+          <p class="text-xs text-[#6B7280] mt-0.5">Centang jenis barang (Category) yang ingin diatur, tentukan nilai Min/Max/Normal, lalu simpan untuk mengaktifkan status stok.</p>
+        </div>
+        <button id="closeSettingsModalBtn" type="button" class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <div class="p-4 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#374151]">
+              1. Pilih Jenis Barang (Sistem Ceklis)
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="selectAllCategoriesBtn" type="button"
+                class="px-2.5 py-1 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[11px] font-semibold text-[#374151]">
+                Centang Semua
+              </button>
+              <button id="clearAllCategoriesBtn" type="button"
+                class="px-2.5 py-1 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[11px] font-semibold text-[#6B7280]">
+                Hapus Ceklis
+              </button>
+            </div>
+          </div>
+
+          <div id="categoryChecklistContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
+            <div class="text-xs text-[#6B7280] col-span-2">Memuat daftar jenis barang dari SAP API...</div>
+          </div>
+
+          <div class="pt-3 border-t border-[#E5E7EB]">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#374151] mb-2.5">
+              2. Atur Nilai Minimal, Max &amp; Normal Stock
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label for="cfgMinStockInput" class="block text-[11px] font-semibold text-[#374151] mb-1">
+                  Minimal Stock
+                </label>
+                <input id="cfgMinStockInput" type="number" min="0" step="1" placeholder="Contoh: 20"
+                  class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] tabular-nums" />
+                <span class="text-[10px] text-[#6B7280]">Batas bawah stok</span>
+              </div>
+
+              <div>
+                <label for="cfgMaxStockInput" class="block text-[11px] font-semibold text-[#374151] mb-1">
+                  Max Stock
+                </label>
+                <input id="cfgMaxStockInput" type="number" min="0" step="1" placeholder="Contoh: 100"
+                  class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] tabular-nums" />
+                <span class="text-[10px] text-[#6B7280]">Kapasitas maks stok</span>
+              </div>
+
+              <div>
+                <label for="cfgNormalStockInput" class="block text-[11px] font-semibold text-[#374151] mb-1">
+                  Normal Stock (Target)
+                </label>
+                <input id="cfgNormalStockInput" type="number" min="0" step="1" placeholder="Contoh: 60"
+                  class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] tabular-nums" />
+                <span class="text-[10px] text-[#6B7280]">Acuan stok normal</span>
+              </div>
+
+              <div>
+                <label for="cfgReorderInput" class="block text-[11px] font-semibold text-[#374151] mb-1">
+                  Reorder / Critical
+                </label>
+                <input id="cfgReorderInput" type="number" min="0" step="1" placeholder="Auto (50% Min)"
+                  class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] tabular-nums" />
+                <span class="text-[10px] text-[#6B7280]">Opsional (&le; Critical)</span>
+              </div>
+            </div>
+
+            <div class="mt-3 p-3 rounded-lg bg-white border border-[#E5E7EB] text-[11px] text-[#374151] leading-relaxed">
+              <span class="font-bold text-[#D62828]">Logika Aktif:</span>
+              Jika <strong>Current Stock &le; Reorder/Critical</strong> &rarr; <span class="font-bold text-[#D62828]">Critical</span>;
+              jika <strong>Current Stock &le; Minimal Stock</strong> &rarr; <span class="font-bold text-[#991B1B]">Low Stock</span>;
+              jika <strong>Current Stock &gt; Minimal Stock</strong> &rarr; <span class="font-bold text-[#374151]">Normal</span> (dengan target referensi <strong>Normal Stock</strong> &amp; batas atas <strong>Max Stock</strong>).
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="resetAllRulesBtn" type="button"
+              class="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-xs font-semibold text-[#6B7280]">
+              Reset Semua Rule
+            </button>
+            <button id="applyCheckedRuleBtn" type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D62828] hover:bg-[#991B1B] text-white text-xs font-semibold transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Terapkan ke Jenis Barang Tercantang</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#374151]">
+              Rule Aktif Tersimpan (<span id="activeRulesCount">0</span>)
+            </h4>
+            <span class="text-[11px] text-[#6B7280]">Tersimpan otomatis di browser</span>
+          </div>
+          <div id="activeRulesList" class="border border-[#E5E7EB] rounded-xl divide-y divide-[#E5E7EB] bg-white">
+            <div class="p-4 text-center text-xs text-[#6B7280]">Belum ada rule jenis barang yang diaktifkan.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-[#E5E7EB] bg-[#F8F9FA] flex items-center justify-end gap-2.5">
+        <button id="closeSettingsFooterBtn" type="button"
+          class="px-4 py-2 rounded-xl bg-[#1F2937] hover:bg-[#374151] text-white text-xs sm:text-sm font-semibold transition-colors">
+          Selesai &amp; Perbarui Dashboard
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1F2937]/45 p-4">
+    <div class="bg-white rounded-2xl border border-[#E5E7EB] max-w-lg w-full p-5 sm:p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+        <div>
+          <h3 class="text-base font-bold text-[#1F2937]">Export Inventory &amp; Usage Report (.xlsx)</h3>
+          <p class="text-xs text-[#6B7280]">Exports preserve all detected API column headers &amp; row values</p>
+        </div>
+        <button id="closeExportModalBtn" type="button" class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="exportReportType" class="block text-xs font-bold uppercase tracking-wider text-[#374151] mb-1.5">
+            Select Report Type
+          </label>
+          <select id="exportReportType"
+            class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2.5 text-sm font-medium text-[#1F2937] focus:bg-white focus:outline-none focus:border-[#D62828]">
+            <option value="FILTERED">Filtered Inventory Data (All API Columns + Current Filters)</option>
+            <option value="ALL">All Inventory Data (Complete API Dataset)</option>
+            <option value="PLANT">Plant-Specific Inventory Report (Respects Plant Filter)</option>
+            <option value="WAREHOUSE">Warehouse-Specific Inventory Report (Respects Warehouse Filter)</option>
+            <option value="HISTORICAL">Historical Usage Report (2024–2026 Monthly Breakdown)</option>
+            <option value="CONSUMPTION">Material Consumption Ranking Report</option>
+          </select>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] text-xs space-y-1">
+          <div class="flex justify-between">
+            <span class="text-[#6B7280]">Active Plant Filter:</span>
+            <span id="exportMetaPlant" class="font-semibold text-[#1F2937]">All Plants</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#6B7280]">Active Warehouse Filter:</span>
+            <span id="exportMetaWarehouse" class="font-semibold text-[#1F2937]">All Warehouses</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#6B7280]">Data Source:</span>
+            <span id="exportMetaSource" class="font-semibold text-[#1F2937]">Internal SAP API</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-end gap-2.5 pt-3 border-t border-[#E5E7EB]">
+        <button id="cancelExportBtn" type="button"
+          class="px-4 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-xs sm:text-sm font-semibold text-[#374151]">
+          Cancel
+        </button>
+        <button id="confirmExportBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D62828] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-semibold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Download Excel (.xlsx)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBanner"
+    class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-[#1F2937] text-white px-4 py-3 rounded-xl shadow-lg border border-[#374151] text-xs sm:text-sm flex items-center gap-2.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-[#D62828] shrink-0"></span>
+    <span id="toastMessage">Notification</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const INTERNAL_API_CONFIG = {
+        endpoint: 'https://sheetlabs.com/WMS/SparepartsWHdata',
+        username: 'murifda25@gmail.com',
+        token: 'd15bdc37-6401-4255-999e-7b10cc6b500a',
+        method: 'GET',
+        timeoutMs: 12000,
+        refreshIntervalMinutes: 10
+        
+      };
+
+      const base64 = {
+        encode(str) {
+          const bytes = new TextEncoder().encode(String(str));
+          let binary = '';
+          for (let i = 0; i < bytes.length; i++) {
+            binary += String.fromCharCode(bytes[i]);
+          }
+          return btoa(binary);
+        }
+      };
+
+      function buildBasicAuthHeader(username, token) {
+        return 'Basic ' + base64.encode(`${username}:${token}`);
+      }
+
+      const STORAGE_STOCK_RULES_KEY = 'sap_dashboard_stock_rules_v1';
+
+      const KNOWN_PLANT_LABELS = {
+        'PLT-CKR': 'Plant Cikarang',
+        'PLT-KRW': 'Plant Karawang'
+      };
+
+      const KNOWN_WAREHOUSE_LABELS = {
+        'WH-ATK': 'Warehouse ATK',
+        'WH-MNT': 'Warehouse Maintenance',
+        'WH-JIG': 'Warehouse Jig',
+        'WH-TLS': 'Warehouse Tools',
+        'WH-OLI': 'Warehouse Oli'
+      };
+
+      const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      function parseNumberSafe(val) {
+        if (typeof val === 'number') return Number.isFinite(val) ? val : null;
+        if (typeof val === 'string') {
+          const cleaned = val.trim().replace(/,/g, '');
+          if (cleaned === '' || !/^[+-]?\d+(\.\d+)?$/.test(cleaned)) return null;
+          const num = Number(cleaned);
+          return Number.isFinite(num) ? num : null;
+        }
+        return null;
+      }
+
+      function formatColumnTitle(key) {
+        return String(key)
+          .replace(/\./g, ' › ')
+          .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+          .replace(/[_-]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .replace(/\b\w/g, ch => ch.toUpperCase());
+      }
+
+      function flattenApiRecord(obj, prefix = '', depth = 0) {
+        const out = {};
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+
+        Object.keys(obj).forEach(k => {
+          const fullKey = prefix ? `${prefix}.${k}` : k;
+          const val = obj[k];
+
+          if (val === null || val === undefined || typeof val !== 'object') {
+            out[fullKey] = val;
+          } else if (Array.isArray(val)) {
+            if (val.length === 0) {
+              out[fullKey] = '[]';
+            } else if (typeof val[0] !== 'object') {
+              out[fullKey] = val.join(', ');
+            }
+          } else if (depth < 2) {
+            const nested = flattenApiRecord(val, fullKey, depth + 1);
+            Object.assign(out, nested);
+          }
+        });
+        return out;
+      }
+
+      function findKeyCaseInsensitive(obj, candidates) {
+        const keys = Object.keys(obj);
+        for (const candidate of candidates) {
+          const found = keys.find(k => k.toLowerCase() === candidate.toLowerCase());
+          if (found && obj[found] !== undefined && obj[found] !== null && String(obj[found]).trim() !== '') {
+            return obj[found];
+          }
+        }
+        for (const candidate of candidates) {
+          const suffix = '.' + candidate.toLowerCase();
+          const found = keys.find(k => k.toLowerCase().endsWith(suffix));
+          if (found && obj[found] !== undefined && obj[found] !== null && String(obj[found]).trim() !== '') {
+            return obj[found];
+          }
+        }
+        return null;
+      }
+
+      function extractArrayFromPayload(payload) {
+        if (Array.isArray(payload)) return payload;
+        if (payload && typeof payload === 'object') {
+          const commonArrayKeys = ['data', 'records', 'items', 'results', 'rows', 'inventory', 'list', 'value', 'entries', 'content'];
+          for (const k of commonArrayKeys) {
+            if (Array.isArray(payload[k])) return payload[k];
+          }
+          let bestArray = null;
+          const scan = (node, depth) => {
+            if (!node || typeof node !== 'object' || depth > 2) return;
+            Object.keys(node).forEach(k => {
+              const val = node[k];
+              if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'object' && !Array.isArray(val[0])) {
+                if (!bestArray || val.length > bestArray.length) bestArray = val;
+              } else if (val && typeof val === 'object' && !Array.isArray(val)) {
+                scan(val, depth + 1);
+              }
+            });
+          };
+          scan(payload, 0);
+          if (bestArray) return bestArray;
+        }
+        return null;
+      }
+
+      function inferApiSchemaAndRoles(flattenedRows, orderedFields) {
+        const sample = flattenedRows.slice(0, Math.min(flattenedRows.length, 60));
+        const totalSample = Math.max(1, sample.length);
+
+        const stats = orderedFields.map((field, index) => {
+          const lower = field.toLowerCase();
+          const leafName = lower.split('.').pop();
+          const values = sample
+            .map(row => row[field])
+            .filter(v => v !== null && v !== undefined && String(v).trim() !== '');
+
+          const numericCount = values.filter(v => parseNumberSafe(v) !== null).length;
+          const isMostlyNumeric = values.length > 0 && (numericCount / values.length) >= 0.7;
+
+          const uniqueValues = new Set(values.map(v => String(v).trim()));
+          const uniqueRatio = values.length > 0 ? uniqueValues.size / values.length : 0;
+          const avgLength = values.length > 0
+            ? values.reduce((acc, v) => acc + String(v).length, 0) / values.length
+            : 0;
+
+          let idScore = 0;
+          if (/^(id|code|kode|no|num|number|key|uuid|sku|matnr|part_no|part_number|item_id|item_code)$/.test(leafName) ||
+              /(^|[_.-])(id|code|kode|sku|uuid|matnr|nik|nip|nim)([_.-]|$)/.test(leafName)) {
+            idScore += 6;
+          }
+          if (uniqueRatio >= 0.9 && values.length >= 2 && avgLength <= 40) idScore += 4;
+          if (index <= 2) idScore += 1;
+          if (/(plant|wh|warehouse|gudang|cat|kategori|type|tipe|jenis|status|qty|stock|stok|price|harga|total|count|jumlah)/.test(leafName)) {
+            idScore -= 4;
+          }
+
+          let nameScore = 0;
+          if (/^(name|nama|title|judul|label|desc|description|deskripsi|uraian|maktx|item_name|product_name|material_name|full_name)$/.test(leafName) ||
+              /(^|[_.-])(name|nama|title|judul|label|desc|description|deskripsi|uraian|maktx)([_.-]|$)/.test(leafName)) {
+            nameScore += 6;
+          }
+          if (!isMostlyNumeric && avgLength >= 3 && avgLength <= 140 && uniqueRatio >= 0.25) {
+            nameScore += 3;
+          }
+          if (/(plant_name|warehouse_name|nama_plant|nama_gudang|category|kategori|status)/.test(leafName)) {
+            nameScore -= 3;
+          }
+
+          let categoryScore = 0;
+          if (/^(category|kategori|type|tipe|jenis|group|kelompok|class|matkl|divisi|department|dept|unit|role|status|grade)$/.test(leafName) ||
+              /(^|[_.-])(category|kategori|type|tipe|jenis|group|kelompok|class|matkl|divisi|dept)([_.-]|$)/.test(leafName)) {
+            categoryScore += 6;
+          }
+          if (!isMostlyNumeric && uniqueValues.size >= 2 && uniqueValues.size <= Math.max(15, Math.floor(totalSample * 0.45))) {
+            categoryScore += 3;
+          }
+
+          let qtyScore = 0;
+          if (/^(stock|stok|qty|quantity|current_stock|currentstock|available|balance|labst|jumlah|total|count|saldo|volume)$/.test(leafName) ||
+              /(stock|stok|qty|quantity|labst|jumlah|saldo)/.test(leafName)) {
+            qtyScore += 6;
+          }
+          if (isMostlyNumeric && !/(id|code|kode|no|num|year|tahun|min|max|rop|reorder|price|harga|lead)/.test(leafName)) {
+            qtyScore += 2;
+          }
+
+          return {
+            field,
+            isMostlyNumeric,
+            uniqueCount: uniqueValues.size,
+            idScore,
+            nameScore,
+            categoryScore,
+            qtyScore
+          };
+        });
+
+        const bestId = [...stats].sort((a, b) => b.idScore - a.idScore)[0];
+        const idField = (bestId && bestId.idScore > 0) ? bestId.field : (orderedFields[0] || null);
+
+        const bestName = [...stats]
+          .filter(s => s.field !== idField)
+          .sort((a, b) => b.nameScore - a.nameScore)[0];
+        const nameField = (bestName && bestName.nameScore > 0)
+          ? bestName.field
+          : (orderedFields.find(f => f !== idField) || idField);
+
+        const bestCat = [...stats]
+          .filter(s => s.field !== idField && s.field !== nameField)
+          .sort((a, b) => b.categoryScore - a.categoryScore)[0];
+        const categoryField = (bestCat && bestCat.categoryScore > 0) ? bestCat.field : null;
+
+        const bestQty = [...stats]
+          .filter(s => s.field !== idField && s.field !== nameField)
+          .sort((a, b) => b.qtyScore - a.qtyScore)[0];
+        const qtyField = (bestQty && bestQty.qtyScore > 0) ? bestQty.field : null;
+
+        return {
+          idField,
+          nameField,
+          categoryField,
+          qtyField,
+          numericFields: new Set(stats.filter(s => s.isMostlyNumeric).map(s => s.field))
+        };
+      }
+
+      function loadSavedStockRules() {
+        try {
+          const raw = localStorage.getItem(STORAGE_STOCK_RULES_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveStockRulesToStorage(rulesObj) {
+        try {
+          localStorage.setItem(STORAGE_STOCK_RULES_KEY, JSON.stringify(rulesObj));
+        } catch (e) {
+        }
+      }
+
+      function getEffectiveThresholds(record, rulesMap = {}) {
+        const catRule = rulesMap[record.materialCategory];
+        const curStock = parseNumberSafe(record.currentStock);
+
+        let minStock = parseNumberSafe(record.minimumStock);
+        let maxStock = parseNumberSafe(record.maximumStock);
+        let normalStock = parseNumberSafe(record.normalStock);
+        let reorderLevel = parseNumberSafe(record.reorderLevel);
+
+        let ruleApplied = false;
+        if (catRule) {
+          ruleApplied = true;
+          if (parseNumberSafe(catRule.minStock) !== null) minStock = parseNumberSafe(catRule.minStock);
+          if (parseNumberSafe(catRule.maxStock) !== null) maxStock = parseNumberSafe(catRule.maxStock);
+          if (parseNumberSafe(catRule.normalStock) !== null) normalStock = parseNumberSafe(catRule.normalStock);
+          if (parseNumberSafe(catRule.reorderLevel) !== null) {
+            reorderLevel = parseNumberSafe(catRule.reorderLevel);
+          } else if (minStock !== null) {
+            reorderLevel = Math.floor(minStock * 0.5);
+          }
+        }
+
+        if (reorderLevel === null && minStock !== null) {
+          reorderLevel = Math.floor(minStock * 0.5);
+        }
+
+        return {
+          currentStock: curStock,
+          minStock,
+          maxStock,
+          normalStock,
+          reorderLevel,
+          ruleApplied
+        };
+      }
+
+      const InventoryStatusEngine = {
+        evaluate(record, rulesMap = {}) {
+          const eff = getEffectiveThresholds(record, rulesMap);
+          if (
+            eff.currentStock === null ||
+            eff.minStock === null ||
+            eff.reorderLevel === null
+          ) {
+            return 'Unclassified';
+          }
+          if (eff.currentStock <= eff.reorderLevel) {
+            return 'Critical';
+          }
+          if (eff.currentStock <= eff.minStock) {
+            return 'Low Stock';
+          }
+          return 'Normal';
+        }
+      };
+
+      class SapApiDataProvider {
+        constructor(config) {
+          this.sourceType = 'SAP_API';
+          this.config = config;
+        }
+
+        async fetchInventoryRecords() {
+          const endpoint = (this.config.endpoint || '').trim();
+          if (!endpoint) throw new Error('Endpoint API belum dikonfigurasi');
+
+          const username = this.config.username || '';
+          const token = this.config.token || '';
+
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), this.config.timeoutMs || 12000);
+
+          try {
+            const response = await fetch(endpoint, {
+              method: this.config.method || 'GET',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': buildBasicAuthHeader(username, token)
+              },
+              signal: controller.signal
+            });
+
+            if (response.status !== 200) {
+              throw new Error(`Something went wrong (HTTP ${response.status} ${response.statusText || ''})`.trim());
+            }
+
+            const payload = await response.json();
+            console.log(payload);
+
+            const rawList = extractArrayFromPayload(payload);
+
+            if (!rawList || rawList.length === 0) {
+              throw new Error('Respons JSON kosong atau tidak berisi array data');
+            }
+
+            const flattenedList = rawList.map(row => flattenApiRecord(row));
+
+            const orderedFieldList = [];
+            const seenFields = new Set();
+
+            flattenedList.forEach(flatRow => {
+              Object.keys(flatRow).forEach(k => {
+                if (!seenFields.has(k)) {
+                  seenFields.add(k);
+                  orderedFieldList.push(k);
+                }
+              });
+            });
+
+            if (orderedFieldList.length === 0) {
+              throw new Error('Tidak ditemukan field yang valid pada data API');
+            }
+
+            const schemaRoles = inferApiSchemaAndRoles(flattenedList, orderedFieldList);
+            const nowFormatted = formatTimestamp(new Date());
+
+            const records = flattenedList.map((flatItem, idx) => {
+              const origItem = rawList[idx] || {};
+
+              const pCodeVal = findKeyCaseInsensitive(flatItem, [
+                'plantCode', 'plant_code', 'plant', 'werks', 'kode_plant', 'lokasi_plant', 'branch', 'cabang', 'site'
+              ]);
+              const pNameVal = findKeyCaseInsensitive(flatItem, [
+                'plantName', 'plant_name', 'nama_plant', 'branch_name', 'nama_cabang', 'site_name'
+              ]);
+
+              const wCodeVal = findKeyCaseInsensitive(flatItem, [
+                'warehouseCode', 'warehouse_code', 'warehouse', 'lgort', 'gudang', 'kode_gudang', 'sloc', 'location', 'lokasi'
+              ]);
+              const wNameVal = findKeyCaseInsensitive(flatItem, [
+                'warehouseName', 'warehouse_name', 'nama_gudang', 'location_name'
+              ]);
+
+              const rawIdVal = schemaRoles.idField ? flatItem[schemaRoles.idField] : null;
+              const mCodeVal = (rawIdVal !== undefined && rawIdVal !== null && String(rawIdVal).trim() !== '')
+                ? rawIdVal
+                : findKeyCaseInsensitive(flatItem, [
+                    'id', 'code', 'kode', 'materialCode', 'material_code', 'matnr', 'sku', 'part_number', 'no'
+                  ]);
+
+              const rawNameVal = schemaRoles.nameField ? flatItem[schemaRoles.nameField] : null;
+              const mNameVal = (rawNameVal !== undefined && rawNameVal !== null && String(rawNameVal).trim() !== '')
+                ? rawNameVal
+                : findKeyCaseInsensitive(flatItem, [
+                    'name', 'nama', 'title', 'judul', 'label', 'description', 'deskripsi', 'materialName', 'material_name', 'maktx'
+                  ]);
+
+              const rawCatVal = schemaRoles.categoryField ? flatItem[schemaRoles.categoryField] : null;
+              const mCatVal = (rawCatVal !== undefined && rawCatVal !== null && String(rawCatVal).trim() !== '')
+                ? rawCatVal
+                : findKeyCaseInsensitive(flatItem, [
+                    'category', 'kategori', 'type', 'tipe', 'jenis', 'group', 'kelompok', 'materialCategory', 'material_category', 'matkl'
+                  ]);
+
+              const rawQtyVal = schemaRoles.qtyField ? flatItem[schemaRoles.qtyField] : null;
+              const curStockVal = (rawQtyVal !== undefined && rawQtyVal !== null && String(rawQtyVal).trim() !== '')
+                ? rawQtyVal
+                : findKeyCaseInsensitive(flatItem, [
+                    'currentStock', 'current_stock', 'stock', 'qty', 'quantity', 'labst', 'stok', 'jumlah_stok', 'available_stock', 'balance', 'jumlah', 'total'
+                  ]);
+
+              const minStockVal = findKeyCaseInsensitive(flatItem, [
+                'minimumStock', 'minimum_stock', 'min_stock', 'minStock', 'eisbe', 'stok_min', 'min'
+              ]);
+              const maxStockVal = findKeyCaseInsensitive(flatItem, [
+                'maximumStock', 'maximum_stock', 'max_stock', 'maxStock', 'mabst', 'stok_max', 'max'
+              ]);
+              const ropVal = findKeyCaseInsensitive(flatItem, [
+                'reorderLevel', 'reorder_level', 'reorderPoint', 'reorder_point', 'rop', 'minbe'
+              ]);
+              const roqVal = findKeyCaseInsensitive(flatItem, [
+                'reorderQuantity', 'reorder_quantity', 'roq', 'bstmi', 'order_qty'
+              ]);
+              const leadTimeVal = findKeyCaseInsensitive(flatItem, [
+                'leadTimeDays', 'lead_time_days', 'leadTime', 'lead_time', 'plifz'
+              ]);
+              const freqVal = findKeyCaseInsensitive(flatItem, [
+                'usageFrequency', 'usage_frequency', 'frequency', 'frekuensi'
+              ]);
+              const updatedVal = findKeyCaseInsensitive(flatItem, [
+                'lastUpdated', 'last_updated', 'updated_at', 'updatedAt', 'timestamp', 'date', 'tanggal', 'created_at'
+              ]);
+
+              const pCode = pCodeVal !== null ? String(pCodeVal) : 'ALL-PLANTS';
+              const pName = pNameVal !== null ? String(pNameVal) : (KNOWN_PLANT_LABELS[pCode] || pCode);
+
+              const wCode = wCodeVal !== null ? String(wCodeVal) : 'ALL-WAREHOUSES';
+              const wName = wNameVal !== null ? String(wNameVal) : (KNOWN_WAREHOUSE_LABELS[wCode] || wCode);
+
+              const mCode = mCodeVal !== null ? String(mCodeVal) : `ROW-${idx + 1}`;
+              const mName = mNameVal !== null ? String(mNameVal) : mCode;
+              const mCat = mCatVal !== null ? String(mCatVal) : 'General';
+
+              const curStockNum = parseNumberSafe(curStockVal) ?? 0;
+              const minStockNum = parseNumberSafe(minStockVal);
+              const maxStockNum = parseNumberSafe(maxStockVal);
+              const ropNum = parseNumberSafe(ropVal);
+              const roqNum = parseNumberSafe(roqVal);
+              const leadTimeNum = parseNumberSafe(leadTimeVal) ?? 0;
+              const freqNum = parseNumberSafe(freqVal) ?? 0;
+
+              const mUsage = origItem.monthlyUsage || origItem.monthly_usage || {
+                2024: Array(12).fill(0),
+                2025: Array(12).fill(0),
+                2026: Array(12).fill(0)
+              };
+
+              return {
+                _rowIndex: idx,
+                _raw: { ...flatItem },
+                plantCode: pCode,
+                plantName: pName,
+                warehouseCode: wCode,
+                warehouseName: wName,
+                materialCode: mCode,
+                materialName: mName,
+                materialCategory: mCat,
+                currentStock: curStockNum,
+                minimumStock: minStockNum,
+                maximumStock: maxStockNum,
+                reorderLevel: ropNum,
+                reorderQuantity: roqNum,
+                leadTimeDays: leadTimeNum,
+                usageFrequency: freqNum,
+                monthlyUsage: {
+                  2024: Array.isArray(mUsage[2024]) ? mUsage[2024].map(v => Number(v) || 0) : Array(12).fill(0),
+                  2025: Array(12).fill(0),
+                  2026: Array.isArray(mUsage[2026]) ? mUsage[2026].map(v => Number(v) || 0) : Array(12).fill(0)
+                },
+                currentYearUsage: Array.isArray(mUsage[2026])
+                  ? mUsage[2026].reduce((a, b) => a + (Number(b) || 0), 0)
+                  : 0,
+                lastUpdated: updatedVal !== null ? String(updatedVal) : nowFormatted
+              };
+            });
+
+            return { records, dynamicColumns: orderedFieldList, schemaRoles };
+          } catch (error) {
+            console.error(error);
+            throw error;
+          } finally {
+            clearTimeout(timeoutId);
+          }
+        }
+      }
+
+      const state = {
+        isConnected: false,
+        stockRules: loadSavedStockRules(),
+        activeNav: 'overview',
+        plantFilter: 'ALL',
+        warehouseFilter: 'ALL',
+        dynamicColumns: [],
+        schemaRoles: { idField: null, nameField: null, categoryField: null, qtyField: null, numericFields: new Set() },
+        records: [],
+        plantOptionsMap: new Map(),
+        warehouseOptionsMap: new Map(),
+        tableSearch: '',
+        tableStatus: 'ALL',
+        tableCategory: 'ALL',
+        sortColumn: 'status',
+        sortDirection: 'asc',
+        currentPage: 1,
+        pageSize: 20,
+        analyticsYear: 2026,
+        analyticsMonth: 'ALL',
+        analyticsCategory: 'ALL',
+        analyticsMaterial: 'ALL',
+        selectedDetailMaterial: '',
+        lastRefreshDate: null,
+        nextRefreshDate: null,
+        refreshIntervalMs: (INTERNAL_API_CONFIG.refreshIntervalMinutes || 10) * 60 * 1000,
+        refreshTimerId: null
+      };
+
+      const sapProvider = new SapApiDataProvider(INTERNAL_API_CONFIG);
+      const charts = {};
+
+      function formatTimestamp(dateObj) {
+        if (!dateObj) return '—';
+        const pad = n => String(n).padStart(2, '0');
+        return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())} ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())} WIB`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toastBanner');
+        const text = document.getElementById('toastMessage');
+        text.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(toast._timeout);
+        toast._timeout = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 4000);
+      }
+
+      function updateStickySidebarOffset() {
+        const header = document.getElementById('topAppHeader');
+        const sidebar = document.getElementById('sidebarDrawer');
+        if (!header || !sidebar) return;
+        const headerHeight = header.offsetHeight || 104;
+        if (window.innerWidth >= 1024) {
+          sidebar.style.top = `${headerHeight}px`;
+          sidebar.style.height = `calc(100vh - ${headerHeight}px)`;
+        } else {
+          sidebar.style.top = '0px';
+          sidebar.style.height = '100vh';
+        }
+      }
+
+      function getStatusBadgeHTML(status) {
+        if (status === 'Critical') {
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#D62828] text-white">
+                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span>Critical
+                  </span>`;
+        }
+        if (status === 'Low Stock') {
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#F3F4F6] text-[#991B1B] border border-[#D62828]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#D62828]"></span>Low Stock
+                  </span>`;
+        }
+        if (status === 'Normal') {
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-[#E5E7EB] text-[#374151]">
+                    Normal
+                  </span>`;
+        }
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-white text-[#6B7280] border border-dashed border-[#9CA3AF]">
+                  Unclassified
+                </span>`;
+      }
+
+      function getGlobalFilteredRecords() {
+        return state.records.filter(rec => {
+          const matchPlant = state.plantFilter === 'ALL' || rec.plantCode === state.plantFilter;
+          const matchWh = state.warehouseFilter === 'ALL' || rec.warehouseCode === state.warehouseFilter;
+          return matchPlant && matchWh;
+        });
+      }
+
+      async function syncFromInternalApi(options = { silentSuccessToast: false }) {
+        const emptyState = document.getElementById('disconnectedEmptyState');
+        const activeContent = document.getElementById('activeDashboardContent');
+        const sapBadge = document.getElementById('sapConnectionBadge');
+        const sapDot = document.getElementById('sapConnectionDot');
+        const sapText = document.getElementById('sapConnectionText');
+        const syncStatusText = document.getElementById('syncStatusText');
+        const exportBtn = document.getElementById('openExportModalBtn');
+        const emptyErrorNote = document.getElementById('emptyErrorNote');
+        const emptyStatusPillText = document.getElementById('emptyStatusPillText');
+
+        sapBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F3F4F6] text-[#374151] border border-[#D1D5DB]';
+        sapDot.className = 'w-2 h-2 rounded-full bg-[#D62828] animate-pulse';
+        sapText.textContent = 'Syncing...';
+        syncStatusText.textContent = 'Fetching data';
+        emptyErrorNote.classList.add('hidden');
+        updateStickySidebarOffset();
+
+        try {
+          const { records, dynamicColumns, schemaRoles } = await sapProvider.fetchInventoryRecords();
+
+          state.isConnected = true;
+          state.dynamicColumns = dynamicColumns;
+          state.schemaRoles = schemaRoles;
+          state.records = records.map(r => ({
+            ...r,
+            status: InventoryStatusEngine.evaluate(r, state.stockRules)
+          }));
+
+          emptyState.classList.add('hidden');
+          activeContent.classList.remove('hidden');
+          exportBtn.disabled = false;
+
+          sapBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F3F4F6] text-[#1F2937] border border-[#374151]';
+          sapDot.className = 'w-2 h-2 rounded-full bg-[#1F2937]';
+          sapText.textContent = 'Connected';
+          syncStatusText.textContent = `Synchronized — ${dynamicColumns.length} fields, ${state.records.length} rows`;
+
+          const now = new Date();
+          const next = new Date(now.getTime() + state.refreshIntervalMs);
+          state.lastRefreshDate = now;
+          state.nextRefreshDate = next;
+          document.getElementById('lastRefreshText').textContent = `${formatTimestamp(now)}`;
+          document.getElementById('nextRefreshText').textContent = formatTimestamp(next);
+
+          populateFilterDropdownOptions();
+          startAutoRefreshScheduler();
+          renderAllViews();
+          updateStickySidebarOffset();
+
+          if (!options.silentSuccessToast) {
+            showToast(`Data API diperbarui (${dynamicColumns.length} field, ${state.records.length} baris).`);
+          }
+          return true;
+        } catch (err) {
+          state.isConnected = false;
+          stopAutoRefreshScheduler();
+          state.records = [];
+          state.dynamicColumns = [];
+
+          activeContent.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          exportBtn.disabled = true;
+
+          sapBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEE2E2] text-[#991B1B] border border-[#D62828]';
+          sapDot.className = 'w-2 h-2 rounded-full bg-[#D62828]';
+          sapText.textContent = 'Connection Failed';
+          syncStatusText.textContent = `Error: ${err.message}`;
+
+          emptyStatusPillText.textContent = `Connection Failed: ${err.message}`;
+          emptyErrorNote.textContent = `Gagal memuat data! ${err.message}. Pastikan server API aktif dan dapat diakses.`;
+          emptyErrorNote.classList.remove('hidden');
+
+          updateStickySidebarOffset();
+          showToast(`Gagal memuat data API: ${err.message}`);
+          return false;
+        }
+      }
+
+      function startAutoRefreshScheduler() {
+        stopAutoRefreshScheduler();
+        state.refreshTimerId = setInterval(() => {
+          syncFromInternalApi({ silentSuccessToast: true });
+        }, state.refreshIntervalMs);
+      }
+
+      function stopAutoRefreshScheduler() {
+        if (state.refreshTimerId) {
+          clearInterval(state.refreshTimerId);
+          state.refreshTimerId = null;
+        }
+      }
+
+      function populateFilterDropdownOptions() {
+        const plantMap = new Map();
+        state.records.forEach(r => {
+          if (!plantMap.has(r.plantCode)) {
+            plantMap.set(r.plantCode, r.plantName);
+          }
+        });
+        state.plantOptionsMap = plantMap;
+        const plantSelect = document.getElementById('globalPlantFilter');
+        plantSelect.innerHTML = '<option value="ALL">All Plants</option>' +
+          [...plantMap.entries()]
+            .sort((a, b) => a[1].localeCompare(b[1]))
+            .map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(name)}</option>`)
+            .join('');
+        if (!plantMap.has(state.plantFilter)) state.plantFilter = 'ALL';
+        plantSelect.value = state.plantFilter;
+
+        const whMap = new Map();
+        state.records.forEach(r => {
+          if (!whMap.has(r.warehouseCode)) {
+            whMap.set(r.warehouseCode, r.warehouseName);
+          }
+        });
+        state.warehouseOptionsMap = whMap;
+        const whSelect = document.getElementById('globalWarehouseFilter');
+        whSelect.innerHTML = '<option value="ALL">All Warehouses</option>' +
+          [...whMap.entries()]
+            .sort((a, b) => a[1].localeCompare(b[1]))
+            .map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(name)}</option>`)
+            .join('');
+        if (!whMap.has(state.warehouseFilter)) state.warehouseFilter = 'ALL';
+        whSelect.value = state.warehouseFilter;
+
+        const categories = [...new Set(state.records.map(r => r.materialCategory))].sort();
+        const tableCatSelect = document.getElementById('tableCategoryFilter');
+        tableCatSelect.innerHTML = '<option value="ALL">All Categories</option>' +
+          categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+        const analyticsCatSelect = document.getElementById('analyticsCategoryFilter');
+        analyticsCatSelect.innerHTML = '<option value="ALL">All Categories</option>' +
+          categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+        const uniqueMaterialsMap = new Map();
+        state.records.forEach(r => {
+          if (!uniqueMaterialsMap.has(r.materialCode)) {
+            uniqueMaterialsMap.set(r.materialCode, r.materialName);
+          }
+        });
+        const uniqueMaterials = [...uniqueMaterialsMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+
+        const analyticsMatSelect = document.getElementById('analyticsMaterialFilter');
+        analyticsMatSelect.innerHTML = '<option value="ALL">All Materials</option>' +
+          uniqueMaterials.map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(code)} — ${escapeHtml(name)}</option>`).join('');
+
+        const detailMatSelect = document.getElementById('detailMaterialSelector');
+        detailMatSelect.innerHTML = uniqueMaterials
+          .map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(code)} — ${escapeHtml(name)}</option>`)
+          .join('');
+        if (uniqueMaterials.length > 0 && !uniqueMaterialsMap.has(state.selectedDetailMaterial)) {
+          state.selectedDetailMaterial = uniqueMaterials[0][0];
+        }
+        detailMatSelect.value = state.selectedDetailMaterial;
+      }
+
+      function renderAllViews() {
+        if (!state.isConnected) return;
+        updateScopeTags();
+        renderOverviewView();
+        renderMonitoringTable();
+        renderAnalyticsView();
+        renderMaterialDetailsView();
+      }
+
+      function recalculateAllRecordStatuses() {
+        state.records = state.records.map(r => ({
+          ...r,
+          status: InventoryStatusEngine.evaluate(r, state.stockRules)
+        }));
+      }
+
+      function renderStockSettingsModal() {
+        const checklistContainer = document.getElementById('categoryChecklistContainer');
+        const rulesListContainer = document.getElementById('activeRulesList');
+        const rulesCountEl = document.getElementById('activeRulesCount');
+
+        const apiCategories = [...new Set(state.records.map(r => r.materialCategory).filter(Boolean))].sort();
+        const ruleKeys = Object.keys(state.stockRules).sort();
+        const allCategories = [...new Set([...apiCategories, ...ruleKeys])].sort();
+
+        rulesCountEl.textContent = String(ruleKeys.length);
+
+        if (allCategories.length === 0) {
+          checklistContainer.innerHTML = `<div class="text-xs text-[#6B7280] col-span-2">Belum ada jenis barang terdeteksi dari SAP API.</div>`;
+        } else {
+          checklistContainer.innerHTML = allCategories.map((cat, idx) => {
+            const hasRule = Boolean(state.stockRules[cat]);
+            const itemCount = state.records.filter(r => r.materialCategory === cat).length;
+            const ruleBadge = hasRule
+              ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#FEE2E2] text-[#991B1B]">Aktif</span>`
+              : `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#F3F4F6] text-[#6B7280]">Default</span>`;
+            return `
+              <label for="catCheck_${idx}" class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${hasRule ? 'border-[#D62828] bg-[#FEF2F2]/60' : 'border-[#E5E7EB] bg-white'} hover:bg-[#F8F9FA] cursor-pointer transition-colors">
+                <span class="flex items-center gap-2 min-w-0">
+                  <input id="catCheck_${idx}" type="checkbox" value="${escapeHtml(cat)}" ${hasRule ? 'checked' : ''}
+                    class="stock-category-checkbox w-4 h-4 rounded border-[#D1D5DB] text-[#D62828] focus:ring-[#D62828] accent-[#D62828] shrink-0" />
+                  <span class="text-xs font-semibold text-[#1F2937] truncate">${escapeHtml(cat)}</span>
+                  <span class="text-[10px] text-[#6B7280] tabular-nums shrink-0">(${itemCount})</span>
+                </span>
+                ${ruleBadge}
+              </label>
+            `;
+          }).join('');
+        }
+
+        if (ruleKeys.length === 0) {
+          rulesListContainer.innerHTML = `<div class="p-4 text-center text-xs text-[#6B7280]">Belum ada rule jenis barang yang diaktifkan.</div>`;
+        } else {
+          rulesListContainer.innerHTML = ruleKeys.map(cat => {
+            const rule = state.stockRules[cat];
+            const minTxt = rule.minStock !== null && rule.minStock !== undefined ? rule.minStock : '—';
+            const maxTxt = rule.maxStock !== null && rule.maxStock !== undefined ? rule.maxStock : '—';
+            const normTxt = rule.normalStock !== null && rule.normalStock !== undefined ? rule.normalStock : '—';
+            const ropTxt = rule.reorderLevel !== null && rule.reorderLevel !== undefined ? rule.reorderLevel : 'Auto';
+            return `
+              <div class="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                <div>
+                  <div class="font-bold text-[#1F2937]">${escapeHtml(cat)}</div>
+                  <div class="flex flex-wrap items-center gap-2 mt-1 tabular-nums text-[11px]">
+                    <span class="px-2 py-0.5 rounded bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] font-semibold">Min: ${minTxt}</span>
+                    <span class="px-2 py-0.5 rounded bg-[#F3F4F6] text-[#1F2937] border border-[#E5E7EB] font-semibold">Max: ${maxTxt}</span>
+                    <span class="px-2 py-0.5 rounded bg-[#F8F9FA] text-[#374151] border border-[#D1D5DB] font-semibold">Normal: ${normTxt}</span>
+                    <span class="px-2 py-0.5 rounded bg-white text-[#6B7280] border border-[#E5E7EB]">Critical &le; ${ropTxt}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" data-load-rule="${escapeHtml(cat)}"
+                    class="load-rule-btn px-2.5 py-1 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[11px] font-semibold text-[#374151]">
+                    Edit
+                  </button>
+                  <button type="button" data-delete-rule="${escapeHtml(cat)}"
+                    class="delete-rule-btn px-2.5 py-1 rounded-lg border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[11px] font-semibold text-[#991B1B]">
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function openStockSettingsModal() {
+        renderStockSettingsModal();
+        const modal = document.getElementById('stockSettingsModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeStockSettingsModal() {
+        const modal = document.getElementById('stockSettingsModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function updateScopeTags() {
+        const pLabel = state.plantFilter === 'ALL'
+          ? 'All Plants'
+          : (state.plantOptionsMap.get(state.plantFilter) || state.plantFilter);
+        const wLabel = state.warehouseFilter === 'ALL'
+          ? 'All Warehouses'
+          : (state.warehouseOptionsMap.get(state.warehouseFilter) || state.warehouseFilter);
+        document.getElementById('scopePlantTag').textContent = pLabel;
+        document.getElementById('scopeWarehouseTag').textContent = wLabel;
+        document.getElementById('scopeSchemaTag').textContent =
+          `${state.dynamicColumns.length} API Fields • ${state.records.length} Rows`;
+      }
+
+      function renderOverviewView() {
+        const filtered = getGlobalFilteredRecords();
+
+        const uniqueMaterialCodes = new Set(filtered.map(r => r.materialCode));
+        const totalRecords = filtered.length;
+        const criticalCount = filtered.filter(r => r.status === 'Critical').length;
+        const lowCount = filtered.filter(r => r.status === 'Low Stock').length;
+        const normalCount = filtered.filter(r => r.status === 'Normal').length;
+        const unclassifiedCount = filtered.filter(r => r.status === 'Unclassified').length;
+
+        document.getElementById('kpiUniqueMaterials').textContent = uniqueMaterialCodes.size.toLocaleString();
+        document.getElementById('kpiTotalRecords').textContent = totalRecords.toLocaleString();
+        document.getElementById('kpiCriticalCount').textContent = criticalCount.toLocaleString();
+        document.getElementById('kpiLowCount').textContent = lowCount.toLocaleString();
+        document.getElementById('kpiNormalCount').textContent = normalCount.toLocaleString();
+        document.getElementById('kpiUnclassifiedNote').textContent =
+          unclassifiedCount > 0
+            ? `Healthy range (+${unclassifiedCount} unclassified)`
+            : 'Healthy stock levels';
+
+        const statusCtx = document.getElementById('overviewStatusChart').getContext('2d');
+        if (charts.overviewStatus) charts.overviewStatus.destroy();
+        charts.overviewStatus = new Chart(statusCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Critical', 'Low Stock', 'Normal', 'Unclassified'],
+            datasets: [{
+              data: [criticalCount, lowCount, normalCount, unclassifiedCount],
+              backgroundColor: ['#D62828', '#991B1B', '#9CA3AF', '#E5E7EB'],
+              borderColor: '#FFFFFF',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  color: '#374151',
+                  font: { family: 'Inter', size: 11, weight: '600' },
+                  padding: 14,
+                  usePointStyle: true
+                }
+              }
+            }
+          }
+        });
+
+        const whKeys = [...state.warehouseOptionsMap.keys()];
+        const whLabels = whKeys.map(k => (state.warehouseOptionsMap.get(k) || k).replace(/^Warehouse\s+/i, ''));
+        const critByWh = whKeys.map(k => filtered.filter(r => r.warehouseCode === k && r.status === 'Critical').length);
+        const lowByWh = whKeys.map(k => filtered.filter(r => r.warehouseCode === k && r.status === 'Low Stock').length);
+        const normByWh = whKeys.map(k => filtered.filter(r => r.warehouseCode === k && r.status === 'Normal').length);
+
+        const whCtx = document.getElementById('overviewWarehouseChart').getContext('2d');
+        if (charts.overviewWarehouse) charts.overviewWarehouse.destroy();
+        charts.overviewWarehouse = new Chart(whCtx, {
+          type: 'bar',
+          data: {
+            labels: whLabels,
+            datasets: [
+              { label: 'Critical', data: critByWh, backgroundColor: '#D62828', borderRadius: 4 },
+              { label: 'Low Stock', data: lowByWh, backgroundColor: '#991B1B', borderRadius: 4 },
+              { label: 'Normal', data: normByWh, backgroundColor: '#9CA3AF', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: {
+                stacked: true,
+                grid: { display: false },
+                ticks: { color: '#374151', font: { family: 'Inter', size: 11, weight: '600' } }
+              },
+              y: {
+                stacked: true,
+                beginAtZero: true,
+                ticks: { stepSize: 1, color: '#6B7280', font: { family: 'Inter', size: 11 } },
+                grid: { color: '#F3F4F6' }
+              }
+            },
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  color: '#374151',
+                  font: { family: 'Inter', size: 11, weight: '600' },
+                  usePointStyle: true
+                }
+              }
+            }
+          }
+        });
+
+        const priorityItems = filtered
+          .filter(r => r.status === 'Critical' || r.status === 'Low Stock')
+          .sort((a, b) => (a.status === 'Critical' ? -1 : 1));
+
+        const tbody = document.getElementById('overviewWatchlistBody');
+        if (priorityItems.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="py-6 px-4 text-center text-xs text-[#6B7280]">No Critical or Low Stock items in the current filter scope.</td></tr>`;
+        } else {
+          tbody.innerHTML = priorityItems.map(item => `
+            <tr class="hover:bg-[#F8F9FA] ${item.status === 'Critical' ? 'border-l-4 border-l-[#D62828]' : 'border-l-4 border-l-[#9CA3AF]'}">
+              <td class="py-2.5 px-4 font-medium text-[#1F2937] whitespace-nowrap">${escapeHtml(item.plantName)}</td>
+              <td class="py-2.5 px-4 text-[#374151] whitespace-nowrap">${escapeHtml(item.warehouseName)}</td>
+              <td class="py-2.5 px-4 font-bold text-[#1F2937] tabular-nums whitespace-nowrap">${escapeHtml(item.materialCode)}</td>
+              <td class="py-2.5 px-4 text-[#374151]">${escapeHtml(item.materialName)}</td>
+              <td class="py-2.5 px-4 text-right font-extrabold text-[#D62828] tabular-nums">${item.currentStock.toLocaleString()}</td>
+              <td class="py-2.5 px-4 text-right text-[#6B7280] tabular-nums">${getEffectiveThresholds(item, state.stockRules).reorderLevel ?? '—'}</td>
+              <td class="py-2.5 px-4 text-right text-[#6B7280] tabular-nums">${getEffectiveThresholds(item, state.stockRules).minStock ?? '—'}</td>
+              <td class="py-2.5 px-4 text-right text-[#6B7280] tabular-nums">${item.leadTimeDays}d</td>
+              <td class="py-2.5 px-4 whitespace-nowrap">${getStatusBadgeHTML(item.status)}</td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      function getFilteredAndSortedTableRecords() {
+        const base = getGlobalFilteredRecords();
+        const search = state.tableSearch.trim().toLowerCase();
+        const cols = state.dynamicColumns;
+
+        const filtered = base.filter(r => {
+          const rawObj = r._raw || r;
+          const matchSearch = !search || cols.some(col => {
+            const val = rawObj[col];
+            return val !== null && val !== undefined && String(val).toLowerCase().includes(search);
+          });
+          const matchStatus = state.tableStatus === 'ALL' || r.status === state.tableStatus;
+          const matchCat = state.tableCategory === 'ALL' || r.materialCategory === state.tableCategory;
+          return matchSearch && matchStatus && matchCat;
+        });
+
+        const statusRank = { 'Critical': 1, 'Low Stock': 2, 'Unclassified': 3, 'Normal': 4 };
+        const dir = state.sortDirection === 'asc' ? 1 : -1;
+
+        return filtered.sort((a, b) => {
+          const col = state.sortColumn;
+          if (col === 'status') {
+            return (statusRank[a.status] - statusRank[b.status]) * dir;
+          }
+          const valA = (a._raw && a._raw[col] !== undefined) ? a._raw[col] : a[col];
+          const valB = (b._raw && b._raw[col] !== undefined) ? b._raw[col] : b[col];
+          if (valA === null || valA === undefined || valA === '') return 1;
+          if (valB === null || valB === undefined || valB === '') return -1;
+          const numA = parseNumberSafe(valA);
+          const numB = parseNumberSafe(valB);
+          if (numA !== null && numB !== null) {
+            return (numA - numB) * dir;
+          }
+          return String(valA).localeCompare(String(valB)) * dir;
+        });
+      }
+
+      function renderMonitoringTable() {
+        const cols = state.dynamicColumns;
+        const thead = document.getElementById('monitoringTableHead');
+        const subtitle = document.getElementById('monitoringSchemaSubtitle');
+        const colCounter = document.getElementById('tableColumnCounter');
+
+        const roleHints = [];
+        if (state.schemaRoles?.idField) roleHints.push(`ID: ${state.schemaRoles.idField}`);
+        if (state.schemaRoles?.nameField) roleHints.push(`Label: ${state.schemaRoles.nameField}`);
+        if (state.schemaRoles?.categoryField) roleHints.push(`Group: ${state.schemaRoles.categoryField}`);
+        subtitle.textContent = `Urutan ${cols.length} kolom mengikuti persis field API${roleHints.length ? ' • Auto-detected (' + roleHints.join(' | ') + ')' : ''}`;
+        if (colCounter) colCounter.textContent = `${cols.length} Field API`;
+
+        thead.innerHTML = `
+          <tr class="text-[11px] font-bold uppercase tracking-wider text-[#374151]">
+            <th class="sticky-col-left py-3 px-3 text-center whitespace-nowrap text-[#9CA3AF] border-r border-[#E5E7EB]">No</th>
+            ${cols.map(col => {
+              const isSorted = state.sortColumn === col;
+              const indicator = isSorted ? (state.sortDirection === 'asc' ? '↑' : '↓') : '↕';
+              return `
+                <th class="sortable py-3 px-3.5 whitespace-nowrap border-r border-[#F3F4F6]" data-sort="${escapeHtml(col)}" title="API Field: ${escapeHtml(col)}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span>${escapeHtml(formatColumnTitle(col))}</span>
+                    <span class="sort-indicator ${isSorted ? 'text-[#D62828]' : 'text-[#9CA3AF]'}">${indicator}</span>
+                  </div>
+                  <div class="text-[9px] font-mono font-normal lowercase text-[#9CA3AF] mt-0.5">${escapeHtml(col)}</div>
+                </th>
+              `;
+            }).join('')}
+            <th class="sortable py-3 px-3.5 whitespace-nowrap" data-sort="status">
+              <div class="flex items-center justify-between gap-2">
+                <span>Stock Status</span>
+                <span class="sort-indicator ${state.sortColumn === 'status' ? 'text-[#D62828]' : 'text-[#9CA3AF]'}">${state.sortColumn === 'status' ? (state.sortDirection === 'asc' ? '↑' : '↓') : '↕'}</span>
+              </div>
+              <div class="text-[9px] font-normal lowercase text-[#9CA3AF] mt-0.5">evaluated</div>
+            </th>
+            <th class="sticky-col-right py-3 px-3.5 text-center whitespace-nowrap border-l border-[#E5E7EB]">Action</th>
+          </tr>
+        `;
+
+        thead.querySelectorAll('th.sortable').forEach(th => {
+          th.addEventListener('click', () => {
+            const col = th.getAttribute('data-sort');
+            if (state.sortColumn === col) {
+              state.sortDirection = state.sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+              state.sortColumn = col;
+              state.sortDirection = 'asc';
+            }
+            renderMonitoringTable();
+          });
+        });
+
+        const allRows = getFilteredAndSortedTableRecords();
+        const totalRows = allRows.length;
+        const totalPages = Math.max(1, Math.ceil(totalRows / state.pageSize));
+        if (state.currentPage > totalPages) state.currentPage = totalPages;
+
+        const startIdx = (state.currentPage - 1) * state.pageSize;
+        const pageRows = allRows.slice(startIdx, startIdx + state.pageSize);
+        const tbody = document.getElementById('monitoringTableBody');
+
+        if (pageRows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="${cols.length + 3}" class="py-8 px-4 text-center text-xs text-[#6B7280]">Tidak ada data API yang cocok dengan filter atau kata kunci pencarian.</td></tr>`;
+        } else {
+          tbody.innerHTML = pageRows.map((r, idx) => {
+            const rawObj = r._raw || {};
+            const rowBgClass = r.status === 'Critical'
+              ? 'bg-[#FEF2F2]'
+              : 'bg-white';
+            const rowAccent = r.status === 'Critical'
+              ? 'border-l-4 border-l-[#D62828]'
+              : r.status === 'Low Stock'
+                ? 'border-l-4 border-l-[#991B1B]'
+                : 'border-l-4 border-l-transparent';
+
+            const cellsHtml = cols.map(col => {
+              const val = rawObj[col];
+              const isEmpty = val === null || val === undefined || String(val).trim() === '';
+              const parsedNum = !isEmpty ? parseNumberSafe(val) : null;
+              const isNumeric = parsedNum !== null && state.schemaRoles?.numericFields?.has(col);
+              const displayVal = isEmpty
+                ? '—'
+                : (isNumeric ? parsedNum.toLocaleString() : escapeHtml(String(val)));
+              return `<td class="py-2.5 px-3.5 border-b border-[#E5E7EB] border-r border-[#F3F4F6] ${isNumeric ? 'text-right tabular-nums font-semibold' : ''} text-[#1F2937] whitespace-nowrap">${displayVal}</td>`;
+            }).join('');
+
+            return `
+              <tr class="hover:bg-[#F8F9FA] ${rowBgClass}">
+                <td class="sticky-col-left py-2.5 px-3 text-center text-[#9CA3AF] tabular-nums whitespace-nowrap border-b border-[#E5E7EB] border-r border-[#E5E7EB] ${rowAccent}">${startIdx + idx + 1}</td>
+                ${cellsHtml}
+                <td class="py-2.5 px-3.5 whitespace-nowrap border-b border-[#E5E7EB]">${getStatusBadgeHTML(r.status)}</td>
+                <td class="sticky-col-right py-2.5 px-3.5 text-center whitespace-nowrap border-b border-[#E5E7EB] border-l border-[#E5E7EB]">
+                  <button type="button" data-inspect-code="${escapeHtml(r.materialCode)}" data-inspect-row="${r._rowIndex}"
+                    class="inspect-material-btn px-2.5 py-1 rounded border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[11px] font-semibold text-[#374151]">
+                    Details
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        const fromNum = totalRows === 0 ? 0 : startIdx + 1;
+        const toNum = Math.min(totalRows, startIdx + pageRows.length);
+        document.getElementById('paginationSummary').textContent = `Showing ${fromNum} to ${toNum} of ${totalRows} records`;
+        document.getElementById('pageIndicator').textContent = `Page ${state.currentPage} of ${totalPages}`;
+        document.getElementById('prevPageBtn').disabled = state.currentPage <= 1;
+        document.getElementById('nextPageBtn').disabled = state.currentPage >= totalPages;
+      }
+
+      function getAnalyticsFilteredRecords() {
+        return getGlobalFilteredRecords().filter(r => {
+          const matchCat = state.analyticsCategory === 'ALL' || r.materialCategory === state.analyticsCategory;
+          const matchMat = state.analyticsMaterial === 'ALL' || r.materialCode === state.analyticsMaterial;
+          return matchCat && matchMat;
+        });
+      }
+
+      function computeRecordUsageForFilter(record, year, monthFilter) {
+        const arr = record.monthlyUsage[year] || Array(12).fill(0);
+        if (monthFilter === 'ALL') {
+          return arr.reduce((a, b) => a + b, 0);
+        }
+        const mIdx = Number(monthFilter);
+        return arr[mIdx] || 0;
+      }
+
+      function renderAnalyticsView() {
+        const records = getAnalyticsFilteredRecords();
+        const year = Number(state.analyticsYear);
+        const prevYear = year === 2026 ? 2025 : 2024;
+        const monthFilter = state.analyticsMonth;
+
+        const selectedYearMonthly = Array(12).fill(0);
+        const prevYearMonthly = Array(12).fill(0);
+        records.forEach(r => {
+          for (let m = 0; m < 12; m++) {
+            selectedYearMonthly[m] += (r.monthlyUsage[year]?.[m] || 0);
+            prevYearMonthly[m] += (r.monthlyUsage[prevYear]?.[m] || 0);
+          }
+        });
+
+        document.getElementById('chart1Subtitle').textContent =
+          `Fiscal Year ${year} monthly consumption vs ${prevYear} benchmark`;
+
+        renderChart('chartMonthlyTrend', {
+          type: 'line',
+          data: {
+            labels: MONTH_LABELS,
+            datasets: [
+              {
+                label: `FY ${year} Consumption`,
+                data: selectedYearMonthly,
+                borderColor: '#D62828',
+                backgroundColor: 'rgba(214, 40, 40, 0.12)',
+                borderWidth: 2.5,
+                pointBackgroundColor: '#D62828',
+                pointRadius: 3.5,
+                fill: true,
+                tension: 0.25
+              },
+              {
+                label: `FY ${prevYear} Benchmark`,
+                data: prevYearMonthly,
+                borderColor: '#6B7280',
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                borderDash: [5, 4],
+                pointBackgroundColor: '#6B7280',
+                pointRadius: 3,
+                tension: 0.25
+              }
+            ]
+          },
+          options: baseChartOptions()
+        });
+
+        const years = [2024, 2025, 2026];
+        const yoyTotals = years.map(y =>
+          records.reduce((sum, r) => sum + computeRecordUsageForFilter(r, y, monthFilter), 0)
+        );
+
+        renderChart('chartYoYComparison', {
+          type: 'bar',
+          data: {
+            labels: ['2024', '2025', '2026 (YTD)'],
+            datasets: [{
+              label: 'Total Units Consumed',
+              data: yoyTotals,
+              backgroundColor: ['#9CA3AF', '#4B5563', '#D62828'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            ...baseChartOptions(),
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        const materialAggMap = new Map();
+        records.forEach(r => {
+          const usage = computeRecordUsageForFilter(r, year, monthFilter);
+          if (!materialAggMap.has(r.materialCode)) {
+            materialAggMap.set(r.materialCode, {
+              code: r.materialCode,
+              name: r.materialName,
+              frequency: 0,
+              volume: 0
+            });
+          }
+          const entry = materialAggMap.get(r.materialCode);
+          entry.frequency += r.usageFrequency;
+          entry.volume += usage;
+        });
+
+        const materialAggList = [...materialAggMap.values()];
+
+        const topFrequent = [...materialAggList]
+          .sort((a, b) => b.frequency - a.frequency)
+          .slice(0, 10);
+
+        renderChart('chartTopFrequent', {
+          type: 'bar',
+          data: {
+            labels: topFrequent.map(m => `${m.code}`),
+            datasets: [{
+              label: 'Withdrawal Frequency (Events)',
+              data: topFrequent.map(m => m.frequency),
+              backgroundColor: topFrequent.map((_, idx) => idx < 3 ? '#D62828' : '#6B7280'),
+              borderRadius: 4
+            }]
+          },
+          options: {
+            ...baseHorizontalBarOptions(),
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: items => {
+                    const m = topFrequent[items[0].dataIndex];
+                    return `${m.code}: ${m.name}`;
+                  }
+                }
+              }
+            }
+          }
+        });
+
+        const topVolume = [...materialAggList]
+          .sort((a, b) => b.volume - a.volume)
+          .slice(0, 10);
+
+        renderChart('chartHighestConsumption', {
+          type: 'bar',
+          data: {
+            labels: topVolume.map(m => `${m.code}`),
+            datasets: [{
+              label: `Units Consumed (${year})`,
+              data: topVolume.map(m => m.volume),
+              backgroundColor: topVolume.map((_, idx) => idx < 3 ? '#991B1B' : '#374151'),
+              borderRadius: 4
+            }]
+          },
+          options: {
+            ...baseHorizontalBarOptions(),
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: items => {
+                    const m = topVolume[items[0].dataIndex];
+                    return `${m.code}: ${m.name}`;
+                  }
+                }
+              }
+            }
+          }
+        });
+
+        const whKeys = [...state.warehouseOptionsMap.keys()];
+        const whUsageData = whKeys.map(wh =>
+          records
+            .filter(r => r.warehouseCode === wh)
+            .reduce((sum, r) => sum + computeRecordUsageForFilter(r, year, monthFilter), 0)
+        );
+        const palette = ['#D62828', '#374151', '#6B7280', '#991B1B', '#9CA3AF', '#1F2937'];
+
+        renderChart('chartByWarehouse', {
+          type: 'bar',
+          data: {
+            labels: whKeys.map(k => (state.warehouseOptionsMap.get(k) || k).replace(/^Warehouse\s+/i, '')),
+            datasets: [{
+              label: 'Units Consumed',
+              data: whUsageData,
+              backgroundColor: whKeys.map((_, i) => palette[i % palette.length]),
+              borderRadius: 5
+            }]
+          },
+          options: {
+            ...baseChartOptions(),
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        const plantKeys = [...state.plantOptionsMap.keys()];
+        const plantTotals = plantKeys.map(pk =>
+          records
+            .filter(r => r.plantCode === pk)
+            .reduce((sum, r) => sum + computeRecordUsageForFilter(r, year, monthFilter), 0)
+        );
+
+        renderChart('chartByPlant', {
+          type: 'doughnut',
+          data: {
+            labels: plantKeys.map(pk => state.plantOptionsMap.get(pk) || pk),
+            datasets: [{
+              data: plantTotals,
+              backgroundColor: plantKeys.map((_, i) => palette[i % palette.length]),
+              borderColor: '#FFFFFF',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '58%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  color: '#374151',
+                  font: { family: 'Inter', size: 11, weight: '600' },
+                  usePointStyle: true
+                }
+              }
+            }
+          }
+        });
+
+        const plantDatasets = plantKeys.map((pk, idx) => {
+          const monthly = Array(12).fill(0);
+          records.filter(r => r.plantCode === pk).forEach(r => {
+            for (let m = 0; m < 12; m++) {
+              monthly[m] += (r.monthlyUsage[year]?.[m] || 0);
+            }
+          });
+          const color = palette[idx % palette.length];
+          return {
+            label: state.plantOptionsMap.get(pk) || pk,
+            data: monthly,
+            borderColor: color,
+            backgroundColor: color,
+            borderWidth: 2.5,
+            pointRadius: 3,
+            tension: 0.25
+          };
+        });
+
+        renderChart('chartPlantMonthlyCompare', {
+          type: 'line',
+          data: {
+            labels: MONTH_LABELS,
+            datasets: plantDatasets
+          },
+          options: baseChartOptions()
+        });
+      }
+
+      function renderMaterialDetailsView() {
+        const selectedCode = state.selectedDetailMaterial;
+        let matchingRecords = state.records.filter(r => r.materialCode === selectedCode);
+        if (matchingRecords.length === 0 && state.selectedDetailRowIndex !== null && state.records[state.selectedDetailRowIndex]) {
+          matchingRecords = [state.records[state.selectedDetailRowIndex]];
+        }
+        if (matchingRecords.length === 0) return;
+
+        const sample = matchingRecords[0];
+        const combinedStock = matchingRecords.reduce((sum, r) => sum + r.currentStock, 0);
+
+        document.getElementById('detailMatCode').textContent = sample.materialCode;
+        document.getElementById('detailMatName').textContent = sample.materialName;
+        document.getElementById('detailMatCategory').textContent = sample.materialCategory;
+        document.getElementById('detailTotalStock').textContent = `${combinedStock.toLocaleString()} Units (${matchingRecords.length} Record${matchingRecords.length > 1 ? 's' : ''})`;
+
+        const grid = document.getElementById('detailLocationsGrid');
+        grid.innerHTML = matchingRecords.map(rec => {
+          const eff = getEffectiveThresholds(rec, state.stockRules);
+          const maxRef = eff.maxStock || Math.max(rec.currentStock * 2, 100);
+          const pct = Math.min(100, Math.round((rec.currentStock / maxRef) * 100));
+          const barColor = rec.status === 'Critical' ? 'bg-[#D62828]' : rec.status === 'Low Stock' ? 'bg-[#991B1B]' : 'bg-[#4B5563]';
+
+          const rawEntries = state.dynamicColumns
+            .filter(col => rec._raw && Object.prototype.hasOwnProperty.call(rec._raw, col))
+            .map(col => [col, rec._raw[col]]);
+
+          const rawAttributesHtml = rawEntries.map(([k, v]) => `
+            <div class="flex items-center justify-between gap-2 py-1 border-b border-[#F3F4F6] last:border-b-0 text-[11px]">
+              <span class="text-[#6B7280] font-medium">${escapeHtml(formatColumnTitle(k))} <span class="font-mono text-[10px] text-[#9CA3AF]">(${escapeHtml(k)})</span></span>
+              <span class="font-semibold text-[#1F2937] text-right">${v === null || v === undefined || v === '' ? '—' : escapeHtml(String(v))}</span>
+            </div>
+          `).join('');
+
+          return `
+            <div class="p-4 rounded-xl border border-[#E5E7EB] bg-white shadow-2xs">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-sm font-bold text-[#1F2937]">${escapeHtml(rec.plantName)}</div>
+                  <div class="text-xs text-[#6B7280]">${escapeHtml(rec.warehouseName)}</div>
+                </div>
+                ${getStatusBadgeHTML(rec.status)}
+              </div>
+
+              <div class="mt-4">
+                <div class="flex flex-wrap justify-between gap-2 text-xs mb-1 tabular-nums">
+                  <span class="font-semibold text-[#374151]">Current: ${rec.currentStock.toLocaleString()}</span>
+                  <span class="text-[#6B7280]">Min: ${eff.minStock !== null ? eff.minStock.toLocaleString() : '—'} • Normal: ${eff.normalStock !== null ? eff.normalStock.toLocaleString() : '—'} • Max: ${eff.maxStock !== null ? eff.maxStock.toLocaleString() : 'N/A'}</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-[#F3F4F6] overflow-hidden border border-[#E5E7EB]">
+                  <div class="h-full ${barColor} rounded-full" style="width: ${pct}%"></div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-[#E5E7EB]">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] mb-1.5">
+                  All API Fields (${rawEntries.length} Fields)
+                </div>
+                <div class="max-h-56 overflow-y-auto pr-1">
+                  ${rawAttributesHtml}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const y2024 = Array(12).fill(0);
+        const y2025 = Array(12).fill(0);
+        const y2026 = Array(12).fill(0);
+        matchingRecords.forEach(r => {
+          for (let m = 0; m < 12; m++) {
+            y2024[m] += r.monthlyUsage[2024][m] || 0;
+            y2025[m] += r.monthlyUsage[2025][m] || 0;
+            y2026[m] += r.monthlyUsage[2026][m] || 0;
+          }
+        });
+
+        renderChart('materialDetailChart', {
+          type: 'bar',
+          data: {
+            labels: MONTH_LABELS,
+            datasets: [
+              { label: '2024 Usage', data: y2024, backgroundColor: '#D1D5DB', borderRadius: 3 },
+              { label: '2025 Usage', data: y2025, backgroundColor: '#6B7280', borderRadius: 3 },
+              { label: '2026 Usage (YTD)', data: y2026, backgroundColor: '#D62828', borderRadius: 3 }
+            ]
+          },
+          options: baseChartOptions()
+        });
+      }
+
+      function renderChart(canvasId, config) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        if (charts[canvasId]) {
+          charts[canvasId].destroy();
+        }
+        charts[canvasId] = new Chart(canvas.getContext('2d'), config);
+      }
+
+      function baseChartOptions() {
+        return {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#374151', font: { family: 'Inter', size: 11 } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#F3F4F6' },
+              ticks: { color: '#6B7280', font: { family: 'Inter', size: 11 } }
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#374151',
+                font: { family: 'Inter', size: 11, weight: '600' },
+                usePointStyle: true
+              }
+            }
+          }
+        };
+      }
+
+      function baseHorizontalBarOptions() {
+        return {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: '#F3F4F6' },
+              ticks: { color: '#6B7280', font: { family: 'Inter', size: 11 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: '#1F2937', font: { family: 'Inter', size: 11, weight: '600' } }
+            }
+          }
+        };
+      }
+
+      function exportToExcel(reportType) {
+        if (!state.isConnected || state.records.length === 0) {
+          showToast('Data API belum tersedia untuk di-export.');
+          return;
+        }
+        if (typeof XLSX === 'undefined') {
+          showToast('Excel export library is still loading. Please try again.');
+          return;
+        }
+
+        const nowStr = formatTimestamp(new Date());
+        const plantLabel = state.plantFilter === 'ALL'
+          ? 'All Plants'
+          : (state.plantOptionsMap.get(state.plantFilter) || state.plantFilter);
+        const whLabel = state.warehouseFilter === 'ALL'
+          ? 'All Warehouses'
+          : (state.warehouseOptionsMap.get(state.warehouseFilter) || state.warehouseFilter);
+
+        const metaRows = [
+          ['SAP MULTI-WAREHOUSE INVENTORY MONITORING REPORT'],
+          ['Export Date & Time', nowStr],
+          ['Active Plant Filter', plantLabel],
+          ['Active Warehouse Filter', whLabel],
+          ['Data Source', 'Internal SAP API'],
+          []
+        ];
+
+        let sheetName = 'Inventory_Report';
+        let headers = [];
+        let dataRows = [];
+
+        if (reportType === 'FILTERED' || reportType === 'ALL' || reportType === 'PLANT' || reportType === 'WAREHOUSE') {
+          let dataset = state.records;
+          if (reportType === 'FILTERED') {
+            dataset = getFilteredAndSortedTableRecords();
+            sheetName = 'Filtered_Inventory';
+          } else if (reportType === 'ALL') {
+            dataset = state.records;
+            sheetName = 'All_Inventory';
+          } else if (reportType === 'PLANT') {
+            dataset = state.records.filter(r => state.plantFilter === 'ALL' || r.plantCode === state.plantFilter);
+            sheetName = 'Plant_Inventory';
+          } else if (reportType === 'WAREHOUSE') {
+            dataset = state.records.filter(r => state.warehouseFilter === 'ALL' || r.warehouseCode === state.warehouseFilter);
+            sheetName = 'Warehouse_Inventory';
+          }
+
+          const cols = state.dynamicColumns;
+          headers = [...cols.map(c => formatColumnTitle(c)), 'Stock Status'];
+
+          dataRows = dataset.map(r => {
+            const rawObj = r._raw || {};
+            const rowVals = cols.map(c => {
+              const v = rawObj[c];
+              if (v === null || v === undefined || v === '') return '';
+              return v;
+            });
+            return [...rowVals, r.status];
+          });
+        } else if (reportType === 'HISTORICAL') {
+          const dataset = getGlobalFilteredRecords();
+          sheetName = 'Historical_Usage_2024_2026';
+          headers = [
+            'Plant Name', 'Warehouse Name', 'Material Code', 'Material Name', 'Category', 'Fiscal Year',
+            ...MONTH_LABELS, 'Annual Total'
+          ];
+          [2024, 2025, 2026].forEach(yr => {
+            dataset.forEach(r => {
+              const mArr = r.monthlyUsage[yr] || Array(12).fill(0);
+              const total = mArr.reduce((a, b) => a + b, 0);
+              dataRows.push([
+                r.plantName, r.warehouseName, r.materialCode, r.materialName, r.materialCategory, yr,
+                ...mArr.map(Number), total
+              ]);
+            });
+          });
+        } else if (reportType === 'CONSUMPTION') {
+          const dataset = getGlobalFilteredRecords();
+          sheetName = 'Consumption_Ranking';
+          const aggMap = new Map();
+          dataset.forEach(r => {
+            if (!aggMap.has(r.materialCode)) {
+              aggMap.set(r.materialCode, {
+                code: r.materialCode,
+                name: r.materialName,
+                category: r.materialCategory,
+                freq: 0,
+                u2024: 0,
+                u2025: 0,
+                u2026: 0
+              });
+            }
+            const item = aggMap.get(r.materialCode);
+            item.freq += r.usageFrequency;
+            item.u2024 += r.monthlyUsage[2024].reduce((a, b) => a + b, 0);
+            item.u2025 += r.monthlyUsage[2025].reduce((a, b) => a + b, 0);
+            item.u2026 += r.monthlyUsage[2026].reduce((a, b) => a + b, 0);
+          });
+
+          const ranked = [...aggMap.values()].sort((a, b) => b.u2026 - a.u2026);
+          headers = [
+            'Rank', 'Material Code', 'Material Name', 'Category',
+            'Usage Frequency Score', '2024 Total Usage', '2025 Total Usage', '2026 YTD Usage'
+          ];
+          dataRows = ranked.map((m, i) => [
+            i + 1, m.code, m.name, m.category, m.freq, m.u2024, m.u2025, m.u2026
+          ]);
+        }
+
+        const aoa = [...metaRows, headers, ...dataRows];
+        const worksheet = XLSX.utils.aoa_to_sheet(aoa);
+        worksheet['!cols'] = headers.map(h => ({ wch: Math.max(15, String(h).length + 4) }));
+
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        const filename = `SAP_Warehouse_${sheetName}_${dateStamp}.xlsx`;
+        XLSX.writeFile(workbook, filename);
+
+        showToast(`Exported ${filename} (${dataRows.length} rows).`);
+      }
+
+      function switchNavigation(viewName) {
+        state.activeNav = viewName;
+
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          const isTarget = btn.getAttribute('data-nav') === viewName;
+          if (isTarget) {
+            btn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-[#D62828] text-white transition-colors';
+          } else {
+            btn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors';
+          }
+        });
+
+        document.querySelectorAll('.view-section').forEach(sec => {
+          sec.classList.add('hidden');
+        });
+        const targetSection = document.getElementById(`view-${viewName}`);
+        if (targetSection) targetSection.classList.remove('hidden');
+
+        closeMobileSidebar();
+
+        if (state.isConnected) {
+          if (viewName === 'overview') renderOverviewView();
+          if (viewName === 'monitoring') renderMonitoringTable();
+          if (viewName === 'analytics') renderAnalyticsView();
+          if (viewName === 'details') renderMaterialDetailsView();
+        }
+      }
+
+      function openMobileSidebar() {
+        document.getElementById('sidebarDrawer').classList.remove('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.remove('hidden');
+      }
+
+      function closeMobileSidebar() {
+        document.getElementById('sidebarDrawer').classList.add('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.add('hidden');
+      }
+
+      function initEventListeners() {
+        window.addEventListener('resize', updateStickySidebarOffset);
+
+        document.getElementById('manualSyncBtn').addEventListener('click', () => {
+          syncFromInternalApi({ silentSuccessToast: false });
+        });
+
+        document.getElementById('retryInternalApiBtn').addEventListener('click', () => {
+          syncFromInternalApi({ silentSuccessToast: false });
+        });
+
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            switchNavigation(btn.getAttribute('data-nav'));
+          });
+        });
+
+        document.querySelectorAll('[data-jump]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            switchNavigation(btn.getAttribute('data-jump'));
+          });
+        });
+
+        document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+        document.getElementById('closeMobileMenuBtn').addEventListener('click', closeMobileSidebar);
+        document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+        document.getElementById('globalPlantFilter').addEventListener('change', e => {
+          state.plantFilter = e.target.value;
+          state.currentPage = 1;
+          renderAllViews();
+        });
+
+        document.getElementById('globalWarehouseFilter').addEventListener('change', e => {
+          state.warehouseFilter = e.target.value;
+          state.currentPage = 1;
+          renderAllViews();
+        });
+
+        document.getElementById('resetGlobalFiltersBtn').addEventListener('click', () => {
+          state.plantFilter = 'ALL';
+          state.warehouseFilter = 'ALL';
+          document.getElementById('globalPlantFilter').value = 'ALL';
+          document.getElementById('globalWarehouseFilter').value = 'ALL';
+          state.currentPage = 1;
+          renderAllViews();
+        });
+
+        document.getElementById('tableSearchInput').addEventListener('input', e => {
+          state.tableSearch = e.target.value;
+          state.currentPage = 1;
+          renderMonitoringTable();
+        });
+
+        document.getElementById('tableStatusFilter').addEventListener('change', e => {
+          state.tableStatus = e.target.value;
+          state.currentPage = 1;
+          renderMonitoringTable();
+        });
+
+        document.getElementById('tableCategoryFilter').addEventListener('change', e => {
+          state.tableCategory = e.target.value;
+          state.currentPage = 1;
+          renderMonitoringTable();
+        });
+
+        document.getElementById('pageSizeSelect').addEventListener('change', e => {
+          state.pageSize = Number(e.target.value);
+          state.currentPage = 1;
+          renderMonitoringTable();
+        });
+
+        document.getElementById('prevPageBtn').addEventListener('click', () => {
+          if (state.currentPage > 1) {
+            state.currentPage--;
+            renderMonitoringTable();
+          }
+        });
+
+        document.getElementById('nextPageBtn').addEventListener('click', () => {
+          state.currentPage++;
+          renderMonitoringTable();
+        });
+
+        document.getElementById('monitoringTableBody').addEventListener('click', e => {
+          const btn = e.target.closest('.inspect-material-btn');
+          if (!btn) return;
+          const code = btn.getAttribute('data-inspect-code');
+          const rowIdx = Number(btn.getAttribute('data-inspect-row'));
+          state.selectedDetailMaterial = code;
+          state.selectedDetailRowIndex = Number.isNaN(rowIdx) ? null : rowIdx;
+          document.getElementById('detailMaterialSelector').value = code;
+          switchNavigation('details');
+        });
+
+        document.getElementById('analyticsYearFilter').addEventListener('change', e => {
+          state.analyticsYear = Number(e.target.value);
+          renderAnalyticsView();
+        });
+
+        document.getElementById('analyticsMonthFilter').addEventListener('change', e => {
+          state.analyticsMonth = e.target.value;
+          renderAnalyticsView();
+        });
+
+        document.getElementById('analyticsCategoryFilter').addEventListener('change', e => {
+          state.analyticsCategory = e.target.value;
+          renderAnalyticsView();
+        });
+
+        document.getElementById('analyticsMaterialFilter').addEventListener('change', e => {
+          state.analyticsMaterial = e.target.value;
+          renderAnalyticsView();
+        });
+
+        document.getElementById('resetAnalyticsFiltersBtn').addEventListener('click', () => {
+          state.analyticsYear = 2026;
+          state.analyticsMonth = 'ALL';
+          state.analyticsCategory = 'ALL';
+          state.analyticsMaterial = 'ALL';
+          document.getElementById('analyticsYearFilter').value = '2026';
+          document.getElementById('analyticsMonthFilter').value = 'ALL';
+          document.getElementById('analyticsCategoryFilter').value = 'ALL';
+          document.getElementById('analyticsMaterialFilter').value = 'ALL';
+          renderAnalyticsView();
+        });
+
+        document.getElementById('detailMaterialSelector').addEventListener('change', e => {
+          state.selectedDetailMaterial = e.target.value;
+          renderMaterialDetailsView();
+        });
+
+        const exportModal = document.getElementById('exportModal');
+        document.getElementById('openExportModalBtn').addEventListener('click', () => {
+          if (!state.isConnected) {
+            showToast('Data API belum tersedia.');
+            return;
+          }
+          document.getElementById('exportMetaPlant').textContent =
+            state.plantFilter === 'ALL' ? 'All Plants' : (state.plantOptionsMap.get(state.plantFilter) || state.plantFilter);
+          document.getElementById('exportMetaWarehouse').textContent =
+            state.warehouseFilter === 'ALL' ? 'All Warehouses' : (state.warehouseOptionsMap.get(state.warehouseFilter) || state.warehouseFilter);
+          document.getElementById('exportMetaSource').textContent = 'Internal SAP API';
+          exportModal.classList.remove('hidden');
+          exportModal.classList.add('flex');
+        });
+
+        const closeModal = () => {
+          exportModal.classList.add('hidden');
+          exportModal.classList.remove('flex');
+        };
+        document.getElementById('closeExportModalBtn').addEventListener('click', closeModal);
+        document.getElementById('cancelExportBtn').addEventListener('click', closeModal);
+
+        document.getElementById('confirmExportBtn').addEventListener('click', () => {
+          const type = document.getElementById('exportReportType').value;
+          exportToExcel(type);
+          closeModal();
+        });
+
+        document.getElementById('openSettingsModalBtn').addEventListener('click', openStockSettingsModal);
+        document.getElementById('closeSettingsModalBtn').addEventListener('click', closeStockSettingsModal);
+        document.getElementById('closeSettingsFooterBtn').addEventListener('click', () => {
+          closeStockSettingsModal();
+          if (state.isConnected) renderAllViews();
+        });
+        document.getElementById('stockSettingsModal').addEventListener('click', e => {
+          if (e.target.id === 'stockSettingsModal') closeStockSettingsModal();
+        });
+
+        document.getElementById('selectAllCategoriesBtn').addEventListener('click', () => {
+          document.querySelectorAll('.stock-category-checkbox').forEach(cb => { cb.checked = true; });
+        });
+
+        document.getElementById('clearAllCategoriesBtn').addEventListener('click', () => {
+          document.querySelectorAll('.stock-category-checkbox').forEach(cb => { cb.checked = false; });
+        });
+
+        document.getElementById('applyCheckedRuleBtn').addEventListener('click', () => {
+          const checkedBoxes = [...document.querySelectorAll('.stock-category-checkbox:checked')];
+          if (checkedBoxes.length === 0) {
+            showToast('Centang minimal satu jenis barang terlebih dahulu.');
+            return;
+          }
+
+          const minValRaw = document.getElementById('cfgMinStockInput').value.trim();
+          const maxValRaw = document.getElementById('cfgMaxStockInput').value.trim();
+          const normValRaw = document.getElementById('cfgNormalStockInput').value.trim();
+          const ropValRaw = document.getElementById('cfgReorderInput').value.trim();
+
+          if (minValRaw === '' && maxValRaw === '' && normValRaw === '' && ropValRaw === '') {
+            showToast('Isi minimal salah satu nilai Minimal Stock, Max Stock, atau Normal Stock.');
+            return;
+          }
+
+          const minStock = minValRaw !== '' ? Number(minValRaw) : null;
+          const maxStock = maxValRaw !== '' ? Number(maxValRaw) : null;
+          const normalStock = normValRaw !== '' ? Number(normValRaw) : null;
+          const reorderLevel = ropValRaw !== '' ? Number(ropValRaw) : (minStock !== null ? Math.floor(minStock * 0.5) : null);
+
+          if ((minStock !== null && Number.isNaN(minStock)) ||
+              (maxStock !== null && Number.isNaN(maxStock)) ||
+              (normalStock !== null && Number.isNaN(normalStock)) ||
+              (reorderLevel !== null && Number.isNaN(reorderLevel))) {
+            showToast('Pastikan nilai stok berupa angka yang valid.');
+            return;
+          }
+
+          if (minStock !== null && maxStock !== null && minStock > maxStock) {
+            showToast('Minimal Stock tidak boleh lebih besar dari Max Stock.');
+            return;
+          }
+
+          checkedBoxes.forEach(cb => {
+            const catName = cb.value;
+            const prev = state.stockRules[catName] || {};
+            state.stockRules[catName] = {
+              minStock: minStock !== null ? minStock : (prev.minStock ?? null),
+              maxStock: maxStock !== null ? maxStock : (prev.maxStock ?? null),
+              normalStock: normalStock !== null ? normalStock : (prev.normalStock ?? null),
+              reorderLevel: reorderLevel !== null ? reorderLevel : (prev.reorderLevel ?? null)
+            };
+          });
+
+          saveStockRulesToStorage(state.stockRules);
+          recalculateAllRecordStatuses();
+          renderStockSettingsModal();
+          if (state.isConnected) renderAllViews();
+          showToast(`Rule stok diterapkan ke ${checkedBoxes.length} jenis barang.`);
+        });
+
+        document.getElementById('resetAllRulesBtn').addEventListener('click', () => {
+          state.stockRules = {};
+          saveStockRulesToStorage(state.stockRules);
+          recalculateAllRecordStatuses();
+          renderStockSettingsModal();
+          if (state.isConnected) renderAllViews();
+          showToast('Semua rule jenis barang telah direset.');
+        });
+
+        document.getElementById('activeRulesList').addEventListener('click', e => {
+          const editBtn = e.target.closest('.load-rule-btn');
+          if (editBtn) {
+            const cat = editBtn.getAttribute('data-load-rule');
+            const rule = state.stockRules[cat];
+            if (rule) {
+              document.getElementById('cfgMinStockInput').value = rule.minStock ?? '';
+              document.getElementById('cfgMaxStockInput').value = rule.maxStock ?? '';
+              document.getElementById('cfgNormalStockInput').value = rule.normalStock ?? '';
+              document.getElementById('cfgReorderInput').value = rule.reorderLevel ?? '';
+              document.querySelectorAll('.stock-category-checkbox').forEach(cb => {
+                cb.checked = (cb.value === cat);
+              });
+              showToast(`Memuat pengaturan "${cat}" ke form.`);
+            }
+            return;
+          }
+
+          const delBtn = e.target.closest('.delete-rule-btn');
+          if (delBtn) {
+            const cat = delBtn.getAttribute('data-delete-rule');
+            delete state.stockRules[cat];
+            saveStockRulesToStorage(state.stockRules);
+            recalculateAllRecordStatuses();
+            renderStockSettingsModal();
+            if (state.isConnected) renderAllViews();
+            showToast(`Rule "${cat}" dihapus.`);
+          }
+        });
+
+        document.getElementById('exportFilteredBtn').addEventListener('click', () => {
+          exportToExcel('FILTERED');
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initEventListeners();
+        updateStickySidebarOffset();
+        syncFromInternalApi({ silentSuccessToast: true });
+      });
+    })();
+  </script>
+</body>
+</html>
