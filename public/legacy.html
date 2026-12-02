@@ -63,7 +63,13 @@
     }
     body.dark-mode .text-\[\#6B7280\],
     body.dark-mode .text-\[\#9CA3AF\] {
-      color: #9CA3AF !important;
+      color: #E5E7EB !important;
+    }
+    body.dark-mode [class*="text-[#"] {
+      color: #E5E7EB !important;
+    }
+    body.dark-mode .text-white {
+      color: #FFFFFF !important;
     }
     body.dark-mode input,
     body.dark-mode select,
@@ -146,6 +152,27 @@
     body.dark-mode .language-toggle button.active {
       background: #D62828;
       color: #FFFFFF;
+    }
+    body.dark-mode .table-scroll-wrapper tbody td,
+    body.dark-mode .table-scroll-wrapper tbody td *,
+    body.dark-mode #sidebarDrawer,
+    body.dark-mode #sidebarDrawer * ,
+    body.dark-mode .bg-white *,
+    body.dark-mode .bg-\[\#F8F9FA\] *,
+    body.dark-mode .bg-\[\#F3F4F6\] * {
+      text-shadow: none;
+    }
+    body.dark-mode .text-\[\#991B1B\] {
+      color: #F87171 !important;
+    }
+    body.dark-mode .bg-\[\#E5E7EB\].text-\[\#374151\] {
+      background-color: #166534 !important;
+      color: #DCFCE7 !important;
+    }
+    body.dark-mode .bg-\[\#F3F4F6\].text-\[\#991B1B\] {
+      background-color: #450A0A !important;
+      color: #FCA5A5 !important;
+      border-color: #EF4444 !important;
     }
     * {
       box-sizing: border-box;
@@ -256,11 +283,6 @@ thead th.sticky-col-right {
             </div>
 
             <div>
-              <!-- <div class="flex items-center gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-widest text-[#D62828]">
-                  INVENTORY MONITOR
-                </span>
-              </div> -->
               <h1 class="text-sm sm:text-base font-bold tracking-tight text-[#1F2937] mt-0.5">
                 Inventory Monitoring Warehouse
               </h1>
@@ -413,38 +435,7 @@ thead th.sticky-col-right {
             <span>Material Details</span>
           </button>
         </nav>
-
-        <!-- <div class="mt-6 p-3.5 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB]">
-          <div class="text-[10px] font-bold uppercase tracking-widest text-[#6B7280] mb-2.5">
-            Stock Rules
-          </div>
-          <div class="space-y-2 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#D62828] text-white">Critical</span>
-              <span class="text-[11px] text-[#6B7280]">&le; Reorder Lvl</span>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#F3F4F6] text-[#991B1B] border border-[#D62828]">Low Stock</span>
-              <span class="text-[11px] text-[#6B7280]">&le; Min Stock</span>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#E5E7EB] text-[#374151]">Normal</span>
-              <span class="text-[11px] text-[#6B7280]">&gt; Min Stock</span>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white text-[#6B7280] border border-dashed border-[#9CA3AF]">Unclassified</span>
-              <span class="text-[11px] text-[#6B7280]">Incomplete</span>
-            </div>
-          </div>
-        </div> -->
       </div>
-
-      <!-- <div class="p-4 border-t border-[#E5E7EB] bg-[#F8F9FA] shrink-0">
-        <div class="text-[11px] font-semibold text-[#374151]">Dynamic API Schema</div>
-        <p class="text-[11px] text-[#6B7280] mt-0.5 leading-relaxed">
-          Auto-maps exact API fields &amp; headers from internal endpoint
-        </p>
-      </div> -->
     </aside>
 
     <main class="flex-1 p-4 sm:p-6 lg:p-7 min-w-0 overflow-x-hidden">
@@ -488,20 +479,6 @@ thead th.sticky-col-right {
             </button>
           </div>
 
-          <!-- <div class="mt-8 pt-6 border-t border-[#F3F4F6] grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-            <div class="p-3.5 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA]">
-              <div class="text-xs font-bold text-[#1F2937]">API Config</div>
-              <div class="text-xs text-[#6B7280] mt-0.5">Endpoint terkelola aman di dalam kode</div>
-            </div>
-            <div class="p-3.5 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA]">
-              <div class="text-xs font-bold text-[#1F2937]">Exact Field Mapping</div>
-              <div class="text-xs text-[#6B7280] mt-0.5">Posisi kolom tabel sesuai urutan field API</div>
-            </div>
-            <div class="p-3.5 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA]">
-              <div class="text-xs font-bold text-[#1F2937]">Direct .XLSX Export</div>
-              <div class="text-xs text-[#6B7280] mt-0.5">Export utuh sesuai kolom asli dari API</div>
-            </div>
-          </div> -->
         </div>
       </section>
 
@@ -517,7 +494,7 @@ thead th.sticky-col-right {
             <span id="scopeWarehouseTag" class="px-2.5 py-1 rounded-lg bg-[#F8F9FA] text-[#1F2937] font-semibold border border-[#E5E7EB]">
               All Warehouses
             </span>
-            <span id="scopeSchemaTag" class="px-2.5 py-1 rounded-lg bg-[#FEF2F2] text-[#991B1B] font-semibold border border-[#FECACA]">
+            <span id="scopeSchemaTag" class="px-2.5 py-1 rounded-lg bg-[#000000] text-[#FFFFFF] font-semibold border border-[#FECACA]">
               0 Fields Detected
             </span>
           </div>
@@ -570,14 +547,14 @@ thead th.sticky-col-right {
 
             <div class="bg-[#F3F4F6] rounded-xl border border-[#D62828] p-3.5 sm:p-4">
               <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#991B1B]">Low Stock Items</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#DC2626]">Low Stock Items</span>
                 <div class="w-8 h-8 rounded-xl bg-white border border-[#D62828] flex items-center justify-center text-[#D62828]">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
                   </svg>
                 </div>
               </div>
-              <div id="kpiLowCount" class="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-2 tabular-nums">0</div>
+              <div id="kpiLowCount" class="text-2xl sm:text-3xl font-extrabold text-[#DC2626] mt-2 tabular-nums">0</div>
               <p class="text-xs text-[#6B7280] mt-1">Approaching Min Stock</p>
             </div>
 
@@ -596,15 +573,15 @@ thead th.sticky-col-right {
 
             <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
               <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Re-Order Level</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#DC2626]">Re-Order Level</span>
                 <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                   </svg>
                 </div>
               </div>
-              <div id="kpiReorderLevel" class="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-2 tabular-nums">0</div>
-              <p class="text-xs text-[#6B7280] mt-1">Re-Ordel Level</p>
+              <div id="kpiReorderLevel" class="text-2xl sm:text-3xl font-extrabold text-[#DC2626] mt-2 tabular-nums">0</div>
+              <p class="text-xs text-[#DC2626] mt-1">Re-Ordel Level</p>
             </div>
 
             <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
@@ -1748,67 +1725,348 @@ thead th.sticky-col-right {
         localStorage.setItem('inventoryTheme', theme);
         document.getElementById('themeIconMoon').classList.toggle('hidden', theme === 'dark');
         document.getElementById('themeIconSun').classList.toggle('hidden', theme !== 'dark');
-        document.getElementById('themeToggleBtn').setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+        const themeLabel = state.language === 'id'
+          ? (theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap')
+          : (theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+        document.getElementById('themeToggleBtn').setAttribute('aria-label', themeLabel);
+      }
+
+      const INDONESIAN_TRANSLATIONS = {
+        'Inventory Monitoring Warehouse': 'Monitoring Inventori Gudang',
+        'Dashboard Inventory Monitoring Warehouse': 'Dashboard Monitoring Inventori Gudang',
+        'Connection Status: Connecting...': 'Status Koneksi: Menghubungkan...',
+        'Reload Data': 'Muat Ulang Data',
+        'Views': 'Tampilan',
+        'Overview': 'Ringkasan',
+        'Inventory Monitoring': 'Monitoring Inventori',
+        'Usage Analytics': 'Analisis Penggunaan',
+        'Material Details': 'Detail Material',
+        'Plant Location': 'Lokasi Plant',
+        'Warehouse Category': 'Kategori Gudang',
+        'All Plants': 'Semua Plant',
+        'All Warehouses': 'Semua Gudang',
+        'Settings': 'Pengaturan',
+        'Export': 'Ekspor',
+        'Sync:': 'Sinkronisasi:',
+        'No API configured': 'API belum dikonfigurasi',
+        'Last Refresh:': 'Pembaruan Terakhir:',
+        'Next: —': 'Berikutnya: —',
+        'Reload': 'Muat Ulang',
+        'Scope:': 'Cakupan:',
+        'Reset Filters': 'Atur Ulang Filter',
+        'Total Materials': 'Total Material',
+        'Unique material codes': 'Kode material unik',
+        'Inventory Records': 'Catatan Inventori',
+        'Total rows from API': 'Total baris dari API',
+        'Critical Stock': 'Stok Kritis',
+        '≤ Reorder Level': '≤ Level Pemesanan Ulang',
+        'Low Stock Items': 'Item Stok Rendah',
+        'Approaching Min Stock': 'Mendekati Stok Minimum',
+        'Normal Stock': 'Stok Normal',
+        'Healthy stock levels': 'Tingkat stok sehat',
+        'Re-Order Level': 'Level Pemesanan Ulang',
+        'Re-Ordel Level': 'Level Pemesanan Ulang',
+        'Re-Order Quantity': 'Jumlah Pemesanan Ulang',
+        'Lead Time': 'Waktu Tunggu',
+        'Stock Health Distribution': 'Distribusi Kondisi Stok',
+        'Breakdown of inventory records by threshold status': 'Rincian catatan inventori berdasarkan status batas stok',
+        'Warehouse Stock Condition Matrix': 'Matriks Kondisi Stok Gudang',
+        'Critical, Low, and Normal item counts across detected warehouses': 'Jumlah item kritis, rendah, dan normal di setiap gudang',
+        'Monthly Material Usage': 'Penggunaan Material Bulanan',
+        'Current-year inventory usage trend': 'Tren penggunaan inventori tahun ini',
+        'Material Category Mix': 'Komposisi Kategori Material',
+        'Inventory distribution by category': 'Distribusi inventori berdasarkan kategori',
+        'Attention Required: Critical & Low Stock Watchlist': 'Perlu Perhatian: Daftar Stok Kritis & Rendah',
+        'Materials at or below Minimum Stock threshold requiring replenishment review': 'Material pada atau di bawah batas stok minimum yang perlu ditinjau untuk pengisian ulang',
+        'Full Dynamic Table →': 'Tabel Dinamis Lengkap →',
+        'Plant': 'Plant',
+        'Warehouse': 'Gudang',
+        'Material Code': 'Kode Material',
+        'Material Name': 'Nama Material',
+        'Current': 'Saat Ini',
+        'Reorder Lvl': 'Level Pemesanan',
+        'Min Stock': 'Stok Minimum',
+        'Critical': 'Kritis',
+        'Low Stock': 'Stok Rendah',
+        'Normal': 'Normal',
+        'Unclassified': 'Belum Diklasifikasikan',
+        'Multi-Warehouse Inventory Monitoring (API Field Layout)': 'Monitoring Inventori Multi-Gudang (Sesuai Field API)',
+        'Search Across All API Fields': 'Cari di Semua Field API',
+        'Stock Status': 'Status Stok',
+        'All Statuses': 'Semua Status',
+        'Material Category': 'Kategori Material',
+        'All Categories': 'Semua Kategori',
+        'Geser tabel ke kanan/kiri untuk melihat seluruh field API': 'Geser tabel ke kanan/kiri untuk melihat semua field API',
+        'Rows:': 'Baris:',
+        'Previous': 'Sebelumnya',
+        'Next': 'Berikutnya',
+        'Historical & Current Material Usage Analytics': 'Analisis Penggunaan Material Historis & Saat Ini',
+        'Multi-year consumption trends preserved across fiscal years (2024–2026)': 'Tren konsumsi beberapa tahun fiskal (2024–2026)',
+        'Fiscal Year': 'Tahun Fiskal',
+        '2026 (Current Year)': '2026 (Tahun Ini)',
+        '2025 (Archived)': '2025 (Arsip)',
+        '2024 (Archived)': '2024 (Arsip)',
+        'Month Scope': 'Rentang Bulan',
+        'All Months (Full Year)': 'Semua Bulan (Setahun Penuh)',
+        'January': 'Januari',
+        'February': 'Februari',
+        'March': 'Maret',
+        'April': 'April',
+        'May': 'Mei',
+        'June': 'Juni',
+        'July': 'Juli',
+        'August': 'Agustus',
+        'September': 'September',
+        'October': 'Oktober',
+        'November': 'November',
+        'December': 'Desember',
+        'Specific Material Code': 'Kode Material Tertentu',
+        'All Materials': 'Semua Material',
+        '1. Monthly Material Usage Trend': '1. Tren Penggunaan Material Bulanan',
+        'Selected year monthly consumption trajectory vs prior year': 'Perbandingan konsumsi bulanan tahun terpilih dengan tahun sebelumnya',
+        '2. Year-over-Year Usage Comparison': '2. Perbandingan Penggunaan Tahunan',
+        'Preserved annual totals (2024 vs 2025 vs 2026)': 'Total tahunan (2024 vs 2025 vs 2026)',
+        '3. Top 10 Most Frequently Used Materials': '3. 10 Material yang Paling Sering Digunakan',
+        'Ranked by active withdrawal frequency & replenishment velocity': 'Diurutkan berdasarkan frekuensi pemakaian dan kecepatan pengisian ulang',
+        '4. Highest Material Consumption (Total Units)': '4. Konsumsi Material Tertinggi (Total Unit)',
+        'Top materials ranked by cumulative unit volume consumed': 'Material teratas berdasarkan total unit yang digunakan',
+        '5. Consumption by Warehouse': '5. Konsumsi per Gudang',
+        'Share across detected warehouses': 'Distribusi di seluruh gudang',
+        '6. Consumption by Plant': '6. Konsumsi per Plant',
+        'Share across detected plants': 'Distribusi di seluruh plant',
+        '7. Monthly Comparison Between Plants': '7. Perbandingan Bulanan Antar-Plant',
+        'Plant-by-plant monthly consumption curve': 'Kurva konsumsi bulanan setiap plant',
+        'Material Master & Full API Field Inspection': 'Master Material & Pemeriksaan Seluruh Field API',
+        'Inspect stock parameters, all raw JSON attributes from API, and multi-year consumption': 'Periksa parameter stok, atribut JSON dari API, dan konsumsi beberapa tahun',
+        'Search Material': 'Cari Material',
+        'Code or name...': 'Kode atau nama...',
+        'Select Material / Row': 'Pilih Material / Baris',
+        'Material Code / ID': 'Kode Material / ID',
+        'Material Description': 'Deskripsi Material',
+        'Category': 'Kategori',
+        'Combined Available Stock': 'Total Stok Tersedia',
+        'Storage Locations & Complete API Field Attributes': 'Lokasi Penyimpanan & Seluruh Atribut Field API',
+        'Multi-Year Monthly Consumption Profile (2024–2026)': 'Profil Konsumsi Bulanan Beberapa Tahun (2024–2026)',
+        'Aggregated usage across visible plants & warehouses for the selected material': 'Total penggunaan material terpilih di plant dan gudang yang terlihat',
+        'STOCK RULES & CHECKLIST': 'ATURAN STOK & DAFTAR PERIKSA',
+        'Pengaturan Minimal, Max & Normal Stock per Jenis Barang': 'Pengaturan Stok Minimum, Maksimum & Normal per Jenis Barang',
+        'Centang jenis barang (Category) yang ingin diatur, tentukan nilai Min/Max/Normal, lalu simpan untuk mengaktifkan status stok.': 'Centang kategori yang ingin diatur, tentukan nilai minimum/maksimum/normal, lalu simpan untuk mengaktifkan status stok.',
+        '1. Pilih Jenis Barang (Sistem Ceklis)': '1. Pilih Jenis Barang',
+        'Centang Semua': 'Pilih Semua',
+        'Hapus Ceklis': 'Hapus Pilihan',
+        'Belum ada data inventory.': 'Belum ada data inventori.',
+        '2. Atur Nilai Minimal, Max & Normal Stock': '2. Atur Stok Minimum, Maksimum & Normal',
+        'Minimal Stock': 'Stok Minimum',
+        'Batas bawah stok': 'Batas minimum stok',
+        'Max Stock': 'Stok Maksimum',
+        'Kapasitas maks stok': 'Kapasitas maksimum stok',
+        'Normal Stock (Target)': 'Stok Normal (Target)',
+        'Acuan stok normal': 'Acuan untuk stok normal',
+        'Reorder / Critical': 'Pemesanan Ulang / Kritis',
+        'Opsional (≤ Critical)': 'Opsional (≤ Kritis)',
+        'Logika Aktif:': 'Logika Aktif:',
+        'Reset Semua Rule': 'Atur Ulang Semua Aturan',
+        'Terapkan ke Jenis Barang Tercantang': 'Terapkan ke Kategori Terpilih',
+        'Tersimpan otomatis di browser': 'Tersimpan otomatis di browser',
+        'Belum ada rule jenis barang yang diaktifkan.': 'Belum ada aturan kategori yang diaktifkan.',
+        'Selesai & Perbarui Dashboard': 'Selesai & Perbarui Dashboard',
+        'Export Inventory & Usage Report (.xlsx)': 'Ekspor Inventori & Laporan Penggunaan (.xlsx)',
+        'Exports preserve all detected API column headers & row values': 'Ekspor mempertahankan semua header kolom API dan nilai baris',
+        'Select Report Type': 'Pilih Jenis Laporan',
+        'Filtered Inventory Data (All API Columns + Current Filters)': 'Data Inventori Terfilter (Semua Kolom API + Filter Aktif)',
+        'All Inventory Data (Complete API Dataset)': 'Semua Data Inventori (Seluruh Dataset API)',
+        'Plant-Specific Inventory Report (Respects Plant Filter)': 'Laporan Inventori per Plant (Mengikuti Filter Plant)',
+        'Warehouse-Specific Inventory Report (Respects Warehouse Filter)': 'Laporan Inventori per Gudang (Mengikuti Filter Gudang)',
+        'Historical Usage Report (2024–2026 Monthly Breakdown)': 'Laporan Penggunaan Historis (Rincian Bulanan 2024–2026)',
+        'Material Consumption Ranking Report': 'Laporan Peringkat Konsumsi Material',
+        'Active Plant Filter:': 'Filter Plant Aktif:',
+        'Active Warehouse Filter:': 'Filter Gudang Aktif:',
+        'Data Source:': 'Sumber Data:',
+        'Cancel': 'Batal',
+        'Download Excel (.xlsx)': 'Unduh Excel (.xlsx)',
+        'No matching material': 'Material tidak ditemukan',
+        'No Critical or Low Stock items in the current filter scope.': 'Tidak ada item stok kritis atau rendah pada filter ini.',
+        'Tidak ada data API yang cocok dengan filter atau kata kunci pencarian.': 'Tidak ada data yang cocok dengan filter atau kata kunci pencarian.',
+        'Details': 'Detail',
+        'Action': 'Aksi',
+        'Loading local data status': 'Memuat status data lokal',
+        'Data Unavailable': 'Data Tidak Tersedia',
+        'Data Source Unavailable': 'Sumber Data Tidak Tersedia',
+        'API belum dikonfigurasi': 'API belum dikonfigurasi',
+        'No API configured': 'API belum dikonfigurasi',
+        'Current:': 'Saat Ini:',
+        'Min:': 'Minimum:',
+        'Max:': 'Maksimum:',
+        'Normal:': 'Normal:',
+        'Lead Time:': 'Waktu Tunggu:',
+        'Current Year Usage': 'Penggunaan Tahun Ini',
+        'Total Units Consumed': 'Total Unit Digunakan',
+        'Withdrawal Frequency (Events)': 'Frekuensi Pengambilan (Kejadian)',
+        'Units Consumed': 'Unit Digunakan',
+        'Usage': 'Penggunaan',
+        'Records': 'Catatan',
+        'Record': 'Catatan',
+        '2024 Usage': 'Penggunaan 2024',
+        '2025 Usage': 'Penggunaan 2025',
+        '2026 Usage (YTD)': 'Penggunaan 2026 (Berjalan)',
+        'Current year monthly consumption trajectory vs prior year': 'Perbandingan konsumsi bulanan tahun ini dengan tahun sebelumnya',
+        'Enter a keyword to search all fields...': 'Masukkan kata kunci untuk mencari semua field...',
+        'Searching...': 'Mencari...',
+        'Units': 'Unit'
+      };
+
+      const INDONESIAN_SOURCE_TO_ENGLISH = {
+        'Cari kata kunci di seluruh field data API...': 'Search all API data fields...',
+        'Belum ada data inventory.': 'No inventory data available.',
+        'Belum ada data API yang cocok dengan filter atau kata kunci pencarian.': 'No API data matches the current filters or search keyword.',
+        'Tidak ada data API yang cocok dengan filter atau kata kunci pencarian.': 'No API data matches the current filters or search keyword.',
+        'Belum ada jenis barang terdeteksi.': 'No material categories detected.',
+        'Belum ada rule jenis barang yang diaktifkan.': 'No material category rules are active.',
+        'Gagal memuat data!': 'Failed to load data!',
+        'Urutan kolom tabel disesuaikan langsung dengan field data API': 'Table columns follow the API data fields',
+        'Geser tabel ke kanan/kiri untuk melihat seluruh field API': 'Scroll horizontally to view all API fields',
+        'Terapkan ke Jenis Barang Tercantang': 'Apply to selected categories',
+        'Pengaturan Minimal, Max & Normal Stock per Jenis Barang': 'Minimum, Maximum & Normal Stock Settings by Category',
+        'Centang jenis barang (Category) yang ingin diatur, tentukan nilai Min/Max/Normal, lalu simpan untuk mengaktifkan status stok.': 'Select categories, set minimum/maximum/normal values, then save to enable stock status.',
+        '1. Pilih Jenis Barang (Sistem Ceklis)': '1. Select Material Categories',
+        'Centang Semua': 'Select All',
+        'Hapus Ceklis': 'Clear Selection',
+        '2. Atur Nilai Minimal, Max & Normal Stock': '2. Set Minimum, Maximum & Normal Stock',
+        'Minimal Stock': 'Minimum Stock',
+        'Batas bawah stok': 'Minimum stock threshold',
+        'Max Stock': 'Maximum Stock',
+        'Kapasitas maks stok': 'Maximum stock capacity',
+        'Normal Stock (Target)': 'Normal Stock (Target)',
+        'Acuan stok normal': 'Normal stock reference',
+        'Reorder / Critical': 'Reorder / Critical',
+        'Opsional (≤ Critical)': 'Optional (≤ Critical)',
+        'Logika Aktif:': 'Active Logic:',
+        'Reset Semua Rule': 'Reset All Rules',
+        'Tersimpan otomatis di browser': 'Automatically saved in browser',
+        'Selesai & Perbarui Dashboard': 'Done & Update Dashboard',
+        'Cari kata...': 'Search...',
+        'Dashboard Inventory Monitoring Warehouse': 'Inventory Monitoring Dashboard',
+        'Connection Status: Connecting...': 'Connection Status: Connecting...',
+        'Status Koneksi: Menghubungkan...': 'Connection Status: Connecting...',
+        'Memuat daftar jenis barang dari SAP API...': 'Loading material categories from SAP API...',
+        'Data inventory belum tersedia. Konfigurasi API dapat ditambahkan setelah endpoint CMMS disepakati.': 'Inventory data is unavailable. API settings can be added once CMMS endpoints are agreed.',
+        'Local / API belum tersedia': 'Local / API not available'
+      };
+
+      let languageObserver = null;
+
+      function translateText(value, language) {
+        const normalized = value.trim();
+        let translated = normalized;
+
+        if (language === 'id') {
+          translated = INDONESIAN_TRANSLATIONS[normalized] || normalized;
+          let match = normalized.match(/^Showing (\d+) to (\d+) of (\d+) records$/);
+          if (match) translated = `Menampilkan ${match[1]} sampai ${match[2]} dari ${match[3]} catatan`;
+          match = normalized.match(/^Page (\d+) of (\d+)$/);
+          if (match) translated = `Halaman ${match[1]} dari ${match[2]}`;
+          match = normalized.match(/^(\d+) API Fields • (\d+) Rows$/);
+          if (match) translated = `${match[1]} Field API • ${match[2]} Baris`;
+          match = normalized.match(/^(\d+) Field API$/);
+          if (match) translated = `${match[1]} Field API`;
+          match = normalized.match(/^(\d+) Units? \((\d+) Records?\)$/);
+          if (match) translated = `${match[1]} Unit (${match[2]} Catatan)`;
+          match = normalized.match(/^Synchronized — (\d+) fields, (\d+) rows$/);
+          if (match) translated = `Tersinkron — ${match[1]} field, ${match[2]} baris`;
+          match = normalized.match(/^Healthy range \(\+(\d+) unclassified\)$/);
+          if (match) translated = `Rentang sehat (+${match[1]} belum diklasifikasikan)`;
+          match = normalized.match(/^Urutan (\d+) kolom mengikuti persis field API(.*)$/);
+          if (match) translated = `Urutan ${match[1]} kolom mengikuti seluruh field API${match[2]}`;
+        } else {
+          const english = Object.entries(INDONESIAN_TRANSLATIONS).find(([, id]) => id === normalized);
+          translated = english ? english[0] : (INDONESIAN_SOURCE_TO_ENGLISH[normalized] || normalized);
+          let match = normalized.match(/^Menampilkan (\d+) sampai (\d+) dari (\d+) catatan$/);
+          if (match) translated = `Showing ${match[1]} to ${match[2]} of ${match[3]} records`;
+          match = normalized.match(/^Halaman (\d+) dari (\d+)$/);
+          if (match) translated = `Page ${match[1]} of ${match[2]}`;
+          match = normalized.match(/^(\d+) Field API • (\d+) Baris$/);
+          if (match) translated = `${match[1]} API Fields • ${match[2]} Rows`;
+          match = normalized.match(/^(\d+) Field API$/);
+          if (match) translated = `${match[1]} API Fields`;
+          match = normalized.match(/^(\d+) Unit \((\d+) Catatan\)$/);
+          if (match) translated = `${match[1]} Units (${match[2]} Records)`;
+          match = normalized.match(/^Tersinkron — (\d+) field, (\d+) baris$/);
+          if (match) translated = `Synchronized — ${match[1]} fields, ${match[2]} rows`;
+          match = normalized.match(/^Rentang sehat \(\+(\d+) belum diklasifikasikan\)$/);
+          if (match) translated = `Healthy range (+${match[1]} unclassified)`;
+          match = normalized.match(/^Urutan (\d+) kolom mengikuti persis field API(.*)$/);
+          if (match) translated = `Column order follows all ${match[1]} API fields${match[2]}`;
+        }
+
+        return value.replace(normalized, translated);
+      }
+
+      function translateSubtree(root, language) {
+        if (!root) return;
+        if (root.nodeType === Node.TEXT_NODE) {
+          const parent = root.parentElement;
+          if (parent && !parent.closest('script, style, textarea, [data-no-translate]')) {
+            const updated = translateText(root.nodeValue || '', language);
+            if (updated !== root.nodeValue) root.nodeValue = updated;
+          }
+          return;
+        }
+
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const parent = node.parentElement;
+          if (!parent || parent.closest('script, style, textarea, [data-no-translate]')) continue;
+          const updated = translateText(node.nodeValue || '', language);
+          if (updated !== node.nodeValue) node.nodeValue = updated;
+        }
+
+        const elements = root.nodeType === Node.ELEMENT_NODE ? [root, ...root.querySelectorAll('*')] : [];
+        elements.forEach(element => {
+          ['placeholder', 'title', 'aria-label'].forEach(attribute => {
+            const value = element.getAttribute(attribute);
+            if (!value) return;
+            const updated = translateText(value, language);
+            if (updated !== value) element.setAttribute(attribute, updated);
+          });
+        });
       }
 
       function applyLanguage(language) {
-        state.language = language;
-        localStorage.setItem('inventoryLanguage', language);
-        document.documentElement.lang = language;
+        state.language = language === 'id' ? 'id' : 'en';
+        localStorage.setItem('inventoryLanguage', state.language);
+        document.documentElement.lang = state.language;
+        translateSubtree(document.body, state.language);
 
-        const translations = {
-          en: {
-            'h1': 'Inventory Monitoring Warehouse',
-            'nav-overview': 'Overview',
-            'nav-monitoring': 'Inventory Monitoring',
-            'nav-analytics': 'Usage Analytics',
-            'nav-details': 'Material Details',
-            'plant-label': 'Plant Location',
-            'warehouse-label': 'Warehouse Category',
-            'settings': 'Settings',
-            'export': 'Export',
-            'search-material': 'Search Material',
-            'select-material': 'Select Material / Row'
-          },
-          id: {
-            'h1': 'Monitoring Inventori Gudang',
-            'nav-overview': 'Ringkasan',
-            'nav-monitoring': 'Monitoring Inventori',
-            'nav-analytics': 'Analisis Penggunaan',
-            'nav-details': 'Detail Material',
-            'plant-label': 'Lokasi Plant',
-            'warehouse-label': 'Kategori Gudang',
-            'settings': 'Pengaturan',
-            'export': 'Ekspor',
-            'search-material': 'Cari Material',
-            'select-material': 'Pilih Material / Baris'
-          }
-        };
-        const text = translations[language] || translations.en;
+        document.getElementById('languageEnBtn').classList.toggle('active', state.language === 'en');
+        document.getElementById('languageIdBtn').classList.toggle('active', state.language === 'id');
+        document.getElementById('languageEnBtn').setAttribute('aria-pressed', String(state.language === 'en'));
+        document.getElementById('languageIdBtn').setAttribute('aria-pressed', String(state.language === 'id'));
+        const themeLabel = state.language === 'id'
+          ? (state.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap')
+          : (state.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+        document.getElementById('themeToggleBtn').setAttribute('aria-label', themeLabel);
 
-        const h1 = document.querySelector('#topAppHeader h1');
-        if (h1) h1.textContent = text['h1'];
-        document.querySelectorAll('.nav-item').forEach(btn => {
-          const span = btn.querySelector('span');
-          if (span) span.textContent = text[`nav-${btn.dataset.nav}`] || span.textContent;
-        });
-        const plantLabel = document.querySelector('label[for="globalPlantFilter"]');
-        const warehouseLabel = document.querySelector('label[for="globalWarehouseFilter"]');
-        if (plantLabel) plantLabel.textContent = text['plant-label'];
-        if (warehouseLabel) warehouseLabel.textContent = text['warehouse-label'];
-        const settingsLabel = document.querySelector('#openSettingsModalBtn span');
-        const exportLabel = document.querySelector('#openExportModalBtn span');
-        if (settingsLabel) settingsLabel.textContent = text.settings;
-        if (exportLabel) exportLabel.textContent = text.export;
-        const searchLabel = document.querySelector('label[for="detailMaterialSearch"]');
-        const selectLabel = document.querySelector('label[for="detailMaterialSelector"]');
-        if (searchLabel) searchLabel.textContent = text['search-material'];
-        if (selectLabel) selectLabel.textContent = text['select-material'];
-
-        document.getElementById('languageEnBtn').classList.toggle('active', language === 'en');
-        document.getElementById('languageIdBtn').classList.toggle('active', language === 'id');
-        document.getElementById('languageEnBtn').setAttribute('aria-pressed', String(language === 'en'));
-        document.getElementById('languageIdBtn').setAttribute('aria-pressed', String(language === 'id'));
+        if (!languageObserver) {
+          languageObserver = new MutationObserver(mutations => {
+            mutations.forEach(mutation => {
+              if (mutation.type === 'characterData') {
+                translateSubtree(mutation.target.parentElement, state.language);
+              } else {
+                mutation.addedNodes.forEach(node => {
+                  if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) {
+                    translateSubtree(node, state.language);
+                  }
+                });
+              }
+            });
+          });
+          languageObserver.observe(document.body, {
+            childList: true,
+            characterData: true,
+            subtree: true
+          });
+        }
       }
 
       function showToast(msg) {
@@ -1843,13 +2101,13 @@ thead th.sticky-col-right {
                   </span>`;
         }
         if (status === 'Low Stock') {
-          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#F3F4F6] text-[#991B1B] border border-[#D62828]">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#D62828]"></span>Low Stock
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#FEE2E2] text-[#991B1B] border border-[#EF4444]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#EF4444]"></span>Low Stock
                   </span>`;
         }
         if (status === 'Normal') {
-          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-[#E5E7EB] text-[#374151]">
-                    Normal
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-[#DCFCE7] text-[#166534] border border-[#22C55E]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span>Normal
                   </span>`;
         }
         return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-white text-[#6B7280] border border-dashed border-[#9CA3AF]">
@@ -2203,10 +2461,10 @@ thead th.sticky-col-right {
         charts.overviewStatus = new Chart(statusCtx, {
           type: 'doughnut',
           data: {
-            labels: ['Critical', 'Low Stock', 'Normal', 'Unclassified'],
+            labels: ['Critical', 'Low Stock', 'Normal', 'Unclassified'].map(label => translateText(label, state.language)),
             datasets: [{
               data: [criticalCount, lowCount, normalCount, unclassifiedCount],
-              backgroundColor: ['#D62828', '#991B1B', '#9CA3AF', '#E5E7EB'],
+              backgroundColor: ['#DC2626', '#EF4444', '#22C55E', '#94A3B8'],
               borderColor: '#FFFFFF',
               borderWidth: 2
             }]
@@ -2219,7 +2477,7 @@ thead th.sticky-col-right {
               legend: {
                 position: 'bottom',
                 labels: {
-                  color: '#374151',
+                  color: state.theme === 'dark' ? '#F9FAFB' : '#374151',
                   font: { family: 'Inter', size: 11, weight: '600' },
                   padding: 14,
                   usePointStyle: true
@@ -2242,9 +2500,9 @@ thead th.sticky-col-right {
           data: {
             labels: whLabels,
             datasets: [
-              { label: 'Critical', data: critByWh, backgroundColor: '#D62828', borderRadius: 4 },
-              { label: 'Low Stock', data: lowByWh, backgroundColor: '#991B1B', borderRadius: 4 },
-              { label: 'Normal', data: normByWh, backgroundColor: '#9CA3AF', borderRadius: 4 }
+              { label: translateText('Critical', state.language), data: critByWh, backgroundColor: '#D62828', borderRadius: 4 },
+              { label: translateText('Low Stock', state.language), data: lowByWh, backgroundColor: '#EF4444', borderRadius: 4 },
+              { label: translateText('Normal', state.language), data: normByWh, backgroundColor: '#22C55E', borderRadius: 4 }
             ]
           },
           options: {
@@ -2254,12 +2512,12 @@ thead th.sticky-col-right {
               x: {
                 stacked: true,
                 grid: { display: false },
-                ticks: { color: '#374151', font: { family: 'Inter', size: 11, weight: '600' } }
+                ticks: { color: state.theme === 'dark' ? '#F9FAFB' : '#374151', font: { family: 'Inter', size: 11, weight: '600' } }
               },
               y: {
                 stacked: true,
                 beginAtZero: true,
-                ticks: { stepSize: 1, color: '#6B7280', font: { family: 'Inter', size: 11 } },
+                ticks: { stepSize: 1, color: state.theme === 'dark' ? '#E5E7EB' : '#6B7280', font: { family: 'Inter', size: 11 } },
                 grid: { color: '#F3F4F6' }
               }
             },
@@ -2267,7 +2525,7 @@ thead th.sticky-col-right {
               legend: {
                 position: 'bottom',
                 labels: {
-                  color: '#374151',
+                  color: state.theme === 'dark' ? '#F9FAFB' : '#374151',
                   font: { family: 'Inter', size: 11, weight: '600' },
                   usePointStyle: true
                 }
@@ -2295,7 +2553,7 @@ thead th.sticky-col-right {
           data: {
             labels: MONTH_LABELS,
             datasets: [{
-              label: 'Usage',
+              label: translateText('Usage', state.language),
               data: monthlyUsage,
               borderColor: '#D62828',
               backgroundColor: usageGradient,
@@ -2355,7 +2613,7 @@ thead th.sticky-col-right {
           data: {
             labels: categoryEntries.map(([category]) => category),
             datasets: [{
-              label: 'Records',
+              label: translateText('Records', state.language),
               data: categoryEntries.map(([, count]) => count),
               backgroundColor: '#374151',
               borderRadius: 6,
@@ -2403,7 +2661,7 @@ thead th.sticky-col-right {
           tbody.innerHTML = `<tr><td colspan="9" class="py-6 px-4 text-center text-xs text-[#6B7280]">No Critical or Low Stock items in the current filter scope.</td></tr>`;
         } else {
           tbody.innerHTML = priorityItems.map(item => `
-            <tr class="hover:bg-[#F8F9FA] ${item.status === 'Critical' ? 'border-l-4 border-l-[#D62828]' : 'border-l-4 border-l-[#9CA3AF]'}">
+            <tr class="hover:bg-[#F8F9FA] ${item.status === 'Critical' ? 'border-l-4 border-l-[#DC2626]' : item.status === 'Low Stock' ? 'border-l-4 border-l-[#EF4444]' : 'border-l-4 border-l-[#22C55E]'}">
               <td class="py-2.5 px-4 font-medium text-[#1F2937] whitespace-nowrap">${escapeHtml(item.plantName)}</td>
               <td class="py-2.5 px-4 text-[#374151] whitespace-nowrap">${escapeHtml(item.warehouseName)}</td>
               <td class="py-2.5 px-4 font-bold text-[#1F2937] tabular-nums whitespace-nowrap">${escapeHtml(item.materialCode)}</td>
@@ -2484,8 +2742,12 @@ thead th.sticky-col-right {
   if (state.schemaRoles?.idField) roleHints.push(`ID: ${state.schemaRoles.idField}`);
   if (state.schemaRoles?.nameField) roleHints.push(`Label: ${state.schemaRoles.nameField}`);
   if (state.schemaRoles?.categoryField) roleHints.push(`Group: ${state.schemaRoles.categoryField}`);
-  subtitle.textContent = `Urutan ${cols.length} kolom mengikuti persis field API${roleHints.length ? ' • Auto-detected (' + roleHints.join(' | ') + ')' : ''}`;
-  if (colCounter) colCounter.textContent = `${cols.length} Field API`;
+  subtitle.textContent = state.language === 'id'
+    ? `Urutan ${cols.length} kolom mengikuti persis field API${roleHints.length ? ' • Terdeteksi otomatis (' + roleHints.join(' | ') + ')' : ''}`
+    : `Column order follows all ${cols.length} API fields${roleHints.length ? ' • Auto-detected (' + roleHints.join(' | ') + ')' : ''}`;
+  if (colCounter) colCounter.textContent = state.language === 'id'
+    ? `${cols.length} Field API`
+    : `${cols.length} API Fields`;
 
   // 1. Render Header Kolom Sesuai Urutan Persis Field API
   thead.innerHTML = `
@@ -2545,11 +2807,17 @@ thead th.sticky-col-right {
       const rawObj = r._raw || {};
       const rowBgClass = r.status === 'Critical'
         ? 'bg-[#FEF2F2]'
+        : r.status === 'Low Stock'
+          ? 'bg-[#FFF1F2]'
+          : r.status === 'Normal'
+            ? 'bg-[#F0FDF4]'
         : 'bg-white';
       const rowAccent = r.status === 'Critical'
-        ? 'border-l-4 border-l-[#D62828]'
+        ? 'border-l-4 border-l-[#DC2626]'
         : r.status === 'Low Stock'
-          ? 'border-l-4 border-l-[#991B1B]'
+          ? 'border-l-4 border-l-[#EF4444]'
+          : r.status === 'Normal'
+            ? 'border-l-4 border-l-[#22C55E]'
           : 'border-l-4 border-l-transparent';
 
       const cellsHtml = cols.map(col => {
@@ -2665,7 +2933,7 @@ thead th.sticky-col-right {
           data: {
             labels: ['2024', '2025', '2026 (YTD)'],
             datasets: [{
-              label: 'Total Units Consumed',
+              label: translateText('Total Units Consumed', state.language),
               data: yoyTotals,
               backgroundColor: ['#9CA3AF', '#4B5563', '#D62828'],
               borderRadius: 6
@@ -2704,7 +2972,7 @@ thead th.sticky-col-right {
           data: {
             labels: topFrequent.map(m => `${m.code}`),
             datasets: [{
-              label: 'Withdrawal Frequency (Events)',
+              label: translateText('Withdrawal Frequency (Events)', state.language),
               data: topFrequent.map(m => m.frequency),
               backgroundColor: topFrequent.map((_, idx) => idx < 3 ? '#D62828' : '#6B7280'),
               borderRadius: 4
@@ -2735,7 +3003,7 @@ thead th.sticky-col-right {
           data: {
             labels: topVolume.map(m => `${m.code}`),
             datasets: [{
-              label: `Units Consumed (${year})`,
+              label: state.language === 'id' ? `Unit Digunakan (${year})` : `Units Consumed (${year})`,
               data: topVolume.map(m => m.volume),
               backgroundColor: topVolume.map((_, idx) => idx < 3 ? '#991B1B' : '#374151'),
               borderRadius: 4
@@ -2770,7 +3038,7 @@ thead th.sticky-col-right {
           data: {
             labels: whKeys.map(k => (state.warehouseOptionsMap.get(k) || k).replace(/^Warehouse\s+/i, '')),
             datasets: [{
-              label: 'Units Consumed',
+              label: translateText('Units Consumed', state.language),
               data: whUsageData,
               backgroundColor: whKeys.map((_, i) => palette[i % palette.length]),
               borderRadius: 5
@@ -2867,7 +3135,7 @@ thead th.sticky-col-right {
           const eff = getEffectiveThresholds(rec, state.stockRules);
           const maxRef = eff.maxStock || Math.max(rec.currentStock * 2, 100);
           const pct = Math.min(100, Math.round((rec.currentStock / maxRef) * 100));
-          const barColor = rec.status === 'Critical' ? 'bg-[#D62828]' : rec.status === 'Low Stock' ? 'bg-[#991B1B]' : 'bg-[#4B5563]';
+          const barColor = rec.status === 'Critical' ? 'bg-[#DC2626]' : rec.status === 'Low Stock' ? 'bg-[#EF4444]' : rec.status === 'Normal' ? 'bg-[#22C55E]' : 'bg-[#94A3B8]';
 
           const rawEntries = state.dynamicColumns
             .filter(col => rec._raw && Object.prototype.hasOwnProperty.call(rec._raw, col))
@@ -2928,9 +3196,9 @@ thead th.sticky-col-right {
           data: {
             labels: MONTH_LABELS,
             datasets: [
-              { label: '2024 Usage', data: y2024, backgroundColor: '#D1D5DB', borderRadius: 3 },
-              { label: '2025 Usage', data: y2025, backgroundColor: '#6B7280', borderRadius: 3 },
-              { label: '2026 Usage (YTD)', data: y2026, backgroundColor: '#D62828', borderRadius: 3 }
+              { label: translateText('2024 Usage', state.language), data: y2024, backgroundColor: '#D1D5DB', borderRadius: 3 },
+              { label: translateText('2025 Usage', state.language), data: y2025, backgroundColor: '#6B7280', borderRadius: 3 },
+              { label: translateText('2026 Usage (YTD)', state.language), data: y2026, backgroundColor: '#D62828', borderRadius: 3 }
             ]
           },
           options: baseChartOptions()
