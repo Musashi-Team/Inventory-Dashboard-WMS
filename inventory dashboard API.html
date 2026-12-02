@@ -40,6 +40,113 @@
   </script>
 
   <style>
+    body.dark-mode {
+      background-color: #111827 !important;
+      color: #E5E7EB !important;
+    }
+    body.dark-mode #topAppHeader,
+    body.dark-mode #sidebarDrawer,
+    body.dark-mode #stockSettingsModal > div,
+    body.dark-mode #exportModal > div {
+      background-color: #1F2937 !important;
+      border-color: #374151 !important;
+    }
+    body.dark-mode .bg-white,
+    body.dark-mode .bg-\[\#F8F9FA\],
+    body.dark-mode .bg-\[\#F3F4F6\] {
+      background-color: #1F2937 !important;
+      border-color: #374151 !important;
+    }
+    body.dark-mode .text-\[\#1F2937\],
+    body.dark-mode .text-\[\#374151\] {
+      color: #F9FAFB !important;
+    }
+    body.dark-mode .text-\[\#6B7280\],
+    body.dark-mode .text-\[\#9CA3AF\] {
+      color: #9CA3AF !important;
+    }
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background-color: #111827 !important;
+      color: #F9FAFB !important;
+      border-color: #374151 !important;
+    }
+    body.dark-mode .divide-y > :not([hidden]) ~ :not([hidden]) {
+      border-color: #374151 !important;
+    }
+    body.dark-mode .table-scroll-wrapper thead th,
+    body.dark-mode thead th.sticky-col-left,
+    body.dark-mode thead th.sticky-col-right {
+      background-color: #111827 !important;
+      color: #CBD5E1 !important;
+      border-bottom-color: #374151 !important;
+    }
+    body.dark-mode .table-scroll-wrapper tbody tr {
+      background-color: #1F2937 !important;
+      color: #F9FAFB !important;
+    }
+    body.dark-mode .table-scroll-wrapper tbody tr:hover {
+      background-color: #374151 !important;
+    }
+    body.dark-mode .table-scroll-wrapper tbody td {
+      color: #E5E7EB !important;
+      border-color: #374151 !important;
+    }
+    body.dark-mode .table-scroll-wrapper tbody td.text-\[\#D62828\],
+    body.dark-mode .table-scroll-wrapper tbody td.font-extrabold.text-\[\#D62828\] {
+      color: #F87171 !important;
+    }
+    body.dark-mode .nav-item:hover {
+      background-color: #374151 !important;
+      color: #F9FAFB !important;
+    }
+    body.dark-mode .nav-item.bg-\[\#D62828\] {
+      color: #FFFFFF !important;
+    }
+    body.dark-mode .hover\:bg-\[\#F8F9FA\]:hover,
+    body.dark-mode .hover\:bg-\[\#F3F4F6\]:hover {
+      background-color: #374151 !important;
+    }
+    .language-toggle {
+      display: inline-flex;
+      height: 38px;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid #E5E7EB;
+      border-radius: 10px;
+      background: #F8F9FA;
+    }
+    .language-toggle button {
+      height: 30px;
+      min-width: 34px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #6B7280;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      cursor: pointer;
+      transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+    }
+    .language-toggle button.active {
+      background: #D62828;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(214, 40, 40, .18);
+    }
+    body.dark-mode .language-toggle {
+      border-color: #374151;
+      background: #111827;
+    }
+    body.dark-mode .language-toggle button {
+      color: #9CA3AF;
+    }
+    body.dark-mode .language-toggle button.active {
+      background: #D62828;
+      color: #FFFFFF;
+    }
     * {
       box-sizing: border-box;
     }
@@ -183,6 +290,19 @@ thead th.sticky-col-right {
           </div>
 
           <div class="self-end flex items-center gap-2">
+            <div id="languageToggle" class="language-toggle" role="group" aria-label="Language">
+              <button id="languageEnBtn" type="button" data-language="en" aria-label="Switch to English">EN</button>
+              <button id="languageIdBtn" type="button" data-language="id" aria-label="Switch to Indonesian">ID</button>
+            </div>
+            <button id="themeToggleBtn" type="button" aria-label="Toggle dark mode"
+              class="inline-flex h-[38px] w-[38px] items-center justify-center rounded-xl border border-[#E5E7EB] bg-white text-[#374151] hover:bg-[#F8F9FA] transition-colors">
+              <svg id="themeIconMoon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+              </svg>
+              <svg id="themeIconSun" class="hidden w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88l1.42 1.42M18.36 5.64l-1.42 1.42M7.06 16.94l-1.42 1.42M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+            </button>
             <button id="openSettingsModalBtn" type="button"
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs sm:text-sm font-semibold text-[#374151] transition-colors">
               <svg class="w-4 h-4 text-[#D62828]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -216,7 +336,7 @@ thead th.sticky-col-right {
 
           <div class="flex items-center gap-1.5">
             <span class="font-medium text-[#374151]">Sync:</span>
-            <span id="syncStatusText" class="text-[#6B7280]">Loading internal API configuration...</span>
+            <span id="syncStatusText" class="text-[#6B7280]">No API configured</span>
           </div>
         </div>
 
@@ -226,7 +346,7 @@ thead th.sticky-col-right {
             <span id="lastRefreshText" class="font-medium text-[#374151]">—</span>
           </div>
           <div>
-            <span class="text-[#6B7280]">Next (10m):</span>
+            <span class="text-[#6B7280]">Next: —</span>
             <span id="nextRefreshText" class="font-medium text-[#374151]">—</span>
           </div>
           <button id="manualSyncBtn" type="button"
@@ -234,7 +354,7 @@ thead th.sticky-col-right {
             <svg class="w-3 h-3 text-[#D62828]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span>Sync Now</span>
+            <span>Reload</span>
           </button>
         </div>
       </div>
@@ -364,7 +484,7 @@ thead th.sticky-col-right {
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              <span>Reload Data from SAP API</span>
+              <span>Reload Data</span>
             </button>
           </div>
 
@@ -408,8 +528,8 @@ thead th.sticky-col-right {
         </div>
 
         <section id="view-overview" class="view-section space-y-6">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Total Materials</span>
                 <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
@@ -418,11 +538,11 @@ thead th.sticky-col-right {
                   </svg>
                 </div>
               </div>
-              <div id="kpiUniqueMaterials" class="text-3xl font-extrabold text-[#1F2937] mt-2.5 tabular-nums">0</div>
+              <div id="kpiUniqueMaterials" class="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-2 tabular-nums">0</div>
               <p class="text-xs text-[#6B7280] mt-1">Unique material codes</p>
             </div>
 
-            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Inventory Records</span>
                 <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
@@ -431,11 +551,11 @@ thead th.sticky-col-right {
                   </svg>
                 </div>
               </div>
-              <div id="kpiTotalRecords" class="text-3xl font-extrabold text-[#1F2937] mt-2.5 tabular-nums">0</div>
+              <div id="kpiTotalRecords" class="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-2 tabular-nums">0</div>
               <p class="text-xs text-[#6B7280] mt-1">Total rows from API</p>
             </div>
 
-            <div class="bg-white rounded-2xl border-2 border-[#D62828] p-5">
+            <div class="bg-white rounded-xl border-2 border-[#D62828] p-3.5 sm:p-4">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#D62828]">Critical Stock</span>
                 <div class="w-8 h-8 rounded-xl bg-[#FEE2E2] flex items-center justify-center text-[#D62828]">
@@ -444,11 +564,11 @@ thead th.sticky-col-right {
                   </svg>
                 </div>
               </div>
-              <div id="kpiCriticalCount" class="text-3xl font-extrabold text-[#D62828] mt-2.5 tabular-nums">0</div>
+              <div id="kpiCriticalCount" class="text-2xl sm:text-3xl font-extrabold text-[#D62828] mt-2 tabular-nums">0</div>
               <p class="text-xs text-[#991B1B] mt-1">&le; Reorder Level</p>
             </div>
 
-            <div class="bg-[#F3F4F6] rounded-2xl border border-[#D62828] p-5">
+            <div class="bg-[#F3F4F6] rounded-xl border border-[#D62828] p-3.5 sm:p-4">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#991B1B]">Low Stock Items</span>
                 <div class="w-8 h-8 rounded-xl bg-white border border-[#D62828] flex items-center justify-center text-[#D62828]">
@@ -457,11 +577,11 @@ thead th.sticky-col-right {
                   </svg>
                 </div>
               </div>
-              <div id="kpiLowCount" class="text-3xl font-extrabold text-[#1F2937] mt-2.5 tabular-nums">0</div>
+              <div id="kpiLowCount" class="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-2 tabular-nums">0</div>
               <p class="text-xs text-[#6B7280] mt-1">Approaching Min Stock</p>
             </div>
 
-            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Normal Stock</span>
                 <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
@@ -470,11 +590,11 @@ thead th.sticky-col-right {
                   </svg>
                 </div>
               </div>
-              <div id="kpiNormalCount" class="text-3xl font-extrabold text-[#374151] mt-2.5 tabular-nums">0</div>
+              <div id="kpiNormalCount" class="text-2xl sm:text-3xl font-extrabold text-[#374151] mt-2 tabular-nums">0</div>
               <p id="kpiUnclassifiedNote" class="text-xs text-[#6B7280] mt-1">Healthy stock levels</p>
             </div>
 
-            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Re-Order Level</span>
                 <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
@@ -483,11 +603,11 @@ thead th.sticky-col-right {
                   </svg>
                 </div>
               </div>
-              <div id="kpiUniqueMaterials" class="text-3xl font-extrabold text-[#1F2937] mt-2.5 tabular-nums">0</div>
+              <div id="kpiReorderLevel" class="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-2 tabular-nums">0</div>
               <p class="text-xs text-[#6B7280] mt-1">Re-Ordel Level</p>
             </div>
 
-            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Re-Order Quantity</span>
                 <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
@@ -496,11 +616,11 @@ thead th.sticky-col-right {
                   </svg>
                 </div>
               </div>
-              <div id="kpiUniqueMaterials" class="text-3xl font-extrabold text-[#1F2937] mt-2.5 tabular-nums">0</div>
+              <div id="kpiReorderQuantity" class="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-2 tabular-nums">0</div>
               <p class="text-xs text-[#6B7280] mt-1">Re-Order Quantity</p>
             </div>
 
-            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Lead Time</span>
                 <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
@@ -509,30 +629,52 @@ thead th.sticky-col-right {
                   </svg>
                 </div>
               </div>
-              <div id="kpiUniqueMaterials" class="text-3xl font-extrabold text-[#1F2937] mt-2.5 tabular-nums">0</div>
+              <div id="kpiLeadTime" class="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-2 tabular-nums">0</div>
               <p class="text-xs text-[#6B7280] mt-1">Lead Time</p>
             </div>
 
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E5E7EB] p-5 flex flex-col">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-4 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
               <div class="mb-4">
                 <h3 class="text-sm font-bold text-[#1F2937]">Stock Health Distribution</h3>
                 <p class="text-xs text-[#6B7280]">Breakdown of inventory records by threshold status</p>
               </div>
-              <div class="relative flex-1 min-h-[250px] flex items-center justify-center">
+              <div class="relative flex-1 min-h-[220px] flex items-center justify-center">
                 <canvas id="overviewStatusChart"></canvas>
               </div>
             </div>
 
-            <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E5E7EB] p-5 flex flex-col">
+            <div class="lg:col-span-8 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
               <div class="mb-4">
                 <h3 class="text-sm font-bold text-[#1F2937]">Warehouse Stock Condition Matrix</h3>
                 <p class="text-xs text-[#6B7280]">Critical, Low, and Normal item counts across detected warehouses</p>
               </div>
-              <div class="relative flex-1 min-h-[250px]">
+              <div class="relative flex-1 min-h-[220px]">
                 <canvas id="overviewWarehouseChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-8 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">Monthly Material Usage</h3>
+                <p class="text-xs text-[#6B7280]">Current-year inventory usage trend</p>
+              </div>
+              <div class="relative min-h-[220px]">
+                <canvas id="overviewUsageChart"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">Material Category Mix</h3>
+                <p class="text-xs text-[#6B7280]">Inventory distribution by category</p>
+              </div>
+              <div class="relative min-h-[220px]">
+                <canvas id="overviewCategoryChart"></canvas>
               </div>
             </div>
           </div>
@@ -817,14 +959,28 @@ thead th.sticky-col-right {
                 <h2 class="text-base font-bold text-[#1F2937]">Material Master &amp; Full API Field Inspection</h2>
                 <p class="text-xs text-[#6B7280]">Inspect stock parameters, all raw JSON attributes from API, and multi-year consumption</p>
               </div>
-              <div class="w-full sm:w-80">
-                <label for="detailMaterialSelector" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
-                  Select Material / Row
-                </label>
-                <select id="detailMaterialSelector"
-                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
-                </select>
-              </div>
+                    <div class="w-full sm:w-[380px] grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label for="detailMaterialSearch" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                          Search Material
+                        </label>
+                        <div class="relative">
+                          <input id="detailMaterialSearch" type="search" placeholder="Code or name..."
+                            class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white pl-8 pr-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors" />
+                          <svg class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-[#9CA3AF]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div>
+                        <label for="detailMaterialSelector" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                          Select Material / Row
+                        </label>
+                        <select id="detailMaterialSelector"
+                          class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                        </select>
+                      </div>
+                    </div>
             </div>
 
             <div id="materialDetailHeaderCard" class="mt-5 p-4 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -901,7 +1057,7 @@ thead th.sticky-col-right {
           </div>
 
           <div id="categoryChecklistContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
-            <div class="text-xs text-[#6B7280] col-span-2">Memuat daftar jenis barang dari SAP API...</div>
+            <div class="text-xs text-[#6B7280] col-span-2">Belum ada data inventory.</div>
           </div>
 
           <div class="pt-3 border-t border-[#E5E7EB]">
@@ -1032,7 +1188,7 @@ thead th.sticky-col-right {
           </div>
           <div class="flex justify-between">
             <span class="text-[#6B7280]">Data Source:</span>
-            <span id="exportMetaSource" class="font-semibold text-[#1F2937]">Internal SAP API</span>
+            <span id="exportMetaSource" class="font-semibold text-[#1F2937]">Local / API belum tersedia</span>
           </div>
         </div>
       </div>
@@ -1063,7 +1219,7 @@ thead th.sticky-col-right {
       'use strict';
 
       const INTERNAL_API_CONFIG = {
-        endpoint: 'https://api.openbrewerydb.org/v1/breweries?per_page=200',
+        endpoint: 'https://sheetlabs.com/MMS/DummyData',
         method: 'GET',
         headers: {
           'Accept': 'application/json'
@@ -1549,8 +1705,14 @@ thead th.sticky-col-right {
         tableCategory: 'ALL',
         sortColumn: 'status',
         sortDirection: 'asc',
+        tableCacheKey: '',
+        tableCacheRecords: null,
+        tableRenderFrame: null,
         currentPage: 1,
         pageSize: 20,
+        detailSearch: '',
+        language: localStorage.getItem('inventoryLanguage') || 'en',
+        theme: localStorage.getItem('inventoryTheme') || 'light',
         analyticsYear: 2026,
         analyticsMonth: 'ALL',
         analyticsCategory: 'ALL',
@@ -1578,6 +1740,75 @@ thead th.sticky-col-right {
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.body.classList.toggle('dark-mode', theme === 'dark');
+        localStorage.setItem('inventoryTheme', theme);
+        document.getElementById('themeIconMoon').classList.toggle('hidden', theme === 'dark');
+        document.getElementById('themeIconSun').classList.toggle('hidden', theme !== 'dark');
+        document.getElementById('themeToggleBtn').setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+      }
+
+      function applyLanguage(language) {
+        state.language = language;
+        localStorage.setItem('inventoryLanguage', language);
+        document.documentElement.lang = language;
+
+        const translations = {
+          en: {
+            'h1': 'Inventory Monitoring Warehouse',
+            'nav-overview': 'Overview',
+            'nav-monitoring': 'Inventory Monitoring',
+            'nav-analytics': 'Usage Analytics',
+            'nav-details': 'Material Details',
+            'plant-label': 'Plant Location',
+            'warehouse-label': 'Warehouse Category',
+            'settings': 'Settings',
+            'export': 'Export',
+            'search-material': 'Search Material',
+            'select-material': 'Select Material / Row'
+          },
+          id: {
+            'h1': 'Monitoring Inventori Gudang',
+            'nav-overview': 'Ringkasan',
+            'nav-monitoring': 'Monitoring Inventori',
+            'nav-analytics': 'Analisis Penggunaan',
+            'nav-details': 'Detail Material',
+            'plant-label': 'Lokasi Plant',
+            'warehouse-label': 'Kategori Gudang',
+            'settings': 'Pengaturan',
+            'export': 'Ekspor',
+            'search-material': 'Cari Material',
+            'select-material': 'Pilih Material / Baris'
+          }
+        };
+        const text = translations[language] || translations.en;
+
+        const h1 = document.querySelector('#topAppHeader h1');
+        if (h1) h1.textContent = text['h1'];
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          const span = btn.querySelector('span');
+          if (span) span.textContent = text[`nav-${btn.dataset.nav}`] || span.textContent;
+        });
+        const plantLabel = document.querySelector('label[for="globalPlantFilter"]');
+        const warehouseLabel = document.querySelector('label[for="globalWarehouseFilter"]');
+        if (plantLabel) plantLabel.textContent = text['plant-label'];
+        if (warehouseLabel) warehouseLabel.textContent = text['warehouse-label'];
+        const settingsLabel = document.querySelector('#openSettingsModalBtn span');
+        const exportLabel = document.querySelector('#openExportModalBtn span');
+        if (settingsLabel) settingsLabel.textContent = text.settings;
+        if (exportLabel) exportLabel.textContent = text.export;
+        const searchLabel = document.querySelector('label[for="detailMaterialSearch"]');
+        const selectLabel = document.querySelector('label[for="detailMaterialSelector"]');
+        if (searchLabel) searchLabel.textContent = text['search-material'];
+        if (selectLabel) selectLabel.textContent = text['select-material'];
+
+        document.getElementById('languageEnBtn').classList.toggle('active', language === 'en');
+        document.getElementById('languageIdBtn').classList.toggle('active', language === 'id');
+        document.getElementById('languageEnBtn').setAttribute('aria-pressed', String(language === 'en'));
+        document.getElementById('languageIdBtn').setAttribute('aria-pressed', String(language === 'id'));
       }
 
       function showToast(msg) {
@@ -1648,7 +1879,7 @@ thead th.sticky-col-right {
         sapBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F3F4F6] text-[#374151] border border-[#D1D5DB]';
         sapDot.className = 'w-2 h-2 rounded-full bg-[#D62828] animate-pulse';
         sapText.textContent = 'Syncing...';
-        syncStatusText.textContent = 'Fetching data';
+        syncStatusText.textContent = 'Loading local data status';
         emptyErrorNote.classList.add('hidden');
         updateStickySidebarOffset();
 
@@ -1700,11 +1931,11 @@ thead th.sticky-col-right {
 
           sapBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEE2E2] text-[#991B1B] border border-[#D62828]';
           sapDot.className = 'w-2 h-2 rounded-full bg-[#D62828]';
-          sapText.textContent = 'Connection Failed';
-          syncStatusText.textContent = `Error: ${err.message}`;
+          sapText.textContent = 'Data Unavailable';
+          syncStatusText.textContent = 'API belum dikonfigurasi';
 
-          emptyStatusPillText.textContent = `Connection Failed ${err.message}`;
-          emptyErrorNote.textContent = `Gagal memuat data! ${err.message}. Pastikan server API aktif dan dapat diakses.`;
+          emptyStatusPillText.textContent = 'Data Source Unavailable';
+          emptyErrorNote.textContent = 'Data inventory belum tersedia. Konfigurasi API dapat ditambahkan setelah endpoint CMMS disepakati.';
           emptyErrorNote.classList.remove('hidden');
 
           updateStickySidebarOffset();
@@ -1791,7 +2022,32 @@ thead th.sticky-col-right {
         if (uniqueMaterials.length > 0 && !uniqueMaterialsMap.has(state.selectedDetailMaterial)) {
           state.selectedDetailMaterial = uniqueMaterials[0][0];
         }
-        detailMatSelect.value = state.selectedDetailMaterial;
+        filterDetailMaterialOptions(uniqueMaterials);
+      }
+
+      function filterDetailMaterialOptions(materials) {
+        const source = materials || [...new Set(state.records.map(r => r.materialCode))].map(code => [
+          code,
+          state.records.find(r => r.materialCode === code)?.materialName || code
+        ]);
+        const query = (state.detailSearch || '').trim().toLowerCase();
+        const filtered = source.filter(([code, name]) =>
+          !query ||
+          String(code).toLowerCase().includes(query) ||
+          String(name).toLowerCase().includes(query)
+        );
+
+        const detailMatSelect = document.getElementById('detailMaterialSelector');
+        detailMatSelect.innerHTML = filtered.length
+          ? filtered.map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(code)} — ${escapeHtml(name)}</option>`).join('')
+          : `<option value="">No matching material</option>`;
+
+        if (filtered.length > 0) {
+          const selectedStillVisible = filtered.some(([code]) => code === state.selectedDetailMaterial);
+          if (!selectedStillVisible) state.selectedDetailMaterial = filtered[0][0];
+          detailMatSelect.value = state.selectedDetailMaterial;
+          renderMaterialDetailsView();
+        }
       }
 
       /* =====================================================================
@@ -1825,7 +2081,7 @@ thead th.sticky-col-right {
         rulesCountEl.textContent = String(ruleKeys.length);
 
         if (allCategories.length === 0) {
-          checklistContainer.innerHTML = `<div class="text-xs text-[#6B7280] col-span-2">Belum ada jenis barang terdeteksi dari SAP API.</div>`;
+          checklistContainer.innerHTML = `<div class="text-xs text-[#6B7280] col-span-2">Belum ada jenis barang terdeteksi.</div>`;
         } else {
           checklistContainer.innerHTML = allCategories.map((cat, idx) => {
             const hasRule = Boolean(state.stockRules[cat]);
@@ -1925,6 +2181,18 @@ thead th.sticky-col-right {
         document.getElementById('kpiCriticalCount').textContent = criticalCount.toLocaleString();
         document.getElementById('kpiLowCount').textContent = lowCount.toLocaleString();
         document.getElementById('kpiNormalCount').textContent = normalCount.toLocaleString();
+        const reorderLevelValues = filtered.map(r => getEffectiveThresholds(r, state.stockRules).reorderLevel).filter(v => v !== null);
+        const reorderQuantityValues = filtered.map(r => r.reorderQuantity).filter(v => v !== null);
+        document.getElementById('kpiReorderLevel').textContent = reorderLevelValues.length
+          ? Math.round(reorderLevelValues.reduce((sum, value) => sum + value, 0) / reorderLevelValues.length).toLocaleString()
+          : '0';
+        document.getElementById('kpiReorderQuantity').textContent = reorderQuantityValues.length
+          ? Math.round(reorderQuantityValues.reduce((sum, value) => sum + value, 0) / reorderQuantityValues.length).toLocaleString()
+          : '0';
+        const leadTimeValues = filtered.map(r => r.leadTimeDays).filter(v => Number.isFinite(v));
+        document.getElementById('kpiLeadTime').textContent = leadTimeValues.length
+          ? `${Math.round(leadTimeValues.reduce((sum, value) => sum + value, 0) / leadTimeValues.length)}d`
+          : '0d';
         document.getElementById('kpiUnclassifiedNote').textContent =
           unclassifiedCount > 0
             ? `Healthy range (+${unclassifiedCount} unclassified)`
@@ -2008,6 +2276,124 @@ thead th.sticky-col-right {
           }
         });
 
+        const monthlyUsage = MONTH_LABELS.map((_, monthIndex) =>
+          filtered.reduce((sum, record) => {
+            const value = record.monthlyUsage && record.monthlyUsage[2026]
+              ? record.monthlyUsage[2026][monthIndex]
+              : 0;
+            return sum + (Number(value) || 0);
+          }, 0)
+        );
+
+        const usageCtx = document.getElementById('overviewUsageChart').getContext('2d');
+        if (charts.overviewUsage) charts.overviewUsage.destroy();
+        const usageGradient = usageCtx.createLinearGradient(0, 0, 0, 220);
+        usageGradient.addColorStop(0, 'rgba(214, 40, 40, 0.22)');
+        usageGradient.addColorStop(1, 'rgba(214, 40, 40, 0.02)');
+        charts.overviewUsage = new Chart(usageCtx, {
+          type: 'line',
+          data: {
+            labels: MONTH_LABELS,
+            datasets: [{
+              label: 'Usage',
+              data: monthlyUsage,
+              borderColor: '#D62828',
+              backgroundColor: usageGradient,
+              fill: true,
+              tension: 0.38,
+              borderWidth: 2,
+              pointRadius: 3,
+              pointHoverRadius: 5,
+              pointBackgroundColor: '#FFFFFF',
+              pointBorderColor: '#D62828',
+              pointBorderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: '#6B7280', font: { family: 'Inter', size: 10, weight: '600' } }
+              },
+              y: {
+                beginAtZero: true,
+                border: { display: false },
+                ticks: { color: '#9CA3AF', font: { family: 'Inter', size: 10 } },
+                grid: { color: '#F3F4F6', drawTicks: false }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#1F2937',
+                titleFont: { family: 'Inter', size: 11, weight: '700' },
+                bodyFont: { family: 'Inter', size: 11 },
+                padding: 10,
+                cornerRadius: 8,
+                displayColors: false
+              }
+            }
+          }
+        });
+
+        const categoryMap = new Map();
+        filtered.forEach(record => {
+          const category = record.materialCategory || 'General';
+          categoryMap.set(category, (categoryMap.get(category) || 0) + 1);
+        });
+        const categoryEntries = [...categoryMap.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 6);
+
+        const categoryCtx = document.getElementById('overviewCategoryChart').getContext('2d');
+        if (charts.overviewCategory) charts.overviewCategory.destroy();
+        charts.overviewCategory = new Chart(categoryCtx, {
+          type: 'bar',
+          data: {
+            labels: categoryEntries.map(([category]) => category),
+            datasets: [{
+              label: 'Records',
+              data: categoryEntries.map(([, count]) => count),
+              backgroundColor: '#374151',
+              borderRadius: 6,
+              borderSkipped: false,
+              barThickness: 12
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: {
+                beginAtZero: true,
+                border: { display: false },
+                grid: { color: '#F3F4F6', drawTicks: false },
+                ticks: { stepSize: 1, color: '#9CA3AF', font: { family: 'Inter', size: 9 } }
+              },
+              y: {
+                border: { display: false },
+                grid: { display: false },
+                ticks: { color: '#374151', font: { family: 'Inter', size: 10, weight: '600' } }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#1F2937',
+                titleFont: { family: 'Inter', size: 11, weight: '700' },
+                bodyFont: { family: 'Inter', size: 11 },
+                padding: 10,
+                cornerRadius: 8,
+                displayColors: false
+              }
+            }
+          }
+        });
+
         const priorityItems = filtered
           .filter(r => r.status === 'Critical' || r.status === 'Low Stock')
           .sort((a, b) => (a.status === 'Critical' ? -1 : 1));
@@ -2034,6 +2420,21 @@ thead th.sticky-col-right {
 
       /* -------------------- VIEW 2: EXACT API FIELD MONITORING TABLE -------------------- */
       function getFilteredAndSortedTableRecords() {
+        const cacheKey = [
+          state.plantFilter,
+          state.warehouseFilter,
+          state.tableSearch,
+          state.tableStatus,
+          state.tableCategory,
+          state.sortColumn,
+          state.sortDirection,
+          state.records.length,
+          JSON.stringify(state.stockRules)
+        ].join('|');
+        if (state.tableCacheKey === cacheKey && state.tableCacheRecords) {
+          return state.tableCacheRecords;
+        }
+
         const base = getGlobalFilteredRecords();
         const search = state.tableSearch.trim().toLowerCase();
         const cols = state.dynamicColumns;
@@ -2052,7 +2453,7 @@ thead th.sticky-col-right {
         const statusRank = { 'Critical': 1, 'Low Stock': 2, 'Unclassified': 3, 'Normal': 4 };
         const dir = state.sortDirection === 'asc' ? 1 : -1;
 
-        return filtered.sort((a, b) => {
+        const sorted = filtered.sort((a, b) => {
           const col = state.sortColumn;
           if (col === 'status') {
             return (statusRank[a.status] - statusRank[b.status]) * dir;
@@ -2068,6 +2469,9 @@ thead th.sticky-col-right {
           }
           return String(valA).localeCompare(String(valB)) * dir;
         });
+        state.tableCacheKey = cacheKey;
+        state.tableCacheRecords = sorted;
+        return sorted;
       }
 
       function renderMonitoringTable() {
@@ -2591,7 +2995,7 @@ thead th.sticky-col-right {
 
       function exportToExcel(reportType) {
         if (!state.isConnected || state.records.length === 0) {
-          showToast('Data API belum tersedia untuk di-export.');
+          showToast('Data inventory belum tersedia untuk di-export.');
           return;
         }
         if (typeof XLSX === 'undefined') {
@@ -2612,7 +3016,7 @@ thead th.sticky-col-right {
           ['Export Date & Time', nowStr],
           ['Active Plant Filter', plantLabel],
           ['Active Warehouse Filter', whLabel],
-          ['Data Source', 'Internal SAP API'],
+          ['Data Source', 'Local / API belum tersedia'],
           []
         ];
 
@@ -2753,6 +3157,23 @@ thead th.sticky-col-right {
       function initEventListeners() {
         window.addEventListener('resize', updateStickySidebarOffset);
 
+        document.getElementById('languageEnBtn').addEventListener('click', () => {
+          applyLanguage('en');
+          renderAllViews();
+        });
+        document.getElementById('languageIdBtn').addEventListener('click', () => {
+          applyLanguage('id');
+          renderAllViews();
+        });
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+          renderAllViews();
+        });
+        document.getElementById('detailMaterialSearch').addEventListener('input', e => {
+          state.detailSearch = e.target.value;
+          filterDetailMaterialOptions();
+        });
+
         document.getElementById('manualSyncBtn').addEventListener('click', () => {
           syncFromInternalApi({ silentSuccessToast: false });
         });
@@ -2825,13 +3246,21 @@ thead th.sticky-col-right {
         document.getElementById('prevPageBtn').addEventListener('click', () => {
           if (state.currentPage > 1) {
             state.currentPage--;
-            renderMonitoringTable();
+            if (state.tableRenderFrame) cancelAnimationFrame(state.tableRenderFrame);
+            state.tableRenderFrame = requestAnimationFrame(() => {
+              state.tableRenderFrame = null;
+              renderMonitoringTable();
+            });
           }
         });
 
         document.getElementById('nextPageBtn').addEventListener('click', () => {
           state.currentPage++;
-          renderMonitoringTable();
+          if (state.tableRenderFrame) cancelAnimationFrame(state.tableRenderFrame);
+          state.tableRenderFrame = requestAnimationFrame(() => {
+            state.tableRenderFrame = null;
+            renderMonitoringTable();
+          });
         });
 
         document.getElementById('monitoringTableBody').addEventListener('click', e => {
@@ -2885,14 +3314,14 @@ thead th.sticky-col-right {
         const exportModal = document.getElementById('exportModal');
         document.getElementById('openExportModalBtn').addEventListener('click', () => {
           if (!state.isConnected) {
-            showToast('Data API belum tersedia.');
+            showToast('Data inventory belum tersedia.');
             return;
           }
           document.getElementById('exportMetaPlant').textContent =
             state.plantFilter === 'ALL' ? 'All Plants' : (state.plantOptionsMap.get(state.plantFilter) || state.plantFilter);
           document.getElementById('exportMetaWarehouse').textContent =
             state.warehouseFilter === 'ALL' ? 'All Warehouses' : (state.warehouseOptionsMap.get(state.warehouseFilter) || state.warehouseFilter);
-          document.getElementById('exportMetaSource').textContent = 'Internal SAP API';
+          document.getElementById('exportMetaSource').textContent = 'Local / API belum tersedia';
           exportModal.classList.remove('hidden');
           exportModal.classList.add('flex');
         });
@@ -3027,6 +3456,8 @@ thead th.sticky-col-right {
 
       window.addEventListener('DOMContentLoaded', () => {
         initEventListeners();
+        applyTheme(state.theme);
+        applyLanguage(state.language);
         updateStickySidebarOffset();
         syncFromInternalApi({ silentSuccessToast: true });
       });
