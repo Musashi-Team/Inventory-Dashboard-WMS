@@ -1,12 +1,1290 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Inventory Monitoring Dashboard</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F8F9FA">
+  <title>Inventory Monitoring Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1F2937]">
+
+  <header id="topAppHeader" class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-[#E5E7EB]">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+
+            <button id="mobileMenuBtn" type="button" aria-label="Open Navigation"
+              class="lg:hidden p-2 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+
+            <div id="companyLogoContainer" class="flex items-center gap-3 pr-3.5 sm:border-r sm:border-[#E5E7EB] shrink-0" title="Company Logo">
+              <img
+                id="headerBrandLogo"
+                src="./assets/images/company-logo.png"
+                alt="Company Logo"
+                class="h-25 w-auto max-w-[140px] object-contain"
+                onerror="this.style.display='none'; document.getElementById('headerLogoFallback').classList.remove('hidden');"
+              />
+              <div id="headerLogoFallback" class="hidden items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA]">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#D62828]"></span>
+                <span class="text-xs font-extrabold tracking-wide text-[#1F2937]">MUSASHI</span>
+              </div>
+            </div>
+
+            <div>
+              <h1 class="text-sm sm:text-base font-bold tracking-tight text-[#1F2937] mt-0.5">
+                Inventory Monitoring Warehouse
+              </h1>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <div class="flex-1 sm:flex-initial min-w-[165px]">
+            <label for="globalPlantFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+              Plant Location
+            </label>
+            <select id="globalPlantFilter"
+              class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] hover:bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#1F2937] focus:bg-white focus:outline-none focus:border-[#D62828] transition-colors">
+              <option value="ALL">All Plants</option>
+            </select>
+          </div>
+
+          <div class="flex-1 sm:flex-initial min-w-[195px]">
+            <label for="globalWarehouseFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+              Warehouse Category
+            </label>
+            <select id="globalWarehouseFilter"
+              class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] hover:bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#1F2937] focus:bg-white focus:outline-none focus:border-[#D62828] transition-colors">
+              <option value="ALL">All Warehouses</option>
+            </select>
+          </div>
+
+          <div class="self-end flex items-center gap-2">
+            <div id="languageToggle" class="language-toggle" role="group" aria-label="Language">
+              <button id="languageEnBtn" type="button" data-language="en" aria-label="Switch to English">EN</button>
+              <button id="languageIdBtn" type="button" data-language="id" aria-label="Switch to Indonesian">ID</button>
+            </div>
+            <div class="relative">
+              <button id="openNotificationsBtn" type="button" aria-label="Notifications" aria-expanded="false"
+                class="relative inline-flex h-[38px] w-[38px] items-center justify-center rounded-xl border border-[#E5E7EB] bg-white text-[#374151] hover:bg-[#F8F9FA] transition-colors">
+                <i data-lucide="bell" class="w-4 h-4"></i>
+                <span id="notificationUnreadCount" class="notification-count hidden absolute -right-1 -top-1 px-1 rounded-full bg-[#D62828] text-white text-[9px] font-bold text-center">0</span>
+              </button>
+              <div id="notificationsPanel" class="notifications-panel hidden absolute right-0 top-full mt-2 z-50 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-lg"
+                style="max-height:70vh">
+                <div class="flex items-center justify-between gap-3 border-b border-[#E5E7EB] px-4 py-3">
+                  <div>
+                    <h3 class="text-sm font-bold text-[#1F2937]">Notifications</h3>
+                    <p id="notificationSummary" class="text-[11px] text-[#6B7280]">0 unread</p>
+                  </div>
+                  <button id="markAllNotificationsReadBtn" type="button" class="text-[11px] font-semibold text-[#D62828] hover:text-[#991B1B]">
+                    Mark all read
+                  </button>
+                </div>
+                <div class="grid grid-cols-2 gap-2 border-b border-[#E5E7EB] px-4 py-2">
+                  <div>
+                    <label for="notificationCategoryFilter" class="sr-only">Notification category</label>
+                    <select id="notificationCategoryFilter" class="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] px-2.5 py-1.5 text-xs text-[#374151]">
+                      <option value="ALL">All categories</option>
+                      <option value="Inventory">Inventory</option>
+                      <option value="Purchasing">Purchasing</option>
+                      <option value="Maintenance">Maintenance</option>
+                      <option value="Material">Material</option>
+                      <option value="Transaction">Transaction</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="notificationStatusFilter" class="sr-only">Read status</label>
+                    <select id="notificationStatusFilter" class="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] px-2.5 py-1.5 text-xs text-[#374151]">
+                      <option value="ALL">Read &amp; unread</option>
+                      <option value="UNREAD">Unread only</option>
+                      <option value="READ">Read only</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="notificationList" class="notification-list overflow-y-auto divide-y divide-[#E5E7EB]">
+                  <p class="px-4 py-8 text-center text-xs text-[#6B7280]">Loading notifications...</p>
+                </div>
+                <div class="flex items-center justify-between gap-2 border-t border-[#E5E7EB] px-3 py-2 text-[10px] text-[#6B7280]">
+                  <span id="notificationPaginationSummary">0 notifications</span>
+                  <div class="flex items-center gap-1">
+                    <button id="notificationPrevPageBtn" type="button" class="rounded border border-[#E5E7EB] px-2 py-1 disabled:opacity-40">Previous</button>
+                    <span id="notificationPageIndicator" class="px-1">1 / 1</span>
+                    <button id="notificationNextPageBtn" type="button" class="rounded border border-[#E5E7EB] px-2 py-1 disabled:opacity-40">Next</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button id="themeToggleBtn" type="button" aria-label="Toggle dark mode"
+              class="inline-flex h-[38px] w-[38px] items-center justify-center rounded-xl border border-[#E5E7EB] bg-white text-[#374151] hover:bg-[#F8F9FA] transition-colors">
+              <svg id="themeIconMoon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+              </svg>
+              <svg id="themeIconSun" class="hidden w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88l1.42 1.42M18.36 5.64l-1.42 1.42M7.06 16.94l-1.42 1.42M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+            </button>
+            <button id="openSettingsModalBtn" type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs sm:text-sm font-semibold text-[#374151] transition-colors">
+              <svg class="w-4 h-4 text-[#D62828]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>Settings</span>
+            </button>
+            <button id="openExportModalBtn" type="button" disabled
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs sm:text-sm font-semibold text-[#374151] transition-colors disabled:opacity-45 disabled:cursor-not-allowed">
+              <svg class="w-4 h-4 text-[#D62828]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Export</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-2.5 pt-2.5 border-t border-[#F3F4F6] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6B7280]">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+
+          <div class="flex items-center gap-1.5">
+            <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F3F4F6] text-[#374151] border border-[#E5E7EB]">
+              <span id="dataSourceDot" class="w-1.5 h-1.5 rounded-full bg-[#9CA3AF]"></span>
+              <span id="dataSourceText">Demo data</span>
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="font-medium text-[#374151]">Data:</span>
+            <span id="syncStatusText" class="text-[#6B7280]">Local demo data</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 tabular-nums">
+          <div>
+            <span class="text-[#6B7280]">Last Refresh:</span>
+            <span id="lastRefreshText" class="font-medium text-[#374151]">—</span>
+          </div>
+          <div>
+            <span class="text-[#6B7280]">Next: —</span>
+            <span id="nextRefreshText" class="font-medium text-[#374151]">—</span>
+          </div>
+          <button id="manualSyncBtn" type="button"
+            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] hover:bg-[#F3F4F6] text-[11px] font-semibold text-[#374151] transition-colors">
+            <svg class="w-3 h-3 text-[#D62828]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reload</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex-1 flex items-start max-w-[1600px] w-full mx-auto">
+
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-[#1F2937]/35 z-40 hidden lg:hidden"></div>
+
+    <aside id="sidebarDrawer"
+      class="fixed lg:sticky top-0 lg:top-[104px] left-0 z-50 lg:z-20 w-60 h-screen lg:h-[calc(100vh-104px)] bg-white border-r border-[#E5E7EB] transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between shrink-0 overflow-y-auto">
+      <div class="p-4">
+        <div class="flex items-center justify-between lg:hidden pb-3 mb-3 border-b border-[#E5E7EB]">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#6B7280]">Navigation</span>
+          <button id="closeMobileMenuBtn" type="button" class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF] px-3 mb-2">
+          Views
+        </div>
+        <nav class="space-y-1" aria-label="Sidebar Navigation">
+          <button type="button" data-nav="overview"
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-[#D62828] text-white transition-colors">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span>Overview</span>
+          </button>
+
+          <button type="button" data-nav="monitoring"
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Inventory Monitoring</span>
+          </button>
+
+          <button type="button" data-nav="analytics"
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <span>Usage Analytics</span>
+          </button>
+
+          <button type="button" data-nav="details"
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+            <span>Material Details</span>
+          </button>
+
+          <button type="button" data-nav="movements"
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
+            <span>Goods Movements</span>
+          </button>
+
+          <button type="button" data-nav="purchasing"
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            <i data-lucide="shopping-cart" class="w-4 h-4 shrink-0"></i>
+            <span>Purchasing</span>
+          </button>
+
+          <button type="button" data-nav="maintenance"
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            <i data-lucide="wrench" class="w-4 h-4 shrink-0"></i>
+            <span>Maintenance Needs</span>
+          </button>
+
+          <button type="button" data-nav="materials"
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            <i data-lucide="layers-3" class="w-4 h-4 shrink-0"></i>
+            <span>Material Classification</span>
+          </button>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-7 min-w-0 overflow-x-hidden">
+
+      <section id="disconnectedEmptyState" class="bg-white rounded-2xl border border-[#E5E7EB] p-8 sm:p-12">
+        <div class="max-w-xl mx-auto text-center">
+          <div class="inline-flex items-center justify-center px-6 py-4 rounded-2xl bg-[#F8F9FA] border border-[#E5E7EB] mb-5">
+            <img
+              src="./assets/images/company-logo.png"
+              alt="Company Logo"
+              class="h-16 w-auto max-w-[180px] object-contain"
+              onerror="this.style.display='none'; document.getElementById('emptyLogoFallback').classList.remove('hidden');"
+            />
+            <div id="emptyLogoFallback" class="hidden text-lg font-extrabold tracking-wide text-[#1F2937]">
+              MUSASHI
+            </div>
+          </div>
+
+          <div>
+            <span id="emptyStatusPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F3F4F6] text-[#374151] border border-[#E5E7EB]">
+              <span class="w-2 h-2 rounded-full bg-[#D62828]"></span>
+              <span id="emptyStatusPillText">Loading demo data...</span>
+            </span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-[#1F2937] mt-4">
+            Dashboard Inventory Monitoring Warehouse
+          </h2>
+          <p class="text-sm text-[#6B7280] mt-2 leading-relaxed">
+            Loading the local inventory demo dataset.
+          </p>
+
+          <div class="mt-6 p-4 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA]">
+            <p id="emptyErrorNote" class="hidden mb-3 text-xs font-medium text-[#D62828]"></p>
+            <button id="reloadDemoDataBtn" type="button"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#D62828] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-semibold transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Reload Demo Data</span>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <div id="activeDashboardContent" class="hidden space-y-6">
+
+        <div class="bg-white rounded-xl border border-[#E5E7EB] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-medium text-[#6B7280]">Scope:</span>
+            <span id="scopePlantTag" class="px-2.5 py-1 rounded-lg bg-[#F8F9FA] text-[#1F2937] font-semibold border border-[#E5E7EB]">
+              All Plants
+            </span>
+            <span class="text-[#9CA3AF]">/</span>
+            <span id="scopeWarehouseTag" class="px-2.5 py-1 rounded-lg bg-[#F8F9FA] text-[#1F2937] font-semibold border border-[#E5E7EB]">
+              All Warehouses
+            </span>
+            <span id="scopeSchemaTag" class="px-2.5 py-1 rounded-lg bg-[#000000] text-[#FFFFFF] font-semibold border border-[#FECACA]">
+              0 Fields Detected
+            </span>
+          </div>
+          <button id="resetGlobalFiltersBtn" type="button"
+            class="text-xs font-semibold text-[#D62828] hover:text-[#991B1B] transition-colors">
+            Reset Filters
+          </button>
+        </div>
+
+        <section id="view-overview" class="view-section space-y-6">
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Total Materials</span>
+                <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiUniqueMaterials" class="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-2 tabular-nums">0</div>
+              <p class="text-xs text-[#6B7280] mt-1">Unique material codes</p>
+            </div>
+
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Inventory Records</span>
+                <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiTotalRecords" class="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-2 tabular-nums">0</div>
+              <p class="text-xs text-[#6B7280] mt-1">Inventory records</p>
+            </div>
+
+            <div class="bg-white rounded-xl border-2 border-[#D62828] p-3.5 sm:p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#D62828]">Critical Stock</span>
+                <div class="w-8 h-8 rounded-xl bg-[#FEE2E2] flex items-center justify-center text-[#D62828]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiCriticalCount" class="text-2xl sm:text-3xl font-extrabold text-[#D62828] mt-2 tabular-nums">0</div>
+              <p class="text-xs text-[#991B1B] mt-1">&le; Reorder Level</p>
+            </div>
+
+            <div class="bg-[#F3F4F6] rounded-xl border border-[#D62828] p-3.5 sm:p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#DC2626]">Low Stock Items</span>
+                <div class="w-8 h-8 rounded-xl bg-white border border-[#D62828] flex items-center justify-center text-[#D62828]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiLowCount" class="text-2xl sm:text-3xl font-extrabold text-[#DC2626] mt-2 tabular-nums">0</div>
+              <p class="text-xs text-[#6B7280] mt-1">Approaching Min Stock</p>
+            </div>
+
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Normal Stock</span>
+                <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiNormalCount" class="text-2xl sm:text-3xl font-extrabold text-[#374151] mt-2 tabular-nums">0</div>
+              <p id="kpiUnclassifiedNote" class="text-xs text-[#6B7280] mt-1">Healthy stock levels</p>
+            </div>
+
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#DC2626]">Re-Order Level</span>
+                <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiReorderLevel" class="text-2xl sm:text-3xl font-extrabold text-[#DC2626] mt-2 tabular-nums">0</div>
+              <p class="text-xs text-[#DC2626] mt-1">Re-Ordel Level</p>
+            </div>
+
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Re-Order Quantity</span>
+                <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiReorderQuantity" class="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-2 tabular-nums">0</div>
+              <p class="text-xs text-[#6B7280] mt-1">Re-Order Quantity</p>
+            </div>
+
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Lead Time</span>
+                <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiLeadTime" class="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-2 tabular-nums">0</div>
+              <p class="text-xs text-[#6B7280] mt-1">Lead Time</p>
+            </div>
+
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-4 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
+              <div class="mb-4">
+                <h3 class="text-sm font-bold text-[#1F2937]">Stock Health Distribution</h3>
+                <p class="text-xs text-[#6B7280]">Breakdown of inventory records by threshold status</p>
+              </div>
+              <div class="relative flex-1 min-h-[220px] flex items-center justify-center">
+                <canvas id="overviewStatusChart"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
+              <div class="mb-4">
+                <h3 class="text-sm font-bold text-[#1F2937]">Warehouse Stock Condition Matrix</h3>
+                <p class="text-xs text-[#6B7280]">Critical, Low, and Normal item counts across detected warehouses</p>
+              </div>
+              <div class="relative flex-1 min-h-[220px]">
+                <canvas id="overviewWarehouseChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-8 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">Monthly Material Usage</h3>
+                <p class="text-xs text-[#6B7280]">Current-year inventory usage trend</p>
+              </div>
+              <div class="relative min-h-[220px]">
+                <canvas id="overviewUsageChart"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">Material Category Mix</h3>
+                <p class="text-xs text-[#6B7280]">Inventory distribution by category</p>
+              </div>
+              <div class="relative min-h-[220px]">
+                <canvas id="overviewCategoryChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E5E7EB] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-[#1F2937]">Attention Required: Critical &amp; Low Stock Watchlist</h3>
+                <p class="text-xs text-[#6B7280]">Materials at or below Minimum Stock threshold requiring replenishment review</p>
+              </div>
+              <button type="button" data-jump="monitoring"
+                class="px-3.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] hover:bg-[#F3F4F6] text-xs font-semibold text-[#374151] transition-colors">
+                Full Dynamic Table &rarr;
+              </button>
+            </div>
+            <div class="table-scroll-wrapper" style="max-height: 360px;">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-[#F8F9FA] border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                    <th class="py-3 px-4">Plant</th>
+                    <th class="py-3 px-4">Warehouse</th>
+                    <th class="py-3 px-4">Material Code</th>
+                    <th class="py-3 px-4">Material Name</th>
+                    <th class="py-3 px-4 text-right">Current</th>
+                    <th class="py-3 px-4 text-right">Reorder Lvl</th>
+                    <th class="py-3 px-4 text-right">Min Stock</th>
+                    <th class="py-3 px-4 text-right">Lead Time</th>
+                    <th class="py-3 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewWatchlistBody" class="divide-y divide-[#E5E7EB]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-monitoring" class="view-section hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
+              <div>
+                <h2 class="text-base font-bold text-[#1F2937]">Multi-Warehouse Inventory Monitoring</h2>
+                <p id="monitoringSchemaSubtitle" class="text-xs text-[#6B7280]">Current MB52 stock snapshot; column order follows inventory data fields</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="exportFilteredBtn" type="button"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#D62828] hover:bg-[#991B1B] text-white text-xs font-semibold transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span>Export Filtered (.xlsx)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+              <div class="sm:col-span-2">
+                <label for="tableSearchInput" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Search Across All Inventory Fields
+                </label>
+                <div class="relative">
+                  <input id="tableSearchInput" type="text" placeholder="Search all inventory fields..."
+                    class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white pl-9 pr-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors" />
+                  <svg class="w-4 h-4 text-[#9CA3AF] absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
+              </div>
+
+              <div>
+                <label for="tableStatusFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Stock Status
+                </label>
+                <select id="tableStatusFilter"
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Critical">Critical</option>
+                  <option value="Low Stock">Low Stock</option>
+                  <option value="Normal">Normal</option>
+                  <option value="Out of Stock">Out of Stock</option>
+                  <option value="Unclassified">Unclassified</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="tableCategoryFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Material Category
+                </label>
+                <select id="tableCategoryFilter"
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                  <option value="ALL">All Categories</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-4 border border-[#E5E7EB] rounded-xl overflow-hidden bg-white">
+              <div class="px-3.5 py-2 bg-[#F8F9FA] border-b border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#6B7280]">
+                <span>Scroll horizontally to view all inventory fields</span>
+                <span id="tableColumnCounter" class="font-semibold text-[#374151] tabular-nums">0 data fields</span>
+              </div>
+              <div class="table-scroll-wrapper">
+                <table class="text-left text-xs">
+                  <thead id="monitoringTableHead"></thead>
+                  <tbody id="monitoringTableBody" class="divide-y divide-[#E5E7EB] bg-white"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7280]">
+              <div id="paginationSummary" class="tabular-nums">Showing 0 to 0 of 0 entries</div>
+              <div class="flex items-center gap-2">
+                <label for="pageSizeSelect" class="text-[#6B7280]">Rows:</label>
+                <select id="pageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]">
+                  <option value="10">10</option>
+                  <option value="20" selected>20</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+                <button id="prevPageBtn" type="button"
+                  class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] font-semibold text-[#374151] disabled:opacity-40">
+                  Previous
+                </button>
+                <span id="pageIndicator" class="px-2 font-semibold text-[#1F2937] tabular-nums">Page 1 of 1</span>
+                <button id="nextPageBtn" type="button"
+                  class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] font-semibold text-[#374151] disabled:opacity-40">
+                  Next
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-analytics" class="view-section hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[#E5E7EB]">
+              <div>
+                <h2 class="text-base font-bold text-[#1F2937]">Historical &amp; Current Material Usage Analytics</h2>
+                <p class="text-xs text-[#6B7280]">Multi-year consumption trends preserved across fiscal years (2024–2026)</p>
+              </div>
+              <button id="resetAnalyticsFiltersBtn" type="button"
+                class="px-3.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] hover:bg-[#F3F4F6] text-xs font-semibold text-[#374151] transition-colors">
+                Reset Filters
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label for="analyticsYearFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Fiscal Year
+                </label>
+                <select id="analyticsYearFilter"
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                  <option value="2026" selected>2026 (Current Year)</option>
+                  <option value="2025">2025 (Archived)</option>
+                  <option value="2024">2024 (Archived)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="analyticsMonthFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Month Scope
+                </label>
+                <select id="analyticsMonthFilter"
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                  <option value="ALL">All Months (Full Year)</option>
+                  <option value="0">January</option>
+                  <option value="1">February</option>
+                  <option value="2">March</option>
+                  <option value="3">April</option>
+                  <option value="4">May</option>
+                  <option value="5">June</option>
+                  <option value="6">July</option>
+                  <option value="7">August</option>
+                  <option value="8">September</option>
+                  <option value="9">October</option>
+                  <option value="10">November</option>
+                  <option value="11">December</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="analyticsCategoryFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Material Category
+                </label>
+                <select id="analyticsCategoryFilter"
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                  <option value="ALL">All Categories</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="analyticsMaterialFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                  Specific Material Code
+                </label>
+                <select id="analyticsMaterialFilter"
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                  <option value="ALL">All Materials</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-[#1F2937]">Net Material Usage Trend</h3>
+                <p class="text-xs text-[#6B7280]">Goods issue consumption after reversals, compared with the previous period</p>
+              </div>
+              <span id="trendWindowLabel" class="rounded-lg bg-[#F8F9FA] border border-[#E5E7EB] px-2.5 py-1 text-[11px] font-semibold text-[#374151]">
+                Last 12 months
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label for="trendPeriodFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Period</label>
+                <select id="trendPeriodFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly" selected>Monthly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+              </div>
+              <div>
+                <label for="trendMaterialFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Material</label>
+                <select id="trendMaterialFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="ALL">All Materials</option>
+                </select>
+              </div>
+              <div>
+                <label for="trendPlantFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Plant</label>
+                <select id="trendPlantFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="ALL">All Plants</option>
+                </select>
+              </div>
+              <div>
+                <label for="trendWarehouseFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Warehouse</label>
+                <select id="trendWarehouseFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="ALL">All Warehouses</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Selected period usage</div>
+                <div id="trendTotalUsage" class="mt-1 text-xl font-extrabold text-[#D62828] tabular-nums">0</div>
+              </div>
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Previous period</div>
+                <div id="trendPreviousUsage" class="mt-1 text-xl font-extrabold text-[#374151] tabular-nums">0</div>
+              </div>
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Period comparison</div>
+                <div id="trendComparison" class="mt-1 text-sm font-bold text-[#374151]">—</div>
+              </div>
+            </div>
+            <div class="h-[300px]">
+              <canvas id="trendUsageChart"></canvas>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">1. Monthly Material Usage Trend</h3>
+                <p id="chart1Subtitle" class="text-xs text-[#6B7280]">Selected year monthly consumption trajectory vs prior year</p>
+              </div>
+              <div class="h-[280px]">
+                <canvas id="chartMonthlyTrend"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">2. Year-over-Year Usage Comparison</h3>
+                <p class="text-xs text-[#6B7280]">Preserved annual totals (2024 vs 2025 vs 2026)</p>
+              </div>
+              <div class="h-[280px]">
+                <canvas id="chartYoYComparison"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">3. Top 10 Most Frequently Used Materials</h3>
+                <p class="text-xs text-[#6B7280]">Ranked by active withdrawal frequency &amp; replenishment velocity</p>
+              </div>
+              <div class="h-[310px]">
+                <canvas id="chartTopFrequent"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">4. Highest Material Consumption (Total Units)</h3>
+                <p class="text-xs text-[#6B7280]">Top materials ranked by cumulative unit volume consumed</p>
+              </div>
+              <div class="h-[310px]">
+                <canvas id="chartHighestConsumption"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">5. Consumption by Warehouse</h3>
+                <p class="text-xs text-[#6B7280]">Share across detected warehouses</p>
+              </div>
+              <div class="h-[270px]">
+                <canvas id="chartByWarehouse"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-3 bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">6. Consumption by Plant</h3>
+                <p class="text-xs text-[#6B7280]">Share across detected plants</p>
+              </div>
+              <div class="h-[270px]">
+                <canvas id="chartByPlant"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E5E7EB] p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-[#1F2937]">7. Monthly Comparison Between Plants</h3>
+                <p class="text-xs text-[#6B7280]">Plant-by-plant monthly consumption curve</p>
+              </div>
+              <div class="h-[270px]">
+                <canvas id="chartPlantMonthlyCompare"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-details" class="view-section hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold text-[#1F2937]">Material Master &amp; Inventory Field Inspection</h2>
+                <p class="text-xs text-[#6B7280]">Inspect stock parameters, inventory attributes, and multi-year consumption</p>
+              </div>
+                    <div class="w-full sm:w-[380px] grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label for="detailMaterialSearch" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                          Search Material
+                        </label>
+                        <div class="relative">
+                          <input id="detailMaterialSearch" type="search" placeholder="Code or name..."
+                            class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white pl-8 pr-3 py-2 text-xs sm:text-sm text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors" />
+                          <svg class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-[#9CA3AF]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div>
+                        <label for="detailMaterialSelector" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
+                          Select Material / Row
+                        </label>
+                        <select id="detailMaterialSelector"
+                          class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] transition-colors">
+                        </select>
+                      </div>
+                    </div>
+            </div>
+
+            <div id="materialDetailHeaderCard" class="mt-5 p-4 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Material Code / ID</div>
+                <div id="detailMatCode" class="text-base font-extrabold text-[#D62828] mt-0.5 tabular-nums">—</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Material Description</div>
+                <div id="detailMatName" class="text-sm font-bold text-[#1F2937] mt-0.5">—</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Category</div>
+                <div id="detailMatCategory" class="text-sm font-semibold text-[#374151] mt-0.5">—</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Combined Available Stock</div>
+                <div id="detailTotalStock" class="text-base font-extrabold text-[#1F2937] mt-0.5 tabular-nums">0 Units</div>
+              </div>
+            </div>
+
+            <div class="mt-5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#6B7280] mb-3">
+                Storage Locations &amp; Complete Inventory Attributes
+              </h3>
+              <div id="detailLocationsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <div class="mt-6 pt-5 border-t border-[#E5E7EB]">
+              <h3 class="text-sm font-bold text-[#1F2937] mb-1">Multi-Year Monthly Consumption Profile (2024–2026)</h3>
+              <p class="text-xs text-[#6B7280] mb-4">Aggregated usage across visible plants &amp; warehouses for the selected material</p>
+              <div class="h-[270px]">
+                <canvas id="materialDetailChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-movements" class="view-section hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
+              <div>
+                <h2 class="text-base font-bold text-[#1F2937]">Goods Movement History</h2>
+                <p class="text-xs text-[#6B7280]">Simulated SAP goods receipt (101/102) and goods issue (201/202) documents</p>
+              </div>
+              <span id="movementTotalCount" class="rounded-lg bg-[#F8F9FA] border border-[#E5E7EB] px-2.5 py-1 text-[11px] font-semibold text-[#374151]">0 records</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+              <div>
+                <label for="movementDatasetFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Transaction Dataset</label>
+                <select id="movementDatasetFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="goodsReceipts">Goods Receipt</option>
+                  <option value="goodsIssues">Goods Issue</option>
+                </select>
+              </div>
+              <div>
+                <label for="movementTypeFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Movement Type</label>
+                <select id="movementTypeFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="ALL">All Movement Types</option>
+                </select>
+              </div>
+              <div>
+                <label for="movementSearchInput" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Search Transactions</label>
+                <input id="movementSearchInput" type="search" placeholder="Material, document, supplier, PO..."
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]" />
+              </div>
+            </div>
+            <p class="mt-3 text-[11px] text-[#6B7280]">Reversal rows are linked to their original material document. Their signed quantities offset the original movement and are not double-counted.</p>
+            <div class="mt-4 border border-[#E5E7EB] rounded-xl overflow-hidden">
+              <div class="table-scroll-wrapper">
+                <table class="text-left text-xs">
+                  <thead id="movementTableHead"></thead>
+                  <tbody id="movementTableBody" class="divide-y divide-[#E5E7EB] bg-white"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7280]">
+              <div id="movementPaginationSummary">Showing 0 to 0 of 0 records</div>
+              <div class="flex items-center gap-2">
+                <label for="movementPageSizeSelect">Rows:</label>
+                <select id="movementPageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]">
+                  <option value="20" selected>20</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+                <button id="movementPrevPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Previous</button>
+                <span id="movementPageIndicator" class="px-2 font-semibold text-[#1F2937]">Page 1 of 1</span>
+                <button id="movementNextPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-purchasing" class="view-section hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="pb-4 border-b border-[#E5E7EB]">
+              <h2 class="text-base font-bold text-[#1F2937]">Purchasing Synchronization</h2>
+              <p class="text-xs text-[#6B7280]">Open purchase orders remain outside inventory until a goods receipt is posted</p>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3"><div class="text-[10px] font-bold uppercase text-[#6B7280]">Open Orders</div><div id="poOpenCount" class="mt-1 text-xl font-extrabold text-[#D62828]">0</div></div>
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3"><div class="text-[10px] font-bold uppercase text-[#6B7280]">Overdue</div><div id="poOverdueCount" class="mt-1 text-xl font-extrabold text-[#D62828]">0</div></div>
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3"><div class="text-[10px] font-bold uppercase text-[#6B7280]">Partially Received</div><div id="poPartialCount" class="mt-1 text-xl font-extrabold text-[#374151]">0</div></div>
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3"><div class="text-[10px] font-bold uppercase text-[#6B7280]">Received</div><div id="poReceivedCount" class="mt-1 text-xl font-extrabold text-[#166534]">0</div></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+              <div>
+                <label for="purchasingStatusFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Purchasing Status</label>
+                <select id="purchasingStatusFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="ALL">All Statuses</option>
+                  <option>Ordered</option><option>Processing</option><option>Shipped</option>
+                  <option>Partially Received</option><option>Received</option><option>Cancelled</option>
+                </select>
+              </div>
+              <div>
+                <label for="purchasingSearchInput" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Search Purchase Orders</label>
+                <input id="purchasingSearchInput" type="search" placeholder="PO, material, supplier..."
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]" />
+              </div>
+            </div>
+            <div class="mt-4 border border-[#E5E7EB] rounded-xl overflow-hidden">
+              <div class="table-scroll-wrapper">
+                <table class="text-left text-xs">
+                  <thead id="purchasingTableHead"></thead>
+                  <tbody id="purchasingTableBody" class="divide-y divide-[#E5E7EB] bg-white"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7280]">
+              <div id="purchasingPaginationSummary">Showing 0 to 0 of 0 records</div>
+              <div class="flex items-center gap-2">
+                <label for="purchasingPageSizeSelect">Rows:</label>
+                <select id="purchasingPageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]"><option value="20">20</option><option value="50">50</option><option value="100">100</option></select>
+                <button id="purchasingPrevPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Previous</button>
+                <span id="purchasingPageIndicator" class="px-2 font-semibold text-[#1F2937]">Page 1 of 1</span>
+                <button id="purchasingNextPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-maintenance" class="view-section hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="pb-4 border-b border-[#E5E7EB]">
+              <h2 class="text-base font-bold text-[#1F2937]">Maintenance Requirements for Today</h2>
+              <p class="text-xs text-[#6B7280]">Requests are informational only; stock changes only when a Goods Issue is recorded.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+              <div>
+                <label for="maintenanceStatusFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Availability</label>
+                <select id="maintenanceStatusFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="ALL">All Availability</option><option>Available</option><option>Insufficient Stock</option><option>Out of Stock</option>
+                </select>
+              </div>
+              <div>
+                <label for="maintenanceSearchInput" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Search Requests</label>
+                <input id="maintenanceSearchInput" type="search" placeholder="Request, material, requester..."
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]" />
+              </div>
+            </div>
+            <div id="maintenanceSummary" class="mt-3 text-xs text-[#6B7280]">Loading today's requirements...</div>
+            <div class="mt-4 border border-[#E5E7EB] rounded-xl overflow-hidden">
+              <div class="table-scroll-wrapper">
+                <table class="text-left text-xs">
+                  <thead id="maintenanceTableHead"></thead>
+                  <tbody id="maintenanceTableBody" class="divide-y divide-[#E5E7EB] bg-white"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7280]">
+              <div id="maintenancePaginationSummary">Showing 0 to 0 of 0 records</div>
+              <div class="flex items-center gap-2">
+                <label for="maintenancePageSizeSelect">Rows:</label>
+                <select id="maintenancePageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]"><option value="20">20</option><option value="50">50</option><option value="100">100</option></select>
+                <button id="maintenancePrevPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Previous</button>
+                <span id="maintenancePageIndicator" class="px-2 font-semibold text-[#1F2937]">Page 1 of 1</span>
+                <button id="maintenanceNextPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-materials" class="view-section hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="pb-4 border-b border-[#E5E7EB]">
+              <h2 class="text-base font-bold text-[#1F2937]">Material Classification &amp; Sub-Parts</h2>
+              <p class="text-xs text-[#6B7280]">Groups are assigned explicitly; similar names are never merged automatically.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+              <div>
+                <label for="materialLifecycleFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Lifecycle Status</label>
+                <select id="materialLifecycleFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="ALL">All Lifecycle Statuses</option><option>Active</option><option>Inactive</option><option>Unclassified</option><option>Obsolete</option>
+                </select>
+              </div>
+              <div>
+                <label for="materialGroupFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Material Group</label>
+                <select id="materialGroupFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="ALL">All Material Groups</option>
+                </select>
+              </div>
+              <div>
+                <label for="materialSearchInput" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Search Materials</label>
+                <input id="materialSearchInput" type="search" placeholder="Material, description..."
+                  class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]" />
+              </div>
+            </div>
+            <div id="materialGroupDetails" class="hidden mt-4 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-4">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div>
+                  <h3 id="materialGroupDetailsTitle" class="text-sm font-bold text-[#1F2937]">Material Group</h3>
+                  <p class="text-[11px] text-[#6B7280]">Sub-parts retain their original material codes and stock balances.</p>
+                </div>
+                <button id="closeMaterialGroupDetailsBtn" type="button" class="text-xs font-semibold text-[#D62828]">Close</button>
+              </div>
+              <div id="materialGroupDetailsBody" class="space-y-2"></div>
+            </div>
+            <div class="mt-4 border border-[#E5E7EB] rounded-xl overflow-hidden">
+              <div class="table-scroll-wrapper">
+                <table class="text-left text-xs">
+                  <thead id="materialTableHead"></thead>
+                  <tbody id="materialTableBody" class="divide-y divide-[#E5E7EB] bg-white"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7280]">
+              <div id="materialPaginationSummary">Showing 0 to 0 of 0 records</div>
+              <div class="flex items-center gap-2">
+                <label for="materialPageSizeSelect">Rows:</label>
+                <select id="materialPageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]"><option value="20">20</option><option value="50">50</option><option value="100">100</option></select>
+                <button id="materialPrevPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Previous</button>
+                <span id="materialPageIndicator" class="px-2 font-semibold text-[#1F2937]">Page 1 of 1</span>
+                <button id="materialNextPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <div id="stockSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1F2937]/45 p-4">
+    <div class="bg-white rounded-2xl border border-[#E5E7EB] max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-[#D62828]">STOCK RULES &amp; CHECKLIST</span>
+          <h3 class="text-base font-bold text-[#1F2937]">Pengaturan Minimal, Max &amp; Normal Stock per Jenis Barang</h3>
+          <p class="text-xs text-[#6B7280] mt-0.5">Centang jenis barang (Category) yang ingin diatur, tentukan nilai Min/Max/Normal, lalu simpan untuk mengaktifkan status stok.</p>
+        </div>
+        <button id="closeSettingsModalBtn" type="button" class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <div class="p-4 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#374151]">
+              1. Pilih Jenis Barang (Sistem Ceklis)
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="selectAllCategoriesBtn" type="button"
+                class="px-2.5 py-1 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[11px] font-semibold text-[#374151]">
+                Centang Semua
+              </button>
+              <button id="clearAllCategoriesBtn" type="button"
+                class="px-2.5 py-1 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[11px] font-semibold text-[#6B7280]">
+                Hapus Ceklis
+              </button>
+            </div>
+          </div>
+
+          <div id="categoryChecklistContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
+            <div class="text-xs text-[#6B7280] col-span-2">Belum ada data inventory.</div>
+          </div>
+
+          <div class="pt-3 border-t border-[#E5E7EB]">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#374151] mb-2.5">
+              2. Atur Nilai Minimal, Max &amp; Normal Stock
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label for="cfgMinStockInput" class="block text-[11px] font-semibold text-[#374151] mb-1">
+                  Minimal Stock
+                </label>
+                <input id="cfgMinStockInput" type="number" min="0" step="1" placeholder="Contoh: 20"
+                  class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] tabular-nums" />
+                <span class="text-[10px] text-[#6B7280]">Batas bawah stok</span>
+              </div>
+
+              <div>
+                <label for="cfgMaxStockInput" class="block text-[11px] font-semibold text-[#374151] mb-1">
+                  Max Stock
+                </label>
+                <input id="cfgMaxStockInput" type="number" min="0" step="1" placeholder="Contoh: 100"
+                  class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] tabular-nums" />
+                <span class="text-[10px] text-[#6B7280]">Kapasitas maks stok</span>
+              </div>
+
+              <div>
+                <label for="cfgNormalStockInput" class="block text-[11px] font-semibold text-[#374151] mb-1">
+                  Normal Stock (Target)
+                </label>
+                <input id="cfgNormalStockInput" type="number" min="0" step="1" placeholder="Contoh: 60"
+                  class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] tabular-nums" />
+                <span class="text-[10px] text-[#6B7280]">Acuan stok normal</span>
+              </div>
+
+              <div>
+                <label for="cfgReorderInput" class="block text-[11px] font-semibold text-[#374151] mb-1">
+                  Reorder / Critical
+                </label>
+                <input id="cfgReorderInput" type="number" min="0" step="1" placeholder="Auto (50% Min)"
+                  class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] tabular-nums" />
+                <span class="text-[10px] text-[#6B7280]">Opsional (&le; Critical)</span>
+              </div>
+            </div>
+
+            <div class="mt-3 p-3 rounded-lg bg-white border border-[#E5E7EB] text-[11px] text-[#374151] leading-relaxed">
+              <span class="font-bold text-[#D62828]">Logika Aktif:</span>
+              Jika <strong>Current Stock &le; Reorder/Critical</strong> &rarr; <span class="font-bold text-[#D62828]">Critical</span>;
+              jika <strong>Current Stock &le; Minimal Stock</strong> &rarr; <span class="font-bold text-[#991B1B]">Low Stock</span>;
+              jika <strong>Current Stock &gt; Minimal Stock</strong> &rarr; <span class="font-bold text-[#374151]">Normal</span> (dengan target referensi <strong>Normal Stock</strong> &amp; batas atas <strong>Max Stock</strong>).
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="resetAllRulesBtn" type="button"
+              class="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-xs font-semibold text-[#6B7280]">
+              Reset Semua Rule
+            </button>
+            <button id="applyCheckedRuleBtn" type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D62828] hover:bg-[#991B1B] text-white text-xs font-semibold transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Terapkan ke Jenis Barang Tercantang</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#374151]">
+              Rule Aktif Tersimpan (<span id="activeRulesCount">0</span>)
+            </h4>
+            <span class="text-[11px] text-[#6B7280]">Tersimpan otomatis di browser</span>
+          </div>
+          <div id="activeRulesList" class="border border-[#E5E7EB] rounded-xl divide-y divide-[#E5E7EB] bg-white">
+            <div class="p-4 text-center text-xs text-[#6B7280]">Belum ada rule jenis barang yang diaktifkan.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-[#E5E7EB] bg-[#F8F9FA] flex items-center justify-end gap-2.5">
+        <button id="closeSettingsFooterBtn" type="button"
+          class="px-4 py-2 rounded-xl bg-[#1F2937] hover:bg-[#374151] text-white text-xs sm:text-sm font-semibold transition-colors">
+          Selesai &amp; Perbarui Dashboard
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1F2937]/45 p-4">
+    <div class="bg-white rounded-2xl border border-[#E5E7EB] max-w-lg w-full p-5 sm:p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+        <div>
+          <h3 class="text-base font-bold text-[#1F2937]">Export Inventory &amp; Usage Report (.xlsx)</h3>
+          <p class="text-xs text-[#6B7280]">Exports include inventory columns and row values</p>
+        </div>
+        <button id="closeExportModalBtn" type="button" class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="exportReportType" class="block text-xs font-bold uppercase tracking-wider text-[#374151] mb-1.5">
+            Select Report Type
+          </label>
+          <select id="exportReportType"
+            class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2.5 text-sm font-medium text-[#1F2937] focus:bg-white focus:outline-none focus:border-[#D62828]">
+            <option value="FILTERED">Filtered Inventory Data (All Inventory Columns + Current Filters)</option>
+            <option value="ALL">All Inventory Data (Complete Dataset)</option>
+            <option value="PLANT">Plant-Specific Inventory Report (Respects Plant Filter)</option>
+            <option value="WAREHOUSE">Warehouse-Specific Inventory Report (Respects Warehouse Filter)</option>
+            <option value="HISTORICAL">Historical Usage Report (2024–2026 Monthly Breakdown)</option>
+            <option value="CONSUMPTION">Material Consumption Ranking Report</option>
+          </select>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] text-xs space-y-1">
+          <div class="flex justify-between">
+            <span class="text-[#6B7280]">Active Plant Filter:</span>
+            <span id="exportMetaPlant" class="font-semibold text-[#1F2937]">All Plants</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#6B7280]">Active Warehouse Filter:</span>
+            <span id="exportMetaWarehouse" class="font-semibold text-[#1F2937]">All Warehouses</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#6B7280]">Data Source:</span>
+            <span id="exportMetaSource" class="font-semibold text-[#1F2937]">Local demo data</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-end gap-2.5 pt-3 border-t border-[#E5E7EB]">
+        <button id="cancelExportBtn" type="button"
+          class="px-4 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-xs sm:text-sm font-semibold text-[#374151]">
+          Cancel
+        </button>
+        <button id="confirmExportBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D62828] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-semibold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Download Excel (.xlsx)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBanner"
+    class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-[#1F2937] text-white px-4 py-3 rounded-xl shadow-lg border border-[#374151] text-xs sm:text-sm flex items-center gap-2.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-[#D62828] shrink-0"></span>
+    <span id="toastMessage">Notification</span>
+  </div>
+</body>
 </html>
