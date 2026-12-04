@@ -75,7 +75,7 @@ export function buildDashboardSummary(records) {
     const status = record.status || 'Unclassified';
     if (status === 'Out of Stock') outOfStock += 1;
     else if (status === 'Critical') critical += 1;
-    else if (status === 'Low Stock') lowStock += 1;
+    else if (status === 'Low') lowStock += 1;
     else if (status === 'Normal') normalStock += 1;
 
     reorderLevelTotal += record.reorderLevel ?? 0;
@@ -89,7 +89,7 @@ export function buildDashboardSummary(records) {
       normal: 0
     };
     if (status === 'Critical') location.critical += 1;
-    else if (status === 'Low Stock') location.low += 1;
+    else if (status === 'Low') location.low += 1;
     else if (status === 'Normal') location.normal += 1;
     byStorageLocation.set(record.warehouseCode, location);
 

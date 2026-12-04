@@ -135,7 +135,7 @@ export function initializeDashboard() {
             return 'Critical';
           }
           if (eff.currentStock <= eff.minStock) {
-            return 'Low Stock';
+            return 'Low';
           }
           return 'Normal';
         }
@@ -148,7 +148,7 @@ export function initializeDashboard() {
         if (apiStatus !== null) {
           const normalized = String(apiStatus).replace(/[^a-z0-9]/gi, '').toLowerCase();
           if (normalized === 'critical' || normalized === 'criticalstock') return 'Critical';
-          if (normalized === 'low' || normalized === 'lowstock') return 'Low Stock';
+          if (normalized === 'low' || normalized === 'lowstock') return 'Low';
           if (normalized === 'normal' || normalized === 'instock') return 'Normal';
           if (normalized === 'outofstock') return 'Out of Stock';
         }
@@ -405,7 +405,7 @@ export function initializeDashboard() {
         'Total rows from API': 'Total baris inventori',
         'Critical Stock': 'Stok Kritis',
         '≤ Reorder Level': '≤ Level Pemesanan Ulang',
-        'Low Stock Items': 'Item Stok Rendah',
+        'Low Items': 'Item Stok Rendah',
         'Approaching Min Stock': 'Mendekati Stok Minimum',
         'Normal Stock': 'Stok Normal',
         'Healthy stock levels': 'Tingkat stok sehat',
@@ -421,7 +421,7 @@ export function initializeDashboard() {
         'Current-year inventory usage trend': 'Tren penggunaan inventori tahun ini',
         'Material Category Mix': 'Komposisi Kategori Material',
         'Inventory distribution by category': 'Distribusi inventori berdasarkan kategori',
-        'Attention Required: Critical & Low Stock Watchlist': 'Perlu Perhatian: Daftar Stok Kritis & Rendah',
+        'Attention Required: Critical & Low Watchlist': 'Perlu Perhatian: Daftar Stok Kritis & Rendah',
         'Materials at or below Minimum Stock threshold requiring replenishment review': 'Material pada atau di bawah batas stok minimum yang perlu ditinjau untuk pengisian ulang',
         'Full Dynamic Table →': 'Tabel Dinamis Lengkap →',
         'Plant': 'Plant',
@@ -432,7 +432,7 @@ export function initializeDashboard() {
         'Reorder Lvl': 'Level Pemesanan',
         'Min Stock': 'Stok Minimum',
         'Critical': 'Kritis',
-        'Low Stock': 'Stok Rendah',
+        'Low': 'Stok Rendah',
         'Normal': 'Normal',
         'Out of Stock': 'Stok Habis',
         'Unclassified': 'Belum Diklasifikasikan',
@@ -759,9 +759,9 @@ export function initializeDashboard() {
                     <span class="w-1.5 h-1.5 rounded-full bg-white"></span>Critical
                   </span>`;
         }
-        if (status === 'Low Stock') {
+        if (status === 'Low') {
           return `<span class="stock-status-low status-badge-warning inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold border">
-                    <span class="stock-status-low-dot w-1.5 h-1.5 rounded-full"></span>Low Stock
+                    <span class="stock-status-low-dot w-1.5 h-1.5 rounded-full"></span>Low
                   </span>`;
         }
         if (status === 'Normal') {
@@ -832,7 +832,7 @@ export function initializeDashboard() {
           return;
         }
         state.watchlistRecords = getGlobalFilteredRecords()
-          .filter(record => record.status === 'Critical' || record.status === 'Low Stock')
+          .filter(record => record.status === 'Critical' || record.status === 'Low')
           .slice(0, 10);
       }
 
@@ -1087,7 +1087,7 @@ export function initializeDashboard() {
           status: getRecordStatus(r)
         }));
         state.watchlistRecords = getGlobalFilteredRecords()
-          .filter(record => record.status === 'Critical' || record.status === 'Low Stock')
+          .filter(record => record.status === 'Critical' || record.status === 'Low')
           .slice(0, 10);
       }
 
@@ -1224,7 +1224,7 @@ export function initializeDashboard() {
         renderChart('overviewStatusChart', {
           type: 'doughnut',
           data: {
-            labels: ['Critical', 'Low Stock', 'Normal', 'Out of Stock', 'Unclassified'].map(label => translateText(label, state.language)),
+            labels: ['Critical', 'Low', 'Normal', 'Out of Stock', 'Unclassified'].map(label => translateText(label, state.language)),
             datasets: [{
               data: [criticalCount, lowCount, normalCount, outOfStockCount, unclassifiedCount],
               backgroundColor: ['#DC2626', '#F59E0B', '#22C55E', '#3B82F6', '#94A3B8'],
@@ -1263,7 +1263,7 @@ export function initializeDashboard() {
             labels: whLabels,
             datasets: [
               { label: translateText('Critical', state.language), data: critByWh, backgroundColor: '#D62828', borderRadius: 4 },
-              { label: translateText('Low Stock', state.language), data: lowByWh, backgroundColor: '#F59E0B', borderRadius: 4 },
+              { label: translateText('Low', state.language), data: lowByWh, backgroundColor: '#F59E0B', borderRadius: 4 },
               { label: translateText('Normal', state.language), data: normByWh, backgroundColor: '#22C55E', borderRadius: 4 }
             ]
           },
@@ -1410,10 +1410,10 @@ export function initializeDashboard() {
 
         const tbody = document.getElementById('overviewWatchlistBody');
         if (priorityItems.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="9" class="py-6 px-4 text-center text-xs text-[#6B7280]">No Critical or Low Stock items in the current filter scope.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" class="py-6 px-4 text-center text-xs text-[#6B7280]">No Critical or Low items in the current filter scope.</td></tr>`;
         } else {
           tbody.innerHTML = priorityItems.map(item => `
-            <tr class="hover:bg-[#F8F9FA] ${item.status === 'Critical' ? 'border-l-4 border-l-[#DC2626]' : item.status === 'Low Stock' ? 'stock-row-accent-low' : 'border-l-4 border-l-[#22C55E]'}">
+            <tr class="hover:bg-[#F8F9FA] ${item.status === 'Critical' ? 'border-l-4 border-l-[#DC2626]' : item.status === 'Low' ? 'stock-row-accent-low' : 'border-l-4 border-l-[#22C55E]'}">
               <td class="py-2.5 px-4 font-medium text-[#1F2937] whitespace-nowrap">${escapeHtml(item.plantName)}</td>
               <td class="py-2.5 px-4 text-[#374151] whitespace-nowrap">${escapeHtml(item.warehouseName)}</td>
               <td class="py-2.5 px-4 font-bold text-[#1F2937] tabular-nums whitespace-nowrap">${escapeHtml(item.materialCode)}</td>
@@ -1529,14 +1529,14 @@ export function initializeDashboard() {
       const rawObj = r._raw || {};
       const rowBgClass = r.status === 'Critical'
         ? 'bg-[#FEF2F2]'
-        : r.status === 'Low Stock'
+        : r.status === 'Low'
           ? 'stock-row-low'
           : r.status === 'Normal'
             ? 'bg-[#F0FDF4]'
         : 'bg-white';
       const rowAccent = r.status === 'Critical'
         ? 'border-l-4 border-l-[#DC2626]'
-        : r.status === 'Low Stock'
+        : r.status === 'Low'
           ? 'stock-row-accent-low'
           : r.status === 'Normal'
             ? 'border-l-4 border-l-[#22C55E]'
@@ -1838,7 +1838,7 @@ export function initializeDashboard() {
           const eff = getEffectiveThresholds(rec, state.stockRules);
           const maxRef = eff.maxStock || Math.max(rec.currentStock * 2, 100);
           const pct = Math.min(100, Math.round((rec.currentStock / maxRef) * 100));
-          const barColor = rec.status === 'Critical' ? 'bg-[#DC2626]' : rec.status === 'Low Stock' ? 'bg-[#F59E0B]' : rec.status === 'Normal' ? 'bg-[#22C55E]' : 'bg-[#94A3B8]';
+          const barColor = rec.status === 'Critical' ? 'bg-[#DC2626]' : rec.status === 'Low' ? 'bg-[#F59E0B]' : rec.status === 'Normal' ? 'bg-[#22C55E]' : 'bg-[#94A3B8]';
 
           const rawEntries = state.dynamicColumns
             .filter(col => rec._raw && Object.prototype.hasOwnProperty.call(rec._raw, col))

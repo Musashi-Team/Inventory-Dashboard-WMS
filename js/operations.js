@@ -69,7 +69,7 @@ function getBadgeClass(status) {
   if (status === 'Out of Stock') {
     return 'status-badge-info stock-status-out-of-stock';
   }
-  if (status === 'Low Stock' || status === 'Partially Received' || status === 'Inactive') {
+  if (status === 'Low' || status === 'Partially Received' || status === 'Inactive') {
     return 'status-badge-warning bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]';
   }
   if (status === 'Active' || status === 'Available' || status === 'Received' || status === 'Normal') {
