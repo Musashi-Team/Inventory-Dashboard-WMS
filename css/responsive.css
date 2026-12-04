@@ -124,14 +124,59 @@
     body.dark-mode .text-\[\#991B1B\] {
       color: #F87171 !important;
     }
-    body.dark-mode .bg-\[\#E5E7EB\].text-\[\#374151\] {
-      background-color: #166534 !important;
-      color: #DCFCE7 !important;
-    }
     body.dark-mode .bg-\[\#F3F4F6\].text-\[\#991B1B\] {
       background-color: #450A0A !important;
       color: #FCA5A5 !important;
       border-color: #EF4444 !important;
+    }
+    body.dark-mode .bg-\[\#FEE2E2\] {
+      background-color: #450A0A !important;
+      border-color: #7F1D1D !important;
+    }
+    body.dark-mode .bg-\[\#FEF3C7\] {
+      background-color: #451A03 !important;
+      border-color: #92400E !important;
+    }
+    body.dark-mode .bg-\[\#DCFCE7\] {
+      background-color: #052E16 !important;
+      border-color: #166534 !important;
+    }
+    body.dark-mode .bg-\[\#E5E7EB\] {
+      background-color: #374151 !important;
+      border-color: #6B7280 !important;
+    }
+    body.dark-mode .status-badge-danger,
+    body.dark-mode .stock-status-critical {
+      background-color: #7F1D1D !important;
+      color: #FEE2E2 !important;
+      border-color: #B91C1C !important;
+    }
+    body.dark-mode .status-badge-warning,
+    body.dark-mode .stock-status-low {
+      background-color: #78350F !important;
+      color: #FEF3C7 !important;
+      border-color: #B45309 !important;
+    }
+    body.dark-mode .status-badge-success,
+    body.dark-mode .stock-status-normal {
+      background-color: #14532D !important;
+      color: #DCFCE7 !important;
+      border-color: #15803D !important;
+    }
+    body.dark-mode .status-badge-neutral,
+    body.dark-mode .stock-status-unclassified {
+      background-color: #374151 !important;
+      color: #E5E7EB !important;
+      border-color: #6B7280 !important;
+    }
+    body.dark-mode .status-badge-info,
+    body.dark-mode .stock-status-out-of-stock {
+      background-color: #1E3A8A !important;
+      color: #DBEAFE !important;
+      border-color: #2563EB !important;
+    }
+    body.dark-mode .stock-row-low {
+      background-color: #451A03 !important;
     }
     * {
       box-sizing: border-box;
@@ -228,7 +273,44 @@ thead th.sticky-col-right {
     }
 
     .notifications-panel {
-      width: min(92vw, 420px);
+      position: fixed;
+      top: var(--notification-panel-top, 5rem);
+      right: var(--notification-panel-right, 0.75rem);
+      width: min(420px, calc(100vw - 1.5rem));
+    }
+
+    .stock-status-low {
+      background-color: #FEF3C7;
+      color: #92400E;
+      border-color: #F59E0B;
+    }
+
+    .stock-status-low-dot {
+      background-color: #F59E0B;
+    }
+
+    .stock-status-out-of-stock {
+      background-color: #DBEAFE;
+      color: #1E40AF;
+      border-color: #3B82F6;
+    }
+
+    .stock-status-out-of-stock-dot {
+      background-color: #3B82F6;
+    }
+
+    .stock-status-unclassified {
+      background-color: #E5E7EB;
+      color: #374151;
+      border-color: #9CA3AF;
+    }
+
+    .stock-row-low {
+      background-color: #FFFBEB;
+    }
+
+    .stock-row-accent-low {
+      border-left: 4px solid #F59E0B;
     }
 
     .notification-list {

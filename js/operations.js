@@ -63,23 +63,29 @@ function getSearchText(record) {
 }
 
 function getBadgeClass(status) {
-  if (status === 'Critical' || status === 'Out of Stock' || status === 'Insufficient Stock' || status === 'Obsolete') {
-    return 'bg-[#FEE2E2] text-[#991B1B] border-[#EF4444]';
+  if (status === 'Critical' || status === 'Insufficient Stock' || status === 'Obsolete') {
+    return 'status-badge-danger bg-[#FEE2E2] text-[#991B1B] border-[#EF4444]';
+  }
+  if (status === 'Out of Stock') {
+    return 'status-badge-info stock-status-out-of-stock';
   }
   if (status === 'Low Stock' || status === 'Partially Received' || status === 'Inactive') {
-    return 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]';
+    return 'status-badge-warning bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]';
   }
-  if (status === 'Active' || status === 'Available' || status === 'Received') {
-    return 'bg-[#DCFCE7] text-[#166534] border-[#22C55E]';
+  if (status === 'Active' || status === 'Available' || status === 'Received' || status === 'Normal') {
+    return 'status-badge-success bg-[#DCFCE7] text-[#166534] border-[#22C55E]';
   }
-  if (status === 'Unclassified' || status === 'Cancelled') {
-    return 'bg-[#E5E7EB] text-[#374151] border-[#9CA3AF]';
+  if (status === 'Unclassified') {
+    return 'status-badge-neutral stock-status-unclassified';
   }
-  return 'bg-[#F3F4F6] text-[#374151] border-[#D1D5DB]';
+  if (status === 'Cancelled') {
+    return 'status-badge-neutral bg-[#E5E7EB] text-[#374151] border-[#9CA3AF]';
+  }
+  return 'status-badge-neutral bg-[#F3F4F6] text-[#374151] border-[#D1D5DB]';
 }
 
 function badge(status, extraClass = '') {
-  return `<span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${getBadgeClass(status)} ${extraClass}">${escapeHtml(status)}</span>`;
+  return `<span class="status-badge inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${getBadgeClass(status)} ${extraClass}">${escapeHtml(status)}</span>`;
 }
 
 function matchesGlobalScope(record) {
@@ -604,13 +610,32 @@ function initializeEventListeners() {
     state.selectedMaterial = '';
   });
 
+  const positionNotificationsPanel = () => {
+    const trigger = document.getElementById('openNotificationsBtn');
+    const panel = document.getElementById('notificationsPanel');
+    if (panel.classList.contains('hidden')) return;
+    const triggerRect = trigger.getBoundingClientRect();
+    panel.style.setProperty('--notification-panel-top', `${Math.max(12, triggerRect.bottom + 8)}px`);
+    const panelWidth = Math.min(420, window.innerWidth - 24);
+    const right = Math.min(
+      Math.max(12, window.innerWidth - triggerRect.right),
+      window.innerWidth - panelWidth - 12
+    );
+    panel.style.setProperty('--notification-panel-right', `${right}px`);
+  };
+
   document.getElementById('openNotificationsBtn').addEventListener('click', () => {
     const panel = document.getElementById('notificationsPanel');
     const opening = panel.classList.contains('hidden');
     panel.classList.toggle('hidden', !opening);
     document.getElementById('openNotificationsBtn').setAttribute('aria-expanded', String(opening));
-    if (opening) renderNotifications();
+    if (opening) {
+      positionNotificationsPanel();
+      renderNotifications();
+    }
   });
+  window.addEventListener('resize', positionNotificationsPanel);
+  window.addEventListener('scroll', positionNotificationsPanel, true);
   document.getElementById('notificationCategoryFilter').addEventListener('change', event => {
     state.notificationCategory = event.target.value;
     state.notificationPage = 1;

@@ -32,7 +32,7 @@
             <div id="companyLogoContainer" class="flex items-center gap-3 pr-3.5 sm:border-r sm:border-[#E5E7EB] shrink-0" title="Company Logo">
               <img
                 id="headerBrandLogo"
-                src="./assets/images/company-logo.png"
+                src="./assets/images/musashi_logo_v.png"
                 alt="Company Logo"
                 class="h-25 w-auto max-w-[140px] object-contain"
                 onerror="this.style.display='none'; document.getElementById('headerLogoFallback').classList.remove('hidden');"
@@ -83,7 +83,7 @@
                 <i data-lucide="bell" class="w-4 h-4"></i>
                 <span id="notificationUnreadCount" class="notification-count hidden absolute -right-1 -top-1 px-1 rounded-full bg-[#D62828] text-white text-[9px] font-bold text-center">0</span>
               </button>
-              <div id="notificationsPanel" class="notifications-panel hidden absolute right-0 top-full mt-2 z-50 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-lg"
+              <div id="notificationsPanel" class="notifications-panel hidden z-50 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-lg"
                 style="max-height:70vh">
                 <div class="flex items-center justify-between gap-3 border-b border-[#E5E7EB] px-4 py-3">
                   <div>
@@ -214,7 +214,7 @@
         </div>
         <nav class="space-y-1" aria-label="Sidebar Navigation">
           <button type="button" data-nav="overview"
-            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-[#D62828] text-white transition-colors">
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-semibold bg-[#D62828] text-white transition-colors">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
             </svg>
@@ -222,7 +222,7 @@
           </button>
 
           <button type="button" data-nav="monitoring"
-            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>
@@ -230,7 +230,7 @@
           </button>
 
           <button type="button" data-nav="analytics"
-            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
@@ -238,7 +238,7 @@
           </button>
 
           <button type="button" data-nav="details"
-            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
             </svg>
@@ -246,19 +246,19 @@
           </button>
 
           <button type="button" data-nav="movements"
-            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
             <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
             <span>Goods Movements</span>
           </button>
 
           <button type="button" data-nav="purchasing"
-            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
             <i data-lucide="shopping-cart" class="w-4 h-4 shrink-0"></i>
             <span>Purchasing</span>
           </button>
 
           <button type="button" data-nav="maintenance"
-            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
             <i data-lucide="wrench" class="w-4 h-4 shrink-0"></i>
             <span>Maintenance Needs</span>
           </button>
@@ -278,7 +278,7 @@
         <div class="max-w-xl mx-auto text-center">
           <div class="inline-flex items-center justify-center px-6 py-4 rounded-2xl bg-[#F8F9FA] border border-[#E5E7EB] mb-5">
             <img
-              src="./assets/images/company-logo.png"
+              src="./assets/images/musashi_logo_v.png"
               alt="Company Logo"
               class="h-16 w-auto max-w-[180px] object-contain"
               onerror="this.style.display='none'; document.getElementById('emptyLogoFallback').classList.remove('hidden');"
@@ -379,29 +379,29 @@
               <p class="text-xs text-[#991B1B] mt-1">&le; Reorder Level</p>
             </div>
 
-            <div class="bg-[#F3F4F6] rounded-xl border border-[#D62828] p-3.5 sm:p-4">
+            <div class="bg-[#F3F4F6] rounded-xl border border-[#F59E0B] p-3.5 sm:p-4">
               <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#DC2626]">Low Stock Items</span>
-                <div class="w-8 h-8 rounded-xl bg-white border border-[#D62828] flex items-center justify-center text-[#D62828]">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#92400E]">Low Stock Items</span>
+              <div class="w-8 h-8 rounded-xl bg-white border border-[#F59E0B] flex items-center justify-center text-[#92400E]">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
                   </svg>
                 </div>
               </div>
-              <div id="kpiLowCount" class="text-2xl sm:text-3xl font-extrabold text-[#DC2626] mt-2 tabular-nums">0</div>
+              <div id="kpiLowCount" class="text-2xl sm:text-3xl font-extrabold text-[#92400E] mt-2 tabular-nums">0</div>
               <p class="text-xs text-[#6B7280] mt-1">Approaching Min Stock</p>
             </div>
 
             <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
               <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Normal Stock</span>
-                <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#166534]">Normal Stock</span>
+                <div class="w-8 h-8 rounded-xl bg-[#DCFCE7] flex items-center justify-center text-[#166534]">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
               </div>
-              <div id="kpiNormalCount" class="text-2xl sm:text-3xl font-extrabold text-[#374151] mt-2 tabular-nums">0</div>
+              <div id="kpiNormalCount" class="text-2xl sm:text-3xl font-extrabold text-[#166534] mt-2 tabular-nums">0</div>
               <p id="kpiUnclassifiedNote" class="text-xs text-[#6B7280] mt-1">Healthy stock levels</p>
             </div>
 

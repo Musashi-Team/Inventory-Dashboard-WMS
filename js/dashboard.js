@@ -755,26 +755,26 @@ export function initializeDashboard() {
 
       function getStatusBadgeHTML(status) {
         if (status === 'Critical') {
-          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#D62828] text-white">
+          return `<span class="stock-status-critical inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#D62828] text-white">
                     <span class="w-1.5 h-1.5 rounded-full bg-white"></span>Critical
                   </span>`;
         }
         if (status === 'Low Stock') {
-          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#FEE2E2] text-[#991B1B] border border-[#EF4444]">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#EF4444]"></span>Low Stock
+          return `<span class="stock-status-low status-badge-warning inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold border">
+                    <span class="stock-status-low-dot w-1.5 h-1.5 rounded-full"></span>Low Stock
                   </span>`;
         }
         if (status === 'Normal') {
-          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-[#DCFCE7] text-[#166534] border border-[#22C55E]">
+          return `<span class="stock-status-normal status-badge-success inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-[#DCFCE7] text-[#166534] border border-[#22C55E]">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span>Normal
                   </span>`;
         }
         if (status === 'Out of Stock') {
-          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#7F1D1D] text-white">
-                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span>Out of Stock
+          return `<span class="stock-status-out-of-stock status-badge-info inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold border">
+                    <span class="stock-status-out-of-stock-dot w-1.5 h-1.5 rounded-full"></span>Out of Stock
                   </span>`;
         }
-        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-white text-[#6B7280] border border-dashed border-[#9CA3AF]">
+        return `<span class="stock-status-unclassified status-badge-neutral inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold border border-dashed">
                   Unclassified
                 </span>`;
       }
@@ -1227,7 +1227,7 @@ export function initializeDashboard() {
             labels: ['Critical', 'Low Stock', 'Normal', 'Out of Stock', 'Unclassified'].map(label => translateText(label, state.language)),
             datasets: [{
               data: [criticalCount, lowCount, normalCount, outOfStockCount, unclassifiedCount],
-              backgroundColor: ['#DC2626', '#EF4444', '#22C55E', '#7F1D1D', '#94A3B8'],
+              backgroundColor: ['#DC2626', '#F59E0B', '#22C55E', '#3B82F6', '#94A3B8'],
               borderColor: '#FFFFFF',
               borderWidth: 2
             }]
@@ -1263,7 +1263,7 @@ export function initializeDashboard() {
             labels: whLabels,
             datasets: [
               { label: translateText('Critical', state.language), data: critByWh, backgroundColor: '#D62828', borderRadius: 4 },
-              { label: translateText('Low Stock', state.language), data: lowByWh, backgroundColor: '#EF4444', borderRadius: 4 },
+              { label: translateText('Low Stock', state.language), data: lowByWh, backgroundColor: '#F59E0B', borderRadius: 4 },
               { label: translateText('Normal', state.language), data: normByWh, backgroundColor: '#22C55E', borderRadius: 4 }
             ]
           },
@@ -1413,7 +1413,7 @@ export function initializeDashboard() {
           tbody.innerHTML = `<tr><td colspan="9" class="py-6 px-4 text-center text-xs text-[#6B7280]">No Critical or Low Stock items in the current filter scope.</td></tr>`;
         } else {
           tbody.innerHTML = priorityItems.map(item => `
-            <tr class="hover:bg-[#F8F9FA] ${item.status === 'Critical' ? 'border-l-4 border-l-[#DC2626]' : item.status === 'Low Stock' ? 'border-l-4 border-l-[#EF4444]' : 'border-l-4 border-l-[#22C55E]'}">
+            <tr class="hover:bg-[#F8F9FA] ${item.status === 'Critical' ? 'border-l-4 border-l-[#DC2626]' : item.status === 'Low Stock' ? 'stock-row-accent-low' : 'border-l-4 border-l-[#22C55E]'}">
               <td class="py-2.5 px-4 font-medium text-[#1F2937] whitespace-nowrap">${escapeHtml(item.plantName)}</td>
               <td class="py-2.5 px-4 text-[#374151] whitespace-nowrap">${escapeHtml(item.warehouseName)}</td>
               <td class="py-2.5 px-4 font-bold text-[#1F2937] tabular-nums whitespace-nowrap">${escapeHtml(item.materialCode)}</td>
@@ -1530,14 +1530,14 @@ export function initializeDashboard() {
       const rowBgClass = r.status === 'Critical'
         ? 'bg-[#FEF2F2]'
         : r.status === 'Low Stock'
-          ? 'bg-[#FFF1F2]'
+          ? 'stock-row-low'
           : r.status === 'Normal'
             ? 'bg-[#F0FDF4]'
         : 'bg-white';
       const rowAccent = r.status === 'Critical'
         ? 'border-l-4 border-l-[#DC2626]'
         : r.status === 'Low Stock'
-          ? 'border-l-4 border-l-[#EF4444]'
+          ? 'stock-row-accent-low'
           : r.status === 'Normal'
             ? 'border-l-4 border-l-[#22C55E]'
           : 'border-l-4 border-l-transparent';
@@ -1838,7 +1838,7 @@ export function initializeDashboard() {
           const eff = getEffectiveThresholds(rec, state.stockRules);
           const maxRef = eff.maxStock || Math.max(rec.currentStock * 2, 100);
           const pct = Math.min(100, Math.round((rec.currentStock / maxRef) * 100));
-          const barColor = rec.status === 'Critical' ? 'bg-[#DC2626]' : rec.status === 'Low Stock' ? 'bg-[#EF4444]' : rec.status === 'Normal' ? 'bg-[#22C55E]' : 'bg-[#94A3B8]';
+          const barColor = rec.status === 'Critical' ? 'bg-[#DC2626]' : rec.status === 'Low Stock' ? 'bg-[#F59E0B]' : rec.status === 'Normal' ? 'bg-[#22C55E]' : 'bg-[#94A3B8]';
 
           const rawEntries = state.dynamicColumns
             .filter(col => rec._raw && Object.prototype.hasOwnProperty.call(rec._raw, col))
@@ -2098,9 +2098,9 @@ export function initializeDashboard() {
         document.querySelectorAll('.nav-item').forEach(btn => {
           const isTarget = btn.getAttribute('data-nav') === viewName;
           if (isTarget) {
-            btn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-[#D62828] text-white transition-colors';
+            btn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-semibold bg-[#D62828] text-white transition-colors';
           } else {
-            btn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors';
+            btn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors';
           }
         });
 
