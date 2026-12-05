@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#F8F9FA">
   <title>Inventory Monitoring Dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">   
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/style.css">
@@ -18,10 +18,10 @@
 <body class="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1F2937]">
 
   <header id="topAppHeader" class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-[#E5E7EB]">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3">
+    <div class="relative max-w-[1600px] mx-auto px-4 sm:px-6 py-3">
       <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
 
-        <div class="flex items-center justify-between gap-3">
+        <div class="header-brand-row flex items-center justify-between gap-3">
           <div class="flex items-center gap-3.5">
 
             <button id="mobileMenuBtn" type="button" aria-label="Open Navigation"
@@ -44,15 +44,23 @@
             </div>
 
             <div>
-              <h1 class="text-sm sm:text-base font-bold tracking-tight text-[#1F2937] mt-0.5">
-                Inventory Monitoring Warehouse
+              <h1 id="headerBrandTitle" class="min-w-0 text-sm sm:text-base font-bold tracking-tight text-[#1F2937] mt-0.5">
+                <span class="header-title-full">Inventory Monitoring Warehouse</span>
+                <span class="header-title-compact">Inventory Dashboard</span>
               </h1>
             </div>
           </div>
+          <button id="mobileControlsToggle" type="button" aria-label="Toggle dashboard controls"
+            aria-expanded="false" aria-controls="headerControlsPanel"
+            class="mobile-controls-toggle lg:hidden inline-flex h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-2.5 text-xs font-semibold text-[#374151] hover:bg-[#F8F9FA] transition-colors">
+            <i data-lucide="sliders" class="w-4 h-4"></i>
+            <span>Filters</span>
+          </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
-          <div class="flex-1 sm:flex-initial min-w-[165px]">
+        <div id="headerControlsPanel" class="header-controls-panel">
+        <div id="topHeaderControls" class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <div id="globalPlantFilterContainer" class="flex-1 sm:flex-initial min-w-[165px]">
             <label for="globalPlantFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
               Plant Location
             </label>
@@ -62,7 +70,7 @@
             </select>
           </div>
 
-          <div class="flex-1 sm:flex-initial min-w-[195px]">
+          <div id="globalWarehouseFilterContainer" class="flex-1 sm:flex-initial min-w-[195px]">
             <label for="globalWarehouseFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
               Warehouse Category
             </label>
@@ -72,16 +80,18 @@
             </select>
           </div>
 
-          <div class="self-end flex items-center gap-2">
-            <div id="languageToggle" class="language-toggle" role="group" aria-label="Language">
-              <button id="languageEnBtn" type="button" data-language="en" aria-label="Switch to English">EN</button>
-              <button id="languageIdBtn" type="button" data-language="id" aria-label="Switch to Indonesian">ID</button>
+          <div id="headerActionButtons" class="self-end flex items-center gap-2">
+            <div class="language-toggle">
+              <button id="languageToggleBtn" type="button" aria-label="Switch language to Indonesian">
+                <i data-lucide="languages" class="w-4 h-4" aria-hidden="true"></i>
+                <span id="languageToggleLabel">ENG</span>
+              </button>
             </div>
             <div class="relative">
               <button id="openNotificationsBtn" type="button" aria-label="Notifications" aria-expanded="false"
                 class="relative inline-flex h-[38px] w-[38px] items-center justify-center rounded-xl border border-[#E5E7EB] bg-white text-[#374151] hover:bg-[#F8F9FA] transition-colors">
                 <i data-lucide="bell" class="w-4 h-4"></i>
-                <span id="notificationUnreadCount" class="notification-count hidden absolute -right-1 -top-1 px-1 rounded-full bg-[#D62828] text-white text-[9px] font-bold text-center">0</span>
+                <span id="notificationUnreadCount" class="notification-count hidden absolute -right-0.5 -top-0.5 rounded-full bg-[#D62828]" aria-hidden="true"></span>
               </button>
               <div id="notificationsPanel" class="notifications-panel hidden z-50 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-lg"
                 style="max-height:70vh">
@@ -138,26 +148,26 @@
               </svg>
             </button>
             <button id="openSettingsModalBtn" type="button"
+              aria-label="Settings"
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs sm:text-sm font-semibold text-[#374151] transition-colors">
               <svg class="w-4 h-4 text-[#D62828]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-              <span>Settings</span>
+              <span class="header-action-label">Settings</span>
             </button>
-            <button id="openExportModalBtn" type="button" disabled
+            <button id="openExportModalBtn" type="button" aria-label="Export" disabled
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs sm:text-sm font-semibold text-[#374151] transition-colors disabled:opacity-45 disabled:cursor-not-allowed">
               <svg class="w-4 h-4 text-[#D62828]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              <span>Export</span>
+              <span class="header-action-label">Export</span>
             </button>
           </div>
         </div>
-      </div>
 
-      <div class="mt-2.5 pt-2.5 border-t border-[#F3F4F6] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6B7280]">
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div id="headerStatusRow" class="mt-2.5 pt-2.5 border-t border-[#F3F4F6] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6B7280]">
+        <div class="header-status-left flex flex-wrap items-center gap-x-4 gap-y-1">
 
           <div class="flex items-center gap-1.5">
             <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F3F4F6] text-[#374151] border border-[#E5E7EB]">
@@ -172,7 +182,7 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 tabular-nums">
+        <div class="header-status-right flex flex-wrap items-center gap-x-4 gap-y-1 tabular-nums">
           <div>
             <span class="text-[#6B7280]">Last Refresh:</span>
             <span id="lastRefreshText" class="font-medium text-[#374151]">—</span>
@@ -188,6 +198,8 @@
             </svg>
             <span>Reload</span>
           </button>
+        </div>
+      </div>
         </div>
       </div>
     </div>
@@ -272,7 +284,7 @@
       </div>
     </aside>
 
-    <main class="flex-1 p-4 sm:p-6 lg:p-7 min-w-0 overflow-x-hidden">
+    <main class="dashboard-main flex-1 p-4 sm:p-6 lg:p-7 min-w-0 overflow-x-hidden">
 
       <section id="disconnectedEmptyState" class="bg-white rounded-2xl border border-[#E5E7EB] p-8 sm:p-12">
         <div class="max-w-xl mx-auto text-center">
@@ -339,7 +351,7 @@
         </div>
 
         <section id="view-overview" class="view-section space-y-6">
-          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+          <div class="kpi-grid grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Total Materials</span>
@@ -581,7 +593,7 @@
             </div>
 
             <div class="mt-4 border border-[#E5E7EB] rounded-xl overflow-hidden bg-white">
-              <div class="px-3.5 py-2 bg-[#F8F9FA] border-b border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#6B7280]">
+              <div class="table-scroll-hint px-3.5 py-2 bg-[#F8F9FA] border-b border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#6B7280]">
                 <span>Scroll horizontally to view all inventory fields</span>
                 <span id="tableColumnCounter" class="font-semibold text-[#374151] tabular-nums">0 data fields</span>
               </div>
@@ -595,7 +607,7 @@
 
             <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7280]">
               <div id="paginationSummary" class="tabular-nums">Showing 0 to 0 of 0 entries</div>
-              <div class="flex items-center gap-2">
+              <div class="pagination-actions flex items-center gap-2">
                 <label for="pageSizeSelect" class="text-[#6B7280]">Rows:</label>
                 <select id="pageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]">
                   <option value="10">10</option>
@@ -931,7 +943,7 @@
             </div>
             <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7280]">
               <div id="movementPaginationSummary">Showing 0 to 0 of 0 records</div>
-              <div class="flex items-center gap-2">
+              <div class="pagination-actions flex items-center gap-2">
                 <label for="movementPageSizeSelect">Rows:</label>
                 <select id="movementPageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]">
                   <option value="20" selected>20</option>
@@ -983,7 +995,7 @@
             </div>
             <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7280]">
               <div id="purchasingPaginationSummary">Showing 0 to 0 of 0 records</div>
-              <div class="flex items-center gap-2">
+              <div class="pagination-actions flex items-center gap-2">
                 <label for="purchasingPageSizeSelect">Rows:</label>
                 <select id="purchasingPageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]"><option value="20">20</option><option value="50">50</option><option value="100">100</option></select>
                 <button id="purchasingPrevPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Previous</button>
@@ -1024,7 +1036,7 @@
             </div>
             <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7280]">
               <div id="maintenancePaginationSummary">Showing 0 to 0 of 0 records</div>
-              <div class="flex items-center gap-2">
+              <div class="pagination-actions flex items-center gap-2">
                 <label for="maintenancePageSizeSelect">Rows:</label>
                 <select id="maintenancePageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]"><option value="20">20</option><option value="50">50</option><option value="100">100</option></select>
                 <button id="maintenancePrevPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Previous</button>
@@ -1080,7 +1092,7 @@
             </div>
             <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7280]">
               <div id="materialPaginationSummary">Showing 0 to 0 of 0 records</div>
-              <div class="flex items-center gap-2">
+              <div class="pagination-actions flex items-center gap-2">
                 <label for="materialPageSizeSelect">Rows:</label>
                 <select id="materialPageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]"><option value="20">20</option><option value="50">50</option><option value="100">100</option></select>
                 <button id="materialPrevPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Previous</button>

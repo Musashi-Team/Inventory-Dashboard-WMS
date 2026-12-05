@@ -459,7 +459,6 @@ function renderNotifications() {
   const notifications = state.data.notifications;
   const unread = notifications.filter(notification => !state.readNotificationIds.has(notification.id)).length;
   const count = document.getElementById('notificationUnreadCount');
-  count.textContent = unread > 99 ? '99+' : String(unread);
   count.classList.toggle('hidden', unread === 0);
   document.getElementById('notificationSummary').textContent =
     `${formatNumber(unread)} unread • ${formatNumber(notifications.length)} total`;

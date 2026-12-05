@@ -697,10 +697,11 @@ export function initializeDashboard() {
         document.documentElement.lang = state.language;
         translateSubtree(document.body, state.language);
 
-        document.getElementById('languageEnBtn').classList.toggle('active', state.language === 'en');
-        document.getElementById('languageIdBtn').classList.toggle('active', state.language === 'id');
-        document.getElementById('languageEnBtn').setAttribute('aria-pressed', String(state.language === 'en'));
-        document.getElementById('languageIdBtn').setAttribute('aria-pressed', String(state.language === 'id'));
+        document.getElementById('languageToggleLabel').textContent = state.language === 'id' ? 'IND' : 'ENG';
+        document.getElementById('languageToggleBtn').setAttribute(
+          'aria-label',
+          state.language === 'id' ? 'Ganti bahasa ke Inggris' : 'Switch language to Indonesian'
+        );
         const themeLabel = state.language === 'id'
           ? (state.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap')
           : (state.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
@@ -2133,12 +2134,8 @@ export function initializeDashboard() {
       function initEventListeners() {
         window.addEventListener('resize', updateStickySidebarOffset);
 
-        document.getElementById('languageEnBtn').addEventListener('click', () => {
-          applyLanguage('en');
-          renderAllViews();
-        });
-        document.getElementById('languageIdBtn').addEventListener('click', () => {
-          applyLanguage('id');
+        document.getElementById('languageToggleBtn').addEventListener('click', () => {
+          applyLanguage(state.language === 'en' ? 'id' : 'en');
           renderAllViews();
         });
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
@@ -2173,6 +2170,12 @@ export function initializeDashboard() {
         document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
         document.getElementById('closeMobileMenuBtn').addEventListener('click', closeMobileSidebar);
         document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+        document.getElementById('mobileControlsToggle').addEventListener('click', event => {
+          const toggle = event.currentTarget;
+          const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', String(!isExpanded));
+          document.getElementById('topAppHeader').classList.toggle('mobile-controls-open', !isExpanded);
+        });
 
         document.getElementById('globalPlantFilter').addEventListener('change', e => {
           state.plantFilter = e.target.value;

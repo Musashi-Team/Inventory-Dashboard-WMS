@@ -156,9 +156,7 @@ export async function initializeUsageTrends(dataPromise = getSapDemoData()) {
   document.getElementById('themeToggleBtn').addEventListener('click', () => {
     requestAnimationFrame(renderTrend);
   });
-  ['languageEnBtn', 'languageIdBtn'].forEach(id => {
-    document.getElementById(id).addEventListener('click', () => requestAnimationFrame(renderTrend));
-  });
+  document.getElementById('languageToggleBtn').addEventListener('click', () => requestAnimationFrame(renderTrend));
 
   try {
     state.data = await dataPromise;
