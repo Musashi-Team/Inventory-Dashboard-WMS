@@ -30,6 +30,11 @@
             </button>
 
             <div id="companyLogoContainer" class="flex items-center gap-3 pr-3.5 sm:border-r sm:border-[#E5E7EB] shrink-0" title="Company Logo">
+              <svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
+                <filter id="musashiDarkLogoFilter" color-interpolation-filters="sRGB">
+                  <feColorMatrix type="matrix" values="0 0 0 0 1  -1 0 0 0 1  -1 0 0 0 1  0 0 0 1 0" />
+                </filter>
+              </svg>
               <img
                 id="headerBrandLogo"
                 src="./assets/images/musashi_logo_v.png"

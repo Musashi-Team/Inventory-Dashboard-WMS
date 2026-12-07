@@ -15,6 +15,9 @@
       background-color: #1F2937 !important;
       border-color: #374151 !important;
     }
+    body.dark-mode #headerBrandLogo {
+      filter: url(#musashiDarkLogoFilter);
+    }
     body.dark-mode .bg-white,
     body.dark-mode .bg-\[\#F8F9FA\],
     body.dark-mode .bg-\[\#F3F4F6\] {
