@@ -356,7 +356,7 @@ thead th.sticky-col-right {
       max-width: 100%;
     }
 
-    @media (max-width: 1024px) {
+    @media (max-width: 1439.98px) {
       #topAppHeader > div {
         padding-left: 0.75rem;
         padding-right: 0.75rem;
@@ -443,7 +443,7 @@ thead th.sticky-col-right {
       }
     }
 
-    @media (max-width: 1023px) {
+    @media (max-width: 1439.98px) {
       #headerControlsPanel {
         display: none;
       }
@@ -464,7 +464,7 @@ thead th.sticky-col-right {
       }
     }
 
-    @media (max-width: 1280px) {
+    @media (max-width: 1439.98px) {
       #openSettingsModalBtn,
       #openExportModalBtn {
         width: 38px;
@@ -478,7 +478,7 @@ thead th.sticky-col-right {
       }
     }
 
-    @media (min-width: 1280px) {
+    @media (min-width: 1440px) {
       .header-controls-panel {
         flex: 1 1 0%;
         min-width: 0;
@@ -590,7 +590,7 @@ thead th.sticky-col-right {
       }
     }
 
-    @media (min-width: 640px) and (max-width: 1023px) {
+    @media (min-width: 640px) and (max-width: 1439.98px) {
       #topAppHeader > div {
         padding-left: 1rem;
         padding-right: 1rem;
@@ -607,6 +607,22 @@ thead th.sticky-col-right {
     }
 
     @media (min-width: 1024px) {
+      #mobileMenuBtn,
+      #sidebarBackdrop,
+      .sidebar-mobile-header {
+        display: none !important;
+      }
+
+      #sidebarDrawer {
+        position: sticky;
+        top: 104px;
+        z-index: 20;
+        height: calc(100vh - 104px);
+        transform: translateX(0) !important;
+      }
+    }
+
+    @media (min-width: 1440px) {
       #headerBrandLogo {
         height: 4rem;
         max-width: 8.75rem;
@@ -637,14 +653,14 @@ thead th.sticky-col-right {
       }
     }
 
-    @media (min-width: 1024px) {
+    @media (min-width: 1440px) {
       #topHeaderControls {
         width: 100%;
         align-items: flex-end;
+        justify-content: flex-end;
       }
 
       #headerActionButtons {
-        margin-left: auto;
         align-self: flex-end;
         flex-wrap: nowrap;
       }
@@ -697,7 +713,7 @@ thead th.sticky-col-right {
       min-width: 0;
     }
 
-    @media (min-width: 640px) and (max-width: 1023px) {
+    @media (min-width: 640px) and (max-width: 1439.98px) {
       .plan-material-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }

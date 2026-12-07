@@ -322,6 +322,15 @@ export async function initializeFeatureOperations(dataPromise) {
     closeModal(button.dataset.closeModal);
     reservationEditId = '';
   }));
+  ['addPrModal', 'addPlanModal', 'planDetailModal', 'employeeModal'].forEach(modalId => {
+    const modal = document.getElementById(modalId);
+    modal?.addEventListener('click', event => {
+      if (event.target === modal) {
+        closeModal(modalId);
+        reservationEditId = '';
+      }
+    });
+  });
   document.getElementById('openAddPrBtn').addEventListener('click', () => {
     document.getElementById('addPrForm').reset();
     document.getElementById('prNumber').value = nextPrNumber();
