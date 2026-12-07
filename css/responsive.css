@@ -326,6 +326,8 @@ thead th.sticky-col-right {
     .notification-count {
       width: 0.5rem;
       height: 0.5rem;
+      top: -0.125rem;
+      right: -0.125rem;
     }
 
     .sr-only {
@@ -844,6 +846,35 @@ thead th.sticky-col-right {
 
       .maintenance-actions-grid .maintenance-action-delete {
         grid-column: 1 / -1;
+      }
+    }
+
+    .stock-settings-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 900px) {
+      .stock-settings-dialog {
+        width: min(95vw, 72rem);
+        max-width: 72rem;
+      }
+
+      .stock-settings-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+      }
+
+      .stock-settings-rules-panel {
+        height: 100%;
+      }
+
+      #activeRulesList {
+        max-height: 55vh;
+        overflow-y: auto;
       }
     }
   

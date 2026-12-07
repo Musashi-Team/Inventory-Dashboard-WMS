@@ -2,7 +2,7 @@ import { getSapDemoData } from './api.js';
 import { getIsoDateKey } from './sap-data.js';
 
 const READ_NOTIFICATIONS_KEY = 'inventory_demo_read_notifications_v1';
-const DELETED_NOTIFICATIONS_KEY = 'inventory_demo_deleted_notifications_v1';
+const DELETED_NOTIFICATIONS_KEY = 'inventory_demo_deleted_notifications_v2';
 const PAGE_LIMIT = 20;
 
 const state = {
@@ -486,8 +486,14 @@ function renderNotifications() {
   count.classList.toggle('hidden', unread === 0);
   document.getElementById('notificationSummary').textContent =
     `${formatNumber(unread)} unread • ${formatNumber(notifications.length)} total`;
+  const readCount = notifications.length - unread;
   document.getElementById('markAllNotificationsReadBtn').disabled = unread === 0;
   document.getElementById('markAllNotificationsReadBtn').classList.toggle('opacity-45', unread === 0);
+  const markAllUnreadBtn = document.getElementById('markAllNotificationsUnreadBtn');
+  if (markAllUnreadBtn) {
+    markAllUnreadBtn.disabled = readCount === 0;
+    markAllUnreadBtn.classList.toggle('opacity-45', readCount === 0);
+  }
   document.getElementById('deleteAllNotificationsBtn').disabled = notifications.length === 0;
   document.getElementById('deleteAllNotificationsBtn').classList.toggle('opacity-45', notifications.length === 0);
 
@@ -505,7 +511,15 @@ function renderNotifications() {
 
   const list = document.getElementById('notificationList');
   if (pageRows.length === 0) {
-    list.innerHTML = '<p class="px-4 py-8 text-center text-xs text-[#6B7280]">No notifications in this view.</p>';
+    list.innerHTML = notifications.length === 0
+      ? `<div class="px-4 py-8 text-center space-y-2.5">
+          <p class="text-xs text-[#6B7280]">No notifications in this view.</p>
+          <button type="button" data-restore-notifications="true"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-1.5 text-[11px] font-semibold text-[#374151] hover:bg-[#F3F4F6]">
+            Restore notifications
+          </button>
+        </div>`
+      : '<p class="px-4 py-8 text-center text-xs text-[#6B7280]">No notifications in this view.</p>';
   } else {
     list.innerHTML = pageRows.map(notification => {
       const read = state.readNotificationIds.has(notification.id);
@@ -529,10 +543,20 @@ function renderNotifications() {
             </span>
           </span>
         </button>
-        <button type="button" data-delete-notification="${escapeHtml(notification.id)}" aria-label="Delete notification"
-          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#FECACA] text-[#991B1B] hover:bg-[#FEE2E2]" title="Delete notification">
-          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-        </button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" data-toggle-read-notification="${escapeHtml(notification.id)}"
+            aria-label="${read ? 'Mark as unread' : 'Mark as read'}"
+            title="${read ? 'Mark as unread' : 'Mark as read'}"
+            class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] text-[#374151] hover:bg-[#F3F4F6]">
+            ${read
+              ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>'
+              : '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 19V9a2 2 0 011-1.732l7-4a2 2 0 012 0l7 4A2 2 0 0121 9v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9 6 9-6"/></svg>'}
+          </button>
+          <button type="button" data-delete-notification="${escapeHtml(notification.id)}" aria-label="Delete notification"
+            class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#FECACA] text-[#991B1B] hover:bg-[#FEE2E2]" title="Delete notification">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6"/></svg>
+          </button>
+        </div>
       </div>`;
     }).join('');
   }
@@ -541,7 +565,6 @@ function renderNotifications() {
   document.getElementById('notificationSelectAllCheckbox').checked = visibleSelected;
   document.getElementById('notificationSelectAllCheckbox').disabled = visibleIds.length === 0;
   document.getElementById('deleteSelectedNotificationsBtn').disabled = state.selectedNotificationIds.size === 0;
-  window.lucide?.createIcons();
   if (state.notificationStorageWarning) {
     const warning = document.createElement('p');
     warning.className = 'border-t border-[#F59E0B] bg-[#FEF3C7] px-4 py-2 text-[10px] text-[#92400E]';
@@ -698,6 +721,11 @@ function initializeEventListeners() {
     saveReadNotificationIds();
     renderNotifications();
   });
+  document.getElementById('markAllNotificationsUnreadBtn')?.addEventListener('click', () => {
+    state.readNotificationIds.clear();
+    saveReadNotificationIds();
+    renderNotifications();
+  });
   document.getElementById('deleteAllNotificationsBtn').addEventListener('click', () => {
     const notifications = state.data.notifications.filter(notification => !state.deletedNotificationIds.has(notification.id));
     if (!notifications.length) return;
@@ -733,6 +761,22 @@ function initializeEventListeners() {
     renderNotifications();
   });
   document.getElementById('notificationList').addEventListener('click', event => {
+    const restoreButton = event.target.closest('[data-restore-notifications]');
+    if (restoreButton) {
+      state.deletedNotificationIds.clear();
+      saveDeletedNotificationIds();
+      renderNotifications();
+      return;
+    }
+    const toggleReadButton = event.target.closest('[data-toggle-read-notification]');
+    if (toggleReadButton) {
+      const id = toggleReadButton.dataset.toggleReadNotification;
+      if (state.readNotificationIds.has(id)) state.readNotificationIds.delete(id);
+      else state.readNotificationIds.add(id);
+      saveReadNotificationIds();
+      renderNotifications();
+      return;
+    }
     const deleteButton = event.target.closest('[data-delete-notification]');
     if (deleteButton) {
       if (!confirm('Delete this notification?')) return;
@@ -754,6 +798,9 @@ function initializeEventListeners() {
     document.querySelectorAll('.nav-item').forEach(navButton => {
       if (navButton.getAttribute('data-nav') === notification.targetNav) navButton.click();
     });
+  });
+  document.getElementById('notificationsPanel').addEventListener('click', event => {
+    event.stopPropagation();
   });
   document.addEventListener('click', event => {
     const panel = document.getElementById('notificationsPanel');

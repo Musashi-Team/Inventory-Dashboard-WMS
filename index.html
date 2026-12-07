@@ -100,9 +100,12 @@
                     <h3 class="text-sm font-bold text-[#1F2937]">Notifications</h3>
                     <p id="notificationSummary" class="text-[11px] text-[#6B7280]">0 unread</p>
                   </div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center justify-end gap-x-2.5 gap-y-1">
                     <button id="markAllNotificationsReadBtn" type="button" class="text-[11px] font-semibold text-[#D62828] hover:text-[#991B1B]">
                       Mark all read
+                    </button>
+                    <button id="markAllNotificationsUnreadBtn" type="button" class="text-[11px] font-semibold text-[#374151] hover:text-[#1F2937]">
+                      Mark all unread
                     </button>
                     <button id="deleteAllNotificationsBtn" type="button" class="inline-flex h-7 items-center gap-1 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-2 text-[10px] font-bold text-[#991B1B] hover:bg-[#FEE2E2]">
                       <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -1164,7 +1167,7 @@
   </div>
 
   <div id="stockSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1F2937]/45 p-4">
-    <div class="bg-white rounded-2xl border border-[#E5E7EB] max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="stock-settings-dialog bg-white rounded-2xl border border-[#E5E7EB] max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between gap-3">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-widest text-[#D62828]">STOCK RULES &amp; CHECKLIST</span>
@@ -1178,7 +1181,7 @@
         </button>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+      <div class="stock-settings-body p-5 overflow-y-auto flex-1">
         <div class="p-4 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold uppercase tracking-wider text-[#374151]">
@@ -1265,7 +1268,7 @@
           </div>
         </div>
 
-        <div>
+        <div class="stock-settings-rules-panel flex flex-col min-h-0">
           <div class="flex items-center justify-between mb-2">
             <h4 class="text-xs font-bold uppercase tracking-wider text-[#374151]">
               Rule Aktif Tersimpan (<span id="activeRulesCount">0</span>)
