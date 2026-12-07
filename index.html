@@ -90,7 +90,7 @@
                     <h3 class="text-sm font-bold text-[#1F2937]">Notifications</h3>
                     <p id="notificationSummary" class="text-[11px] text-[#6B7280]">0 unread</p>
                   </div>
-                  <div class="flex flex-wrap items-center justify-end gap-x-2.5 gap-y-1">
+                  <div class="notification-header-actions flex flex-wrap items-center justify-end gap-2">
                     <button id="markAllNotificationsReadBtn" type="button" class="text-[11px] font-semibold text-[#D62828] hover:text-[#991B1B]">
                       Mark all read
                     </button>
@@ -360,7 +360,7 @@
         </div>
 
         <section id="view-overview" class="view-section space-y-6">
-          <div class="kpi-grid grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="kpi-grid grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Total Materials</span>
@@ -464,11 +464,10 @@
               <div id="kpiLeadTime" class="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-2 tabular-nums">0</div>
               <p class="text-xs text-[#6B7280] mt-1">Lead Time</p>
             </div>
-
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div class="lg:col-span-4 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
               <div class="mb-4">
                 <h3 class="text-sm font-bold text-[#1F2937]">Stock Health Distribution</h3>
                 <p class="text-xs text-[#6B7280]">Breakdown of inventory records by threshold status</p>
@@ -478,7 +477,7 @@
               </div>
             </div>
 
-            <div class="lg:col-span-8 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
               <div class="mb-4">
                 <h3 class="text-sm font-bold text-[#1F2937]">Warehouse Stock Condition Matrix</h3>
                 <p class="text-xs text-[#6B7280]">Critical, Low, and Normal material counts by warehouse</p>

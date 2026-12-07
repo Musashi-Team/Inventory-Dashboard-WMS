@@ -330,6 +330,54 @@ thead th.sticky-col-right {
       right: -0.125rem;
     }
 
+    .notification-header-actions {
+      gap: 0.375rem 0.625rem;
+    }
+
+    body.dark-mode .bg-\[\#FEF2F2\] {
+      background-color: #450A0A !important;
+      border-color: #7F1D1D !important;
+    }
+
+    body.dark-mode .notification-item-unread {
+      background-color: rgba(127, 29, 29, 0.28) !important;
+    }
+
+    body.dark-mode .notification-item-unread:hover,
+    body.dark-mode .notification-item-read:hover {
+      background-color: #374151 !important;
+    }
+
+    body.dark-mode #notificationsPanel .border-\[\#E5E7EB\] {
+      border-color: #374151 !important;
+    }
+
+    body.dark-mode #notificationsPanel .border-\[\#FECACA\] {
+      border-color: #7F1D1D !important;
+    }
+
+    body.dark-mode #markAllNotificationsReadBtn {
+      color: #F87171 !important;
+    }
+
+    body.dark-mode #markAllNotificationsUnreadBtn {
+      color: #93C5FD !important;
+    }
+
+    body.dark-mode #deleteAllNotificationsBtn,
+    body.dark-mode #deleteSelectedNotificationsBtn,
+    body.dark-mode [data-delete-notification] {
+      color: #FCA5A5 !important;
+    }
+
+    body.dark-mode [data-delete-notification]:hover {
+      background-color: #450A0A !important;
+    }
+
+    body.dark-mode [data-toggle-read-notification]:hover {
+      background-color: #374151 !important;
+    }
+
     .sr-only {
       position: absolute;
       width: 1px;

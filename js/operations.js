@@ -472,7 +472,7 @@ function renderNotifications() {
       const read = state.readNotificationIds.has(notification.id);
       const selected = state.selectedNotificationIds.has(notification.id);
       const dotClass = notification.severity === 'critical' ? 'bg-[#D62828]' : notification.severity === 'warning' ? 'bg-[#F59E0B]' : 'bg-[#6B7280]';
-      return `<div class="flex items-start gap-2 px-4 py-3 hover:bg-[#F8F9FA] ${read ? 'opacity-70' : 'bg-[#FEF2F2]/60'}">
+      return `<div class="flex items-start gap-2 px-4 py-3 hover:bg-[#F8F9FA] ${read ? 'notification-item-read opacity-70' : 'notification-item-unread bg-[#FEF2F2]/60'}">
         <input type="checkbox" data-notification-select="${escapeHtml(notification.id)}" ${selected ? 'checked' : ''}
           aria-label="Select notification" class="mt-1 h-3.5 w-3.5 shrink-0 accent-[#D62828]">
         <button type="button" data-notification-id="${escapeHtml(notification.id)}" class="min-w-0 flex-1 text-left">
