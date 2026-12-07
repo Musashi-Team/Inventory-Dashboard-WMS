@@ -225,6 +225,8 @@ export function initializeDashboard() {
           ? (theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap')
           : (theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
         document.getElementById('themeToggleBtn').setAttribute('aria-label', themeLabel);
+        if (state.isConnected) renderAllViews();
+        window.dispatchEvent(new CustomEvent('themechange'));
       }
 
       const INDONESIAN_TRANSLATIONS = {
@@ -1196,7 +1198,7 @@ export function initializeDashboard() {
             datasets: [{
               data: [criticalCount, lowCount, normalCount, outOfStockCount, unclassifiedCount],
               backgroundColor: ['#DC2626', '#F59E0B', '#22C55E', '#3B82F6', '#94A3B8'],
-              borderColor: '#FFFFFF',
+              borderColor: state.theme === 'dark' ? '#1F2937' : '#FFFFFF',
               borderWidth: 2
             }]
           },
@@ -1248,7 +1250,7 @@ export function initializeDashboard() {
                   precision: 0,
                   callback: value => Number(value).toLocaleString()
                 },
-                grid: { color: '#F3F4F6' }
+                grid: { color: state.theme === 'dark' ? '#374151' : '#F3F4F6' }
               },
               y: {
                 stacked: true,
@@ -1284,6 +1286,7 @@ export function initializeDashboard() {
           Number(monthlyTotals.get(monthIndex + 1)) || 0
         );
 
+        const isDark = state.theme === 'dark';
         const usageCtx = document.getElementById('overviewUsageChart').getContext('2d');
         const usageGradient = usageCtx.createLinearGradient(0, 0, 0, 220);
         usageGradient.addColorStop(0, 'rgba(214, 40, 40, 0.22)');
@@ -1302,7 +1305,7 @@ export function initializeDashboard() {
               borderWidth: 2,
               pointRadius: 3,
               pointHoverRadius: 5,
-              pointBackgroundColor: '#FFFFFF',
+              pointBackgroundColor: isDark ? '#1F2937' : '#FFFFFF',
               pointBorderColor: '#D62828',
               pointBorderWidth: 2
             }]
@@ -1314,13 +1317,13 @@ export function initializeDashboard() {
             scales: {
               x: {
                 grid: { display: false },
-                ticks: { color: '#6B7280', font: { family: 'Inter', size: 10, weight: '600' } }
+                ticks: { color: isDark ? '#E5E7EB' : '#6B7280', font: { family: 'Inter', size: 10, weight: '600' } }
               },
               y: {
                 beginAtZero: true,
                 border: { display: false },
-                ticks: { color: '#9CA3AF', font: { family: 'Inter', size: 10 } },
-                grid: { color: '#F3F4F6', drawTicks: false }
+                ticks: { color: isDark ? '#CBD5E1' : '#9CA3AF', font: { family: 'Inter', size: 10 } },
+                grid: { color: isDark ? '#374151' : '#F3F4F6', drawTicks: false }
               }
             },
             plugins: {
@@ -1348,7 +1351,7 @@ export function initializeDashboard() {
             datasets: [{
               label: translateText('Records', state.language),
               data: categoryEntries.map(([, count]) => count),
-              backgroundColor: '#374151',
+              backgroundColor: isDark ? '#94A3B8' : '#374151',
               borderRadius: 6,
               borderSkipped: false,
               barThickness: 12
@@ -1362,13 +1365,13 @@ export function initializeDashboard() {
               x: {
                 beginAtZero: true,
                 border: { display: false },
-                grid: { color: '#F3F4F6', drawTicks: false },
-                ticks: { color: '#9CA3AF', font: { family: 'Inter', size: 9 } }
+                grid: { color: isDark ? '#374151' : '#F3F4F6', drawTicks: false },
+                ticks: { color: isDark ? '#CBD5E1' : '#9CA3AF', font: { family: 'Inter', size: 9 } }
               },
               y: {
                 border: { display: false },
                 grid: { display: false },
-                ticks: { color: '#374151', font: { family: 'Inter', size: 10, weight: '600' } }
+                ticks: { color: isDark ? '#F9FAFB' : '#374151', font: { family: 'Inter', size: 10, weight: '600' } }
               }
             },
             plugins: {
@@ -1559,6 +1562,7 @@ export function initializeDashboard() {
 }
 
       function renderAnalyticsView() {
+        const isDark = state.theme === 'dark';
         const summary = state.dashboardSummary || {};
         const year = Number(state.analyticsYear);
         const previousYear = year - 1;
@@ -1666,7 +1670,7 @@ export function initializeDashboard() {
             datasets: [{
               label: state.language === 'id' ? `Unit Digunakan (${year})` : `Units Consumed (${year})`,
               data: topMaterials.map(material => material.quantity),
-              backgroundColor: topMaterials.map((_, index) => index < 3 ? '#991B1B' : '#374151'),
+              backgroundColor: topMaterials.map((_, index) => index < 3 ? '#991B1B' : (isDark ? '#64748B' : '#374151')),
               borderRadius: 4
             }]
           },
@@ -1694,7 +1698,9 @@ export function initializeDashboard() {
           }
         });
         const warehouseKeys = [...warehouseTotals.keys()];
-        const palette = ['#D62828', '#374151', '#6B7280', '#991B1B', '#9CA3AF', '#1F2937'];
+        const palette = isDark
+          ? ['#EF4444', '#94A3B8', '#CBD5E1', '#F87171', '#60A5FA', '#E5E7EB']
+          : ['#D62828', '#374151', '#6B7280', '#991B1B', '#9CA3AF', '#1F2937'];
 
         renderChart('chartByWarehouse', {
           type: 'bar',
@@ -1730,7 +1736,7 @@ export function initializeDashboard() {
             datasets: [{
               data: plantKeys.map(key => plantTotals.get(key)),
               backgroundColor: plantKeys.map((_, index) => palette[index % palette.length]),
-              borderColor: '#FFFFFF',
+              borderColor: isDark ? '#1F2937' : '#FFFFFF',
               borderWidth: 2
             }]
           },
@@ -1883,25 +1889,26 @@ export function initializeDashboard() {
       }
 
       function baseChartOptions() {
+        const isDark = state.theme === 'dark';
         return {
           responsive: true,
           maintainAspectRatio: false,
           scales: {
             x: {
               grid: { display: false },
-              ticks: { color: '#374151', font: { family: 'Inter', size: 11 } }
+              ticks: { color: isDark ? '#E5E7EB' : '#374151', font: { family: 'Inter', size: 11 } }
             },
             y: {
               beginAtZero: true,
-              grid: { color: '#F3F4F6' },
-              ticks: { color: '#6B7280', font: { family: 'Inter', size: 11 } }
+              grid: { color: isDark ? '#374151' : '#F3F4F6' },
+              ticks: { color: isDark ? '#CBD5E1' : '#6B7280', font: { family: 'Inter', size: 11 } }
             }
           },
           plugins: {
             legend: {
               position: 'bottom',
               labels: {
-                color: '#374151',
+                color: isDark ? '#F9FAFB' : '#374151',
                 font: { family: 'Inter', size: 11, weight: '600' },
                 usePointStyle: true
               }
@@ -1911,6 +1918,7 @@ export function initializeDashboard() {
       }
 
       function baseHorizontalBarOptions() {
+        const isDark = state.theme === 'dark';
         return {
           indexAxis: 'y',
           responsive: true,
@@ -1918,12 +1926,12 @@ export function initializeDashboard() {
           scales: {
             x: {
               beginAtZero: true,
-              grid: { color: '#F3F4F6' },
-              ticks: { color: '#6B7280', font: { family: 'Inter', size: 11 } }
+              grid: { color: isDark ? '#374151' : '#F3F4F6' },
+              ticks: { color: isDark ? '#CBD5E1' : '#6B7280', font: { family: 'Inter', size: 11 } }
             },
             y: {
               grid: { display: false },
-              ticks: { color: '#1F2937', font: { family: 'Inter', size: 11, weight: '600' } }
+              ticks: { color: isDark ? '#F9FAFB' : '#1F2937', font: { family: 'Inter', size: 11, weight: '600' } }
             }
           }
         };

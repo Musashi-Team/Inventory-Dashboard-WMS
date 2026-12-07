@@ -285,6 +285,15 @@ thead th.sticky-col-right {
       width: min(420px, calc(100vw - 1.5rem));
     }
 
+    .notifications-panel:not(.hidden) {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .notifications-panel > div:not(.notification-list) {
+      flex-shrink: 0;
+    }
+
     .stock-status-low {
       background-color: #FEF3C7;
       color: #92400E;
@@ -320,7 +329,9 @@ thead th.sticky-col-right {
     }
 
     .notification-list {
-      max-height: min(24rem, calc(70vh - 124px));
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: 24rem;
     }
 
     .notification-count {

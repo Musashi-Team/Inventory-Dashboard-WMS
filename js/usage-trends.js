@@ -28,8 +28,8 @@ function setSelectOptions(select, options, allLabel) {
 function getThemeColors() {
   const dark = document.body.classList.contains('dark-mode');
   return {
-    text: dark ? '#E5E7EB' : '#374151',
-    muted: dark ? '#9CA3AF' : '#6B7280',
+    text: dark ? '#F9FAFB' : '#374151',
+    muted: dark ? '#CBD5E1' : '#6B7280',
     grid: dark ? '#374151' : '#F3F4F6'
   };
 }
@@ -137,6 +137,7 @@ function renderTrend() {
 }
 
 export async function initializeUsageTrends(dataPromise = getSapDemoData()) {
+  window.addEventListener('themechange', renderTrend);
   document.getElementById('trendPeriodFilter').addEventListener('change', event => {
     state.period = event.target.value;
     renderTrend();
