@@ -1,4 +1,4 @@
-import { getInventory, getInventoryOptions } from './api.js';
+import { getInventory, getInventoryOptions } from './api.js?v=warehouse-maintenance-1';
 import { buildDashboardSummary } from './inventory.js';
 import { getSavedLanguage, saveLanguage } from './language.js';
 import { getSavedTheme, saveTheme } from './theme.js';
@@ -171,7 +171,6 @@ export function initializeDashboard() {
         filterOptions: { plants: [], storageLocations: [], categories: [] },
         materialOptions: [],
         dashboardSummary: null,
-        analyticsSummary: null,
         statusFieldAvailable: false,
         inventoryRequestSequence: 0,
         tableLoading: false,
@@ -193,8 +192,6 @@ export function initializeDashboard() {
         theme: getSavedTheme(),
         analyticsYear: 2026,
         analyticsMonth: 'ALL',
-        analyticsCategory: 'ALL',
-        analyticsMaterial: 'ALL',
         selectedDetailMaterial: '',
         lastRefreshDate: null,
         nextRefreshDate: null,
@@ -371,7 +368,6 @@ export function initializeDashboard() {
         'New goods issue': 'Pengeluaran barang baru',
         'Goods issue reversed': 'Pengeluaran barang dibatalkan',
         'Plant Location': 'Lokasi Plant',
-        'Warehouse Category': 'Kategori Gudang',
         'All Plants': 'Semua Plant',
         'All Warehouses': 'Semua Gudang',
         'Settings': 'Pengaturan',
@@ -416,7 +412,7 @@ export function initializeDashboard() {
         'Stock Health Distribution': 'Distribusi Kondisi Stok',
         'Breakdown of inventory records by threshold status': 'Rincian catatan inventori berdasarkan status batas stok',
         'Warehouse Stock Condition Matrix': 'Matriks Kondisi Stok Gudang',
-        'Critical, Low, and Normal item counts across detected warehouses': 'Jumlah item kritis, rendah, dan normal di setiap gudang',
+        'Critical, Low, and Normal material counts by warehouse': 'Jumlah material kritis, rendah, dan normal per gudang',
         'Monthly Material Usage': 'Penggunaan Material Bulanan',
         'Current-year inventory usage trend': 'Tren penggunaan inventori tahun ini',
         'Material Category Mix': 'Komposisi Kategori Material',
@@ -444,7 +440,6 @@ export function initializeDashboard() {
         'Rows:': 'Baris:',
         'Previous': 'Sebelumnya',
         'Next': 'Berikutnya',
-        'Historical & Current Material Usage Analytics': 'Analisis Penggunaan Material Historis & Saat Ini',
         'Multi-year consumption trends preserved across fiscal years (2024–2026)': 'Tren konsumsi beberapa tahun fiskal (2024–2026)',
         'Fiscal Year': 'Tahun Fiskal',
         '2026 (Current Year)': '2026 (Tahun Ini)',
@@ -864,26 +859,14 @@ export function initializeDashboard() {
         return state.dashboardSummary;
       }
 
-      async function refreshAnalyticsSummary() {
-        const records = getGlobalFilteredRecords().filter(record =>
-          (state.analyticsCategory === 'ALL' || record.materialCategory === state.analyticsCategory) &&
-          (state.analyticsMaterial === 'ALL' || record.materialCode === state.analyticsMaterial)
-        );
-        state.analyticsSummary = buildDashboardSummary(records);
-      }
-
       async function refreshDashboardViews() {
         await Promise.all([
           loadMonitoringPage(),
           refreshDashboardSummary().catch(error =>
             showToast(`Gagal memuat ringkasan dashboard: ${error.message}`))
         ]);
-        await Promise.all([
-          refreshAnalyticsSummary().catch(error =>
-            showToast(`Gagal memuat analytics: ${error.message}`)),
-          loadWatchlistRecords().catch(error =>
-            showToast(`Gagal memuat watchlist: ${error.message}`))
-        ]);
+        await loadWatchlistRecords().catch(error =>
+          showToast(`Gagal memuat watchlist: ${error.message}`));
         renderAllViews();
       }
 
@@ -913,7 +896,6 @@ export function initializeDashboard() {
           applyInventoryPage(pageData);
           state.filterOptions = filters;
           state.dashboardSummary = buildDashboardSummary(getGlobalFilteredRecords());
-          await refreshAnalyticsSummary();
           await loadWatchlistRecords();
 
           emptyState.classList.add('hidden');
@@ -998,22 +980,11 @@ export function initializeDashboard() {
           whMap.set(code, KNOWN_WAREHOUSE_LABELS[code] || code);
         });
         state.warehouseOptionsMap = whMap;
-        const whSelect = document.getElementById('globalWarehouseFilter');
-        whSelect.innerHTML = '<option value="ALL">All Warehouses</option>' +
-          [...whMap.entries()]
-            .sort((a, b) => a[1].localeCompare(b[1]))
-            .map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(name)}</option>`)
-            .join('');
         if (!whMap.has(state.warehouseFilter)) state.warehouseFilter = 'ALL';
-        whSelect.value = state.warehouseFilter;
 
         const categories = [...new Set(state.filterOptions.categories || [])].sort();
         const tableCatSelect = document.getElementById('tableCategoryFilter');
         tableCatSelect.innerHTML = '<option value="ALL">All Categories</option>' +
-          categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-
-        const analyticsCatSelect = document.getElementById('analyticsCategoryFilter');
-        analyticsCatSelect.innerHTML = '<option value="ALL">All Categories</option>' +
           categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
         const uniqueMaterialsMap = new Map();
@@ -1027,10 +998,6 @@ export function initializeDashboard() {
         });
         const uniqueMaterials = [...uniqueMaterialsMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
         state.materialOptions = uniqueMaterials;
-
-        const analyticsMatSelect = document.getElementById('analyticsMaterialFilter');
-        analyticsMatSelect.innerHTML = '<option value="ALL">All Materials</option>' +
-          uniqueMaterials.map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(code)} — ${escapeHtml(name)}</option>`).join('');
 
         const detailMatSelect = document.getElementById('detailMaterialSelector');
         detailMatSelect.innerHTML = uniqueMaterials
@@ -1264,24 +1231,29 @@ export function initializeDashboard() {
             labels: whLabels,
             datasets: [
               { label: translateText('Critical', state.language), data: critByWh, backgroundColor: '#D62828', borderRadius: 4 },
-              { label: translateText('Low', state.language), data: lowByWh, backgroundColor: '#F59E0B', borderRadius: 4 },
-              { label: translateText('Normal', state.language), data: normByWh, backgroundColor: '#22C55E', borderRadius: 4 }
+              { label: translateText('Low', state.language), data: lowByWh, backgroundColor: '#6B7280', borderRadius: 4 },
+              { label: translateText('Normal', state.language), data: normByWh, backgroundColor: '#D1D5DB', borderRadius: 4 }
             ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            indexAxis: 'y',
             scales: {
               x: {
                 stacked: true,
-                grid: { display: false },
-                ticks: { color: state.theme === 'dark' ? '#F9FAFB' : '#374151', font: { family: 'Inter', size: 11, weight: '600' } }
+                beginAtZero: true,
+                ticks: {
+                  color: state.theme === 'dark' ? '#E5E7EB' : '#6B7280',
+                  precision: 0,
+                  callback: value => Number(value).toLocaleString()
+                },
+                grid: { color: '#F3F4F6' }
               },
               y: {
                 stacked: true,
-                beginAtZero: true,
-                ticks: { color: state.theme === 'dark' ? '#E5E7EB' : '#6B7280', font: { family: 'Inter', size: 11 } },
-                grid: { color: '#F3F4F6' }
+                grid: { display: false },
+                ticks: { color: state.theme === 'dark' ? '#F9FAFB' : '#374151', font: { family: 'Inter', size: 11, weight: '600' } }
               }
             },
             plugins: {
@@ -1291,6 +1263,14 @@ export function initializeDashboard() {
                   color: state.theme === 'dark' ? '#F9FAFB' : '#374151',
                   font: { family: 'Inter', size: 11, weight: '600' },
                   usePointStyle: true
+                }
+              },
+              tooltip: {
+                callbacks: {
+                  label: context => {
+                    const unit = state.language === 'id' ? 'item' : 'items';
+                    return `${context.dataset.label}: ${Number(context.parsed.x).toLocaleString()} ${unit}`;
+                  }
                 }
               }
             }
@@ -1578,41 +1558,23 @@ export function initializeDashboard() {
   document.getElementById('nextPageBtn').disabled = state.currentPage >= totalPages;
 }
 
-      /* -------------------- VIEW 3: USAGE ANALYTICS -------------------- */
-      function getAnalyticsFilteredRecords() {
-        return getGlobalFilteredRecords().filter(r => {
-          const matchCat = state.analyticsCategory === 'ALL' || r.materialCategory === state.analyticsCategory;
-          const matchMat = state.analyticsMaterial === 'ALL' || r.materialCode === state.analyticsMaterial;
-          return matchCat && matchMat;
-        });
-      }
-
-      function computeRecordUsageForFilter(record, year, monthFilter) {
-        const arr = record.monthlyUsage[year] || Array(12).fill(0);
-        if (monthFilter === 'ALL') {
-          return arr.reduce((a, b) => a + b, 0);
-        }
-        const mIdx = Number(monthFilter);
-        return arr[mIdx] || 0;
-      }
-
       function renderAnalyticsView() {
-        const summary = state.analyticsSummary || {};
+        const summary = state.dashboardSummary || {};
         const year = Number(state.analyticsYear);
-        const prevYear = year === 2026 ? 2025 : 2024;
+        const previousYear = year - 1;
         const monthFilter = state.analyticsMonth;
         const isMonthIncluded = item =>
           monthFilter === 'ALL' || item.month === Number(monthFilter) + 1;
 
         const selectedYearMonthly = Array(12).fill(0);
-        const prevYearMonthly = Array(12).fill(0);
+        const previousYearMonthly = Array(12).fill(0);
         (summary.byMonth || []).forEach(item => {
           if (item.year === year) selectedYearMonthly[item.month - 1] = Number(item.quantity) || 0;
-          if (item.year === prevYear) prevYearMonthly[item.month - 1] = Number(item.quantity) || 0;
+          if (item.year === previousYear) previousYearMonthly[item.month - 1] = Number(item.quantity) || 0;
         });
 
         document.getElementById('chart1Subtitle').textContent =
-          `Fiscal Year ${year} monthly consumption vs ${prevYear} benchmark`;
+          `Fiscal Year ${year} monthly consumption vs ${previousYear} benchmark`;
 
         renderChart('chartMonthlyTrend', {
           type: 'line',
@@ -1631,8 +1593,8 @@ export function initializeDashboard() {
                 tension: 0.25
               },
               {
-                label: `FY ${prevYear} Benchmark`,
-                data: prevYearMonthly,
+                label: `FY ${previousYear} Benchmark`,
+                data: previousYearMonthly,
                 borderColor: '#6B7280',
                 backgroundColor: 'transparent',
                 borderWidth: 2,
@@ -1647,8 +1609,8 @@ export function initializeDashboard() {
         });
 
         const years = [2024, 2025, 2026];
-        const yoyTotals = years.map(y => (summary.byMonth || [])
-          .filter(item => item.year === y && isMonthIncluded(item))
+        const yearTotals = years.map(targetYear => (summary.byMonth || [])
+          .filter(item => item.year === targetYear && isMonthIncluded(item))
           .reduce((sum, item) => sum + (Number(item.quantity) || 0), 0));
 
         renderChart('chartYoYComparison', {
@@ -1657,7 +1619,7 @@ export function initializeDashboard() {
             labels: ['2024', '2025', '2026 (YTD)'],
             datasets: [{
               label: translateText('Total Units Consumed', state.language),
-              data: yoyTotals,
+              data: yearTotals,
               backgroundColor: ['#9CA3AF', '#4B5563', '#D62828'],
               borderRadius: 6
             }]
@@ -1668,16 +1630,15 @@ export function initializeDashboard() {
           }
         });
 
-        const topFrequent = summary.topFrequentMaterials || [];
-
+        const frequentMaterials = summary.topFrequentMaterials || [];
         renderChart('chartTopFrequent', {
           type: 'bar',
           data: {
-            labels: topFrequent.map(m => `${m.code}`),
+            labels: frequentMaterials.map(material => material.code),
             datasets: [{
               label: translateText('Withdrawal Frequency (Events)', state.language),
-              data: topFrequent.map(m => m.frequency),
-              backgroundColor: topFrequent.map((_, idx) => idx < 3 ? '#D62828' : '#6B7280'),
+              data: frequentMaterials.map(material => material.frequency),
+              backgroundColor: frequentMaterials.map((_, index) => index < 3 ? '#D62828' : '#6B7280'),
               borderRadius: 4
             }]
           },
@@ -1688,8 +1649,8 @@ export function initializeDashboard() {
               tooltip: {
                 callbacks: {
                   title: items => {
-                    const m = topFrequent[items[0].dataIndex];
-                    return `${m.code}: ${m.name}`;
+                    const material = frequentMaterials[items[0].dataIndex];
+                    return `${material.code}: ${material.name}`;
                   }
                 }
               }
@@ -1697,16 +1658,15 @@ export function initializeDashboard() {
           }
         });
 
-        const topVolume = summary.topMaterials || [];
-
+        const topMaterials = summary.topMaterials || [];
         renderChart('chartHighestConsumption', {
           type: 'bar',
           data: {
-            labels: topVolume.map(m => `${m.code}`),
+            labels: topMaterials.map(material => material.code),
             datasets: [{
               label: state.language === 'id' ? `Unit Digunakan (${year})` : `Units Consumed (${year})`,
-              data: topVolume.map(m => m.quantity),
-              backgroundColor: topVolume.map((_, idx) => idx < 3 ? '#991B1B' : '#374151'),
+              data: topMaterials.map(material => material.quantity),
+              backgroundColor: topMaterials.map((_, index) => index < 3 ? '#991B1B' : '#374151'),
               borderRadius: 4
             }]
           },
@@ -1717,8 +1677,8 @@ export function initializeDashboard() {
               tooltip: {
                 callbacks: {
                   title: items => {
-                    const m = topVolume[items[0].dataIndex];
-                    return `${m.code}: ${m.name}`;
+                    const material = topMaterials[items[0].dataIndex];
+                    return `${material.code}: ${material.name}`;
                   }
                 }
               }
@@ -1733,18 +1693,18 @@ export function initializeDashboard() {
               (warehouseTotals.get(item.storageLocation) || 0) + (Number(item.quantity) || 0));
           }
         });
-        const whKeys = [...warehouseTotals.keys()];
-        const whUsageData = whKeys.map(wh => warehouseTotals.get(wh));
+        const warehouseKeys = [...warehouseTotals.keys()];
         const palette = ['#D62828', '#374151', '#6B7280', '#991B1B', '#9CA3AF', '#1F2937'];
 
         renderChart('chartByWarehouse', {
           type: 'bar',
           data: {
-            labels: whKeys.map(k => (state.warehouseOptionsMap.get(k) || k).replace(/^Warehouse\s+/i, '')),
+            labels: warehouseKeys.map(key =>
+              (state.warehouseOptionsMap.get(key) || key).replace(/^Warehouse\s+/i, '')),
             datasets: [{
               label: translateText('Units Consumed', state.language),
-              data: whUsageData,
-              backgroundColor: whKeys.map((_, i) => palette[i % palette.length]),
+              data: warehouseKeys.map(key => warehouseTotals.get(key)),
+              backgroundColor: warehouseKeys.map((_, index) => palette[index % palette.length]),
               borderRadius: 5
             }]
           },
@@ -1754,23 +1714,22 @@ export function initializeDashboard() {
           }
         });
 
-        const plantTotalsMap = new Map();
+        const plantTotals = new Map();
         (summary.byPlantMonth || []).forEach(item => {
           if (item.year === year && isMonthIncluded(item)) {
-            plantTotalsMap.set(item.plant,
-              (plantTotalsMap.get(item.plant) || 0) + (Number(item.quantity) || 0));
+            plantTotals.set(item.plant,
+              (plantTotals.get(item.plant) || 0) + (Number(item.quantity) || 0));
           }
         });
-        const plantKeys = [...plantTotalsMap.keys()];
-        const plantTotals = plantKeys.map(plant => plantTotalsMap.get(plant));
+        const plantKeys = [...plantTotals.keys()];
 
         renderChart('chartByPlant', {
           type: 'doughnut',
           data: {
-            labels: plantKeys.map(pk => state.plantOptionsMap.get(pk) || pk),
+            labels: plantKeys.map(key => state.plantOptionsMap.get(key) || key),
             datasets: [{
-              data: plantTotals,
-              backgroundColor: plantKeys.map((_, i) => palette[i % palette.length]),
+              data: plantKeys.map(key => plantTotals.get(key)),
+              backgroundColor: plantKeys.map((_, index) => palette[index % palette.length]),
               borderColor: '#FFFFFF',
               borderWidth: 2
             }]
@@ -1783,7 +1742,7 @@ export function initializeDashboard() {
               legend: {
                 position: 'bottom',
                 labels: {
-                  color: '#374151',
+                  color: state.theme === 'dark' ? '#F9FAFB' : '#374151',
                   font: { family: 'Inter', size: 11, weight: '600' },
                   usePointStyle: true
                 }
@@ -1792,16 +1751,16 @@ export function initializeDashboard() {
           }
         });
 
-        const plantDatasets = plantKeys.map((pk, idx) => {
+        const plantDatasets = plantKeys.map((plant, index) => {
           const monthly = Array(12).fill(0);
           (summary.byPlantMonth || [])
-            .filter(item => item.plant === pk && item.year === year)
+            .filter(item => item.plant === plant && item.year === year)
             .forEach(item => {
               monthly[item.month - 1] = Number(item.quantity) || 0;
-          });
-          const color = palette[idx % palette.length];
+            });
+          const color = palette[index % palette.length];
           return {
-            label: state.plantOptionsMap.get(pk) || pk,
+            label: state.plantOptionsMap.get(plant) || plant,
             data: monthly,
             borderColor: color,
             backgroundColor: color,
@@ -2183,17 +2142,10 @@ export function initializeDashboard() {
           refreshDashboardViews();
         });
 
-        document.getElementById('globalWarehouseFilter').addEventListener('change', e => {
-          state.warehouseFilter = e.target.value;
-          state.currentPage = 1;
-          refreshDashboardViews();
-        });
-
         document.getElementById('resetGlobalFiltersBtn').addEventListener('click', () => {
           state.plantFilter = 'ALL';
           state.warehouseFilter = 'ALL';
           document.getElementById('globalPlantFilter').value = 'ALL';
-          document.getElementById('globalWarehouseFilter').value = 'ALL';
           state.currentPage = 1;
           refreshDashboardViews();
         });
@@ -2247,41 +2199,6 @@ export function initializeDashboard() {
           document.getElementById('detailMaterialSelector').value = code;
           loadMaterialDetails(code);
           switchNavigation('details');
-        });
-
-        document.getElementById('analyticsYearFilter').addEventListener('change', e => {
-          state.analyticsYear = Number(e.target.value);
-          renderAnalyticsView();
-        });
-
-        document.getElementById('analyticsMonthFilter').addEventListener('change', e => {
-          state.analyticsMonth = e.target.value;
-          renderAnalyticsView();
-        });
-
-        document.getElementById('analyticsCategoryFilter').addEventListener('change', e => {
-          state.analyticsCategory = e.target.value;
-          refreshAnalyticsSummary().then(renderAnalyticsView).catch(error =>
-            showToast(`Gagal memuat analytics: ${error.message}`));
-        });
-
-        document.getElementById('analyticsMaterialFilter').addEventListener('change', e => {
-          state.analyticsMaterial = e.target.value;
-          refreshAnalyticsSummary().then(renderAnalyticsView).catch(error =>
-            showToast(`Gagal memuat analytics: ${error.message}`));
-        });
-
-        document.getElementById('resetAnalyticsFiltersBtn').addEventListener('click', () => {
-          state.analyticsYear = 2026;
-          state.analyticsMonth = 'ALL';
-          state.analyticsCategory = 'ALL';
-          state.analyticsMaterial = 'ALL';
-          document.getElementById('analyticsYearFilter').value = '2026';
-          document.getElementById('analyticsMonthFilter').value = 'ALL';
-          document.getElementById('analyticsCategoryFilter').value = 'ALL';
-          document.getElementById('analyticsMaterialFilter').value = 'ALL';
-          refreshAnalyticsSummary().then(renderAnalyticsView).catch(error =>
-            showToast(`Gagal memuat analytics: ${error.message}`));
         });
 
         document.getElementById('detailMaterialSelector').addEventListener('change', e => {

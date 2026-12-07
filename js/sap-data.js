@@ -1,4 +1,4 @@
-import { dummyInventoryRecords } from './dummy-data.js';
+import { dummyInventoryRecords } from './dummy-data.js?v=warehouse-maintenance-1';
 
 const YEARS = [2024, 2025, 2026];
 const DEMO_AS_OF = new Date(2026, 11, 4, 12);

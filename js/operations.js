@@ -1,4 +1,4 @@
-import { getSapDemoData } from './api.js';
+import { getSapDemoData } from './api.js?v=warehouse-maintenance-1';
 import { getIsoDateKey } from './sap-data.js';
 
 const READ_NOTIFICATIONS_KEY = 'inventory_demo_read_notifications_v1';
@@ -12,8 +12,6 @@ const state = {
   movementSearch: '',
   purchasingStatus: 'ALL',
   purchasingSearch: '',
-  maintenanceStatus: 'ALL',
-  maintenanceSearch: '',
   materialLifecycle: 'ALL',
   materialGroup: 'ALL',
   materialSearch: '',
@@ -21,8 +19,6 @@ const state = {
   movementPageSize: PAGE_LIMIT,
   purchasingPage: 1,
   purchasingPageSize: PAGE_LIMIT,
-  maintenancePage: 1,
-  maintenancePageSize: PAGE_LIMIT,
   materialPage: 1,
   materialPageSize: PAGE_LIMIT,
   notificationPage: 1,
@@ -270,55 +266,6 @@ function renderPurchasing() {
     columns: ['Purchase Order', 'Material', 'Material Description', 'Supplier', 'Plant', 'Storage Location', 'Order Date', 'Expected Delivery', 'Ordered Qty', 'Received Qty', 'Outstanding Qty', 'Purchasing Status'],
     renderRow: renderPurchasingRow,
     emptyText: 'No purchase orders match the current filters.'
-  });
-}
-
-function renderMaintenanceRow(request) {
-  const remainingLabel = request.shortageQuantity > 0
-    ? `${formatNumber(request.remainingStock)} ${request.unitOfMeasure} (${formatNumber(request.shortageQuantity)} short)`
-    : `${formatNumber(request.remainingStock)} ${request.unitOfMeasure}`;
-  return `<tr class="border-b border-[#E5E7EB] hover:bg-[#F8F9FA]">
-    <td class="px-3 py-2 font-mono font-bold whitespace-nowrap">${escapeHtml(request.requestId)}</td>
-    <td class="px-3 py-2 font-bold whitespace-nowrap">${escapeHtml(request.material)}</td>
-    <td class="px-3 py-2">${escapeHtml(request.materialDescription)}</td>
-    <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(request.requiredDate)}</td>
-    <td class="px-3 py-2 text-right tabular-nums">${formatNumber(request.requiredQuantity)} ${escapeHtml(request.unitOfMeasure)}</td>
-    <td class="px-3 py-2 text-right tabular-nums">${formatNumber(request.availableStock)} ${escapeHtml(request.unitOfMeasure)}</td>
-    <td class="px-3 py-2 text-right font-semibold tabular-nums">${remainingLabel}</td>
-    <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(request.plant)} — ${escapeHtml(request.plantName)}</td>
-    <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(request.storageLocation)} — ${escapeHtml(request.warehouseName)}</td>
-    <td class="px-3 py-2">${badge(request.requestStatus)}</td>
-    <td class="px-3 py-2">${escapeHtml(request.requester)}</td>
-  </tr>`;
-}
-
-function renderMaintenance() {
-  if (!state.data) return;
-  const todayRows = state.data.maintenanceRequests.filter(request =>
-    request.requiredDate === getIsoDateKey() && matchesGlobalScope(request)
-  );
-  const query = state.maintenanceSearch.trim().toLocaleLowerCase();
-  const rows = todayRows.filter(request =>
-    (state.maintenanceStatus === 'ALL' || request.requestStatus === state.maintenanceStatus) &&
-    (!query || getSearchText(request).includes(query))
-  );
-  const insufficient = todayRows.filter(request => request.requestStatus === 'Insufficient Stock').length;
-  const unavailable = todayRows.filter(request => request.requestStatus === 'Out of Stock').length;
-  document.getElementById('maintenanceSummary').textContent =
-    `${todayRows.length} requests today • ${insufficient} insufficient stock • ${unavailable} out of stock. Remaining quantity is projected; it does not change MB52 stock.`;
-  paginatedTable({
-    rows,
-    pageKey: 'maintenancePage',
-    pageSizeKey: 'maintenancePageSize',
-    headId: 'maintenanceTableHead',
-    bodyId: 'maintenanceTableBody',
-    summaryId: 'maintenancePaginationSummary',
-    indicatorId: 'maintenancePageIndicator',
-    previousId: 'maintenancePrevPageBtn',
-    nextId: 'maintenanceNextPageBtn',
-    columns: ['Request ID', 'Material', 'Material Description', 'Required Date', 'Required Qty', 'Available Stock', 'Projected Remaining', 'Plant', 'Storage Location', 'Request Status', 'Requester'],
-    renderRow: renderMaintenanceRow,
-    emptyText: 'No maintenance requests match the current filters.'
   });
 }
 
@@ -585,7 +532,6 @@ function renderAllOperations() {
   if (!state.data) return;
   renderMovements();
   renderPurchasing();
-  renderMaintenance();
   renderMaterials();
   renderNotifications();
 }
@@ -637,14 +583,6 @@ function initializeEventListeners() {
   });
   bindInput('purchasingSearchInput', 'purchasingSearch', renderPurchasing, 'purchasingPage');
   bindPagination('purchasing', 'purchasingPage', 'purchasingPageSize', renderPurchasing);
-
-  document.getElementById('maintenanceStatusFilter').addEventListener('change', event => {
-    state.maintenanceStatus = event.target.value;
-    state.maintenancePage = 1;
-    renderMaintenance();
-  });
-  bindInput('maintenanceSearchInput', 'maintenanceSearch', renderMaintenance, 'maintenancePage');
-  bindPagination('maintenance', 'maintenancePage', 'maintenancePageSize', renderMaintenance);
 
   document.getElementById('materialLifecycleFilter').addEventListener('change', event => {
     state.materialLifecycle = event.target.value;
@@ -810,9 +748,7 @@ function initializeEventListeners() {
     }
   });
 
-  ['globalPlantFilter', 'globalWarehouseFilter'].forEach(id => {
-    document.getElementById(id).addEventListener('change', renderAllOperations);
-  });
+  document.getElementById('globalPlantFilter').addEventListener('change', renderAllOperations);
 }
 
 export async function initializeOperations(dataPromise = getSapDemoData()) {
@@ -837,7 +773,7 @@ export async function initializeOperations(dataPromise = getSapDemoData()) {
     window.lucide?.createIcons();
   } catch (error) {
     console.error('Unable to load SAP demo operations data.', error);
-    ['movementTableBody', 'purchasingTableBody', 'maintenanceTableBody', 'materialTableBody']
+    ['movementTableBody', 'purchasingTableBody', 'materialTableBody']
       .forEach(id => {
         document.getElementById(id).innerHTML =
           '<tr><td class="px-4 py-8 text-center text-xs text-[#D62828]">Unable to load demo records. See the browser console for details.</td></tr>';

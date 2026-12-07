@@ -6,6 +6,9 @@ const ISSUED_KEY = 'inventory_demo_material_issued_v1';
 
 let demoData = null;
 let reservationEditId = '';
+let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let selectedCalendarDate = '';
+let selectedCalendarPlanId = '';
 
 function load(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
@@ -14,7 +17,10 @@ function save(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 function escapeHtml(value) {
   return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
-function isoToday() { return new Date().toISOString().slice(0, 10); }
+function isoToday() { return localDateKey(new Date()); }
+function localDateKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
 function shiftDate(date, days) {
   const value = new Date(`${date}T12:00:00`);
   value.setDate(value.getDate() + Number(days));
@@ -39,6 +45,99 @@ function getEmployees() {
 }
 function getPlans() { return load(PLAN_KEY, []); }
 function getPrs() { return load(PR_KEY, []); }
+
+function getVisibleCalendarPlans() {
+  return getPlans().filter(plan => plan.status !== 'Cancelled');
+}
+
+function renderCalendarDetails(plans) {
+  const list = document.getElementById('maintenanceCalendarSchedules');
+  const detail = document.getElementById('maintenanceCalendarDetail');
+  document.getElementById('maintenanceCalendarSelectedDate').textContent =
+    new Date(`${selectedCalendarDate}T12:00:00`).toLocaleDateString(undefined, {
+      weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+    });
+  list.innerHTML = '';
+  detail.innerHTML = '';
+  const dayPlans = plans.filter(plan => plan.maintenanceDate === selectedCalendarDate);
+  if (!dayPlans.length) {
+    list.innerHTML = '<p class="p-3 text-xs text-[#6B7280]">No maintenance scheduled on this date.</p>';
+    return;
+  }
+  if (!dayPlans.some(plan => plan.id === selectedCalendarPlanId)) selectedCalendarPlanId = dayPlans[0].id;
+  list.innerHTML = dayPlans.map(plan => {
+    const urgentOrToday = plan.status === 'Urgent' ||
+      (plan.maintenanceDate === localDateKey(new Date()) && plan.status !== 'Completed');
+    return `<button type="button" data-calendar-plan="${escapeHtml(plan.id)}" class="calendar-schedule-option ${selectedCalendarPlanId === plan.id ? 'is-selected' : ''}">
+      <span class="flex items-center gap-2">${urgentOrToday ? '<span class="calendar-urgent-dot" aria-label="Urgent or scheduled today"></span>' : ''}<strong>${escapeHtml(plan.machineNumber)} — ${escapeHtml(plan.title)}</strong></span>
+      <span class="calendar-schedule-meta">${escapeHtml(plan.machineName)} · ${escapeHtml(plan.assigneeName)} · ${escapeHtml(plan.status)}</span>
+    </button>`;
+  }).join('');
+  const plan = dayPlans.find(item => item.id === selectedCalendarPlanId);
+  if (!plan) return;
+  detail.innerHTML = `<article class="calendar-detail-card">
+    <h4 class="text-sm font-bold text-[#1F2937]">${escapeHtml(plan.title)}</h4>
+    <div class="calendar-detail-grid">
+      <div><strong>Maintenance Date</strong><span>${escapeHtml(plan.maintenanceDate)}</span></div>
+      <div><strong>Machine Number</strong><span>${escapeHtml(plan.machineNumber)}</span></div>
+      <div><strong>Machine Name</strong><span>${escapeHtml(plan.machineName)}</span></div>
+      <div><strong>Factory</strong><span>${escapeHtml(plan.factory)}</span></div>
+      <div><strong>Technician</strong><span>${escapeHtml(plan.assigneeName)}</span></div>
+      <div><strong>Status</strong><span>${escapeHtml(plan.status)}</span></div>
+      <div><strong>Priority</strong><span>${plan.status === 'Urgent' || plan.machineStatus === 'Urgent' ? 'Urgent' : 'Normal'}</span></div>
+      <div class="calendar-detail-description"><strong>Description</strong><span>${escapeHtml(plan.description || '—')}</span></div>
+      <div class="calendar-detail-description"><strong>Required Materials</strong><span>${plan.materials?.length ? plan.materials.map(item => `${escapeHtml(item.material)} — ${escapeHtml(item.description)} (${escapeHtml(item.quantity)} ${escapeHtml(item.uom)})`).join('<br>') : 'No materials listed'}</span></div>
+    </div>
+  </article>`;
+}
+
+function renderMaintenanceCalendar() {
+  const monthLabel = document.getElementById('maintenanceCalendarMonth');
+  const grid = document.getElementById('maintenanceCalendarGrid');
+  if (!monthLabel || !grid) return;
+  const plans = getVisibleCalendarPlans();
+  const year = calendarMonth.getFullYear();
+  const month = calendarMonth.getMonth();
+  monthLabel.textContent = calendarMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const firstDay = new Date(year, month, 1);
+  const gridStart = new Date(year, month, 1 - firstDay.getDay());
+  const plansByDate = new Map();
+  plans.forEach(plan => {
+    const dayPlans = plansByDate.get(plan.maintenanceDate) || [];
+    dayPlans.push(plan);
+    plansByDate.set(plan.maintenanceDate, dayPlans);
+  });
+  grid.innerHTML = Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(gridStart);
+    date.setDate(gridStart.getDate() + index);
+    const dateKey = localDateKey(date);
+    const dayPlans = plansByDate.get(dateKey) || [];
+    const inMonth = date.getMonth() === month;
+    const today = dateKey === localDateKey(new Date());
+    const planIndicators = dayPlans.slice(0, 2).map(plan => {
+      const urgentOrToday = plan.status === 'Urgent' || (today && plan.status !== 'Completed');
+      return `<span class="calendar-day-plan">${urgentOrToday ? '<span class="calendar-urgent-dot"></span>' : ''}${escapeHtml(plan.machineNumber)} · ${escapeHtml(plan.title)}</span>`;
+    }).join('');
+    const more = dayPlans.length > 2 ? `<span class="calendar-day-more">+${dayPlans.length - 2} more</span>` : '';
+    return `<button type="button" data-calendar-date="${dateKey}" class="calendar-day ${inMonth ? '' : 'is-outside-month'} ${today ? 'is-today' : ''} ${selectedCalendarDate === dateKey ? 'is-selected' : ''}" aria-label="${date.toLocaleDateString()}${dayPlans.length ? `, ${dayPlans.length} maintenance schedule${dayPlans.length === 1 ? '' : 's'}` : ''}">
+      <span class="calendar-day-number">${date.getDate()}</span>
+      ${dayPlans.length ? `<span class="calendar-day-count">${dayPlans.length} ${dayPlans.length === 1 ? 'schedule' : 'schedules'}</span>${planIndicators}${more}` : ''}
+    </button>`;
+  }).join('');
+}
+
+function switchMaintenanceSubView(showCalendar) {
+  const plansTab = document.getElementById('maintenancePlansTab');
+  const calendarTab = document.getElementById('maintenanceCalendarTab');
+  plansTab.classList.toggle('is-active', !showCalendar);
+  calendarTab.classList.toggle('is-active', showCalendar);
+  plansTab.setAttribute('aria-selected', String(!showCalendar));
+  calendarTab.setAttribute('aria-selected', String(showCalendar));
+  document.getElementById('maintenancePlansPanel').classList.toggle('hidden', showCalendar);
+  document.getElementById('maintenanceCalendarPanel').classList.toggle('hidden', !showCalendar);
+  document.getElementById('maintenancePlanActions').classList.toggle('hidden', showCalendar);
+  if (showCalendar) renderMaintenanceCalendar();
+}
 
 function materialStock(materialCode, plantCode = '', storage = '') {
   const rows = demoData.mb52Snapshot.filter(row =>
@@ -239,13 +338,23 @@ function renderPlans() {
   const date = document.getElementById('planDateFilter').value;
   const employee = document.getElementById('planEmployeeFilter').value;
   const preparation = document.getElementById('planPreparationFilter').value;
+  const availability = document.getElementById('maintenanceStatusFilter').value;
+  const query = document.getElementById('maintenanceSearchInput').value.trim().toLocaleLowerCase();
   const history = load(REMINDER_KEY, []);
   const rows = getPlans().filter(plan =>
     (factory === 'ALL' || plan.factory === factory) &&
     (status === 'ALL' || plan.status === status) &&
     (!date || plan.maintenanceDate === date) &&
     (employee === 'ALL' || plan.assigneeId === employee) &&
-    (preparation === 'ALL' || plan.preparationStatus === preparation));
+    (preparation === 'ALL' || plan.preparationStatus === preparation) &&
+    (availability === 'ALL' ||
+      (availability === 'Available' && plan.preparationStatus === 'Ready') ||
+      (availability === 'Insufficient Stock' && plan.preparationStatus === 'Insufficient Stock' &&
+        !plan.materials.some(item => Number(item.available) <= 0)) ||
+      (availability === 'Out of Stock' && plan.materials.some(item => Number(item.available) <= 0))) &&
+    (!query || [plan.machineNumber, plan.machineName, plan.factory, plan.title, plan.description, plan.assigneeName,
+      ...plan.materials.flatMap(item => [item.material, item.description])]
+      .join(' ').toLocaleLowerCase().includes(query)));
   document.getElementById('maintenancePlanTableBody').innerHTML = rows.length ? rows.map(plan => {
     const reminder = history.find(item => item.planId === plan.id);
     const reminderLabel = reminder ? `${reminder.status}${reminder.sentAt ? ` • ${reminder.sentAt.slice(0, 16).replace('T', ' ')}` : ''}` : 'Pending';
@@ -271,6 +380,7 @@ function renderPlans() {
       </td>
     </tr>`;
   }).join('') : '<tr><td colspan="9" class="px-4 py-8 text-center text-[#6B7280]">No maintenance plans match the filters.</td></tr>';
+  renderMaintenanceCalendar();
 }
 
 function openPlanModal(plan = null) {
@@ -322,7 +432,7 @@ export async function initializeFeatureOperations(dataPromise) {
     closeModal(button.dataset.closeModal);
     reservationEditId = '';
   }));
-  ['addPrModal', 'addPlanModal', 'planDetailModal', 'employeeModal'].forEach(modalId => {
+  ['addPrModal', 'addPlanModal', 'planDetailModal', 'employeeModal', 'maintenanceCalendarDetailModal'].forEach(modalId => {
     const modal = document.getElementById(modalId);
     modal?.addEventListener('click', event => {
       if (event.target === modal) {
@@ -377,6 +487,36 @@ export async function initializeFeatureOperations(dataPromise) {
   });
 
   document.getElementById('openAddPlanBtn').addEventListener('click', () => openPlanModal());
+  document.getElementById('maintenancePlansTab').addEventListener('click', () => switchMaintenanceSubView(false));
+  document.getElementById('maintenanceCalendarTab').addEventListener('click', () => {
+    if (!selectedCalendarDate) selectedCalendarDate = localDateKey(new Date());
+    switchMaintenanceSubView(true);
+  });
+  document.getElementById('maintenanceCalendarPrevious').addEventListener('click', () => {
+    calendarMonth.setMonth(calendarMonth.getMonth() - 1);
+    renderMaintenanceCalendar();
+  });
+  document.getElementById('maintenanceCalendarNext').addEventListener('click', () => {
+    calendarMonth.setMonth(calendarMonth.getMonth() + 1);
+    renderMaintenanceCalendar();
+  });
+  document.getElementById('maintenanceCalendarGrid').addEventListener('click', event => {
+    const dateButton = event.target.closest('[data-calendar-date]');
+    if (!dateButton) return;
+    selectedCalendarDate = dateButton.dataset.calendarDate;
+    const [year, month] = selectedCalendarDate.split('-').map(Number);
+    calendarMonth = new Date(year, month - 1, 1);
+    selectedCalendarPlanId = '';
+    renderMaintenanceCalendar();
+    renderCalendarDetails(getVisibleCalendarPlans());
+    openModal('maintenanceCalendarDetailModal');
+  });
+  document.getElementById('maintenanceCalendarSchedules').addEventListener('click', event => {
+    const planButton = event.target.closest('[data-calendar-plan]');
+    if (!planButton) return;
+    selectedCalendarPlanId = planButton.dataset.calendarPlan;
+    renderCalendarDetails(getVisibleCalendarPlans());
+  });
   document.getElementById('addPlanMaterialBtn').addEventListener('click', () => addPlanMaterialRow());
   document.getElementById('planEmployee').addEventListener('change', updateAssigneeEmail);
   document.getElementById('planReminder').addEventListener('change', event => {
@@ -427,6 +567,8 @@ export async function initializeFeatureOperations(dataPromise) {
 
   ['planFactoryFilter', 'planStatusFilter', 'planDateFilter', 'planEmployeeFilter', 'planPreparationFilter'].forEach(id =>
     document.getElementById(id).addEventListener('change', renderPlans));
+  document.getElementById('maintenanceStatusFilter').addEventListener('change', renderPlans);
+  document.getElementById('maintenanceSearchInput').addEventListener('input', renderPlans);
 
   document.getElementById('maintenancePlanTableBody').addEventListener('click', event => {
     const button = event.target.closest('[data-plan-action]');

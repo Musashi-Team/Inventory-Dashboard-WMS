@@ -1,5 +1,5 @@
-import { getSapDemoData } from './api.js';
-import { buildUsageTrend, getSapPlantAndLocationOptions } from './sap-data.js';
+import { getSapDemoData } from './api.js?v=warehouse-maintenance-1';
+import { buildUsageTrend, getSapPlantAndLocationOptions } from './sap-data.js?v=warehouse-maintenance-1';
 
 const state = {
   period: 'monthly',

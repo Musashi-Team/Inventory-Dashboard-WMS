@@ -4,11 +4,7 @@ const plants = [
 ];
 
 const warehouses = [
-  { code: 'WH-ATK', name: 'Warehouse ATK' },
-  { code: 'WH-MNT', name: 'Warehouse Maintenance' },
-  { code: 'WH-JIG', name: 'Warehouse Jig' },
-  { code: 'WH-TLS', name: 'Warehouse Tools' },
-  { code: 'WH-OLI', name: 'Warehouse Oli' }
+  { code: 'WH-MNT', name: 'Warehouse Maintenance' }
 ];
 
 const categories = ['Electrical', 'Mechanical', 'Tooling', 'Safety', 'Lubricants'];

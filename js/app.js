@@ -1,8 +1,8 @@
-import { initializeDashboard } from './dashboard.js';
-import { getSapDemoData } from './api.js';
-import { initializeOperations } from './operations.js?v=notif-delete-3';
-import { initializeUsageTrends } from './usage-trends.js';
-import { initializeFeatureOperations } from './feature-operations.js?v=plan-actions-2';
+import { initializeDashboard } from './dashboard.js?v=warehouse-maintenance-3';
+import { getSapDemoData } from './api.js?v=warehouse-maintenance-1';
+import { initializeOperations } from './operations.js?v=warehouse-maintenance-2';
+import { initializeUsageTrends } from './usage-trends.js?v=warehouse-maintenance-1';
+import { initializeFeatureOperations } from './feature-operations.js?v=maintenance-calendar-view-2';
 
 window.lucide?.createIcons();
 initializeDashboard();
