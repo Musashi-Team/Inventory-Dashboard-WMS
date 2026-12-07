@@ -7,7 +7,11 @@
     body.dark-mode #sidebarDrawer,
     body.dark-mode #headerControlsPanel,
     body.dark-mode #stockSettingsModal > div,
-    body.dark-mode #exportModal > div {
+    body.dark-mode #exportModal > div,
+    body.dark-mode #addPrModal > div,
+    body.dark-mode #addPlanModal > div,
+    body.dark-mode #planDetailModal > div,
+    body.dark-mode #employeeModal > div {
       background-color: #1F2937 !important;
       border-color: #374151 !important;
     }
@@ -486,6 +490,74 @@ thead th.sticky-col-right {
         padding: 0.75rem;
       }
 
+      #topHeaderControls {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      #globalPlantFilterContainer,
+      #globalWarehouseFilterContainer {
+        width: 100%;
+        flex-basis: auto;
+      }
+
+      #headerActionButtons {
+        grid-column: 1 / -1;
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(38px, 38px));
+        justify-content: end;
+        width: 100%;
+      }
+
+      #headerActionButtons .language-toggle {
+        width: 38px;
+        justify-content: center;
+        padding: 0;
+      }
+
+      #headerActionButtons .language-toggle button span {
+        display: none;
+      }
+
+      #addPrModal,
+      #addPlanModal,
+      #planDetailModal,
+      #employeeModal {
+        align-items: stretch !important;
+        padding: 0 !important;
+      }
+
+      #addPrModal > div,
+      #addPlanModal > div,
+      #planDetailModal > div,
+      #employeeModal > div {
+        width: 100% !important;
+        max-width: none !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        border-radius: 0 !important;
+        border-left: 0 !important;
+        border-right: 0 !important;
+      }
+
+      #addPrModal form,
+      #addPlanModal form,
+      #employeeModal > div > div {
+        max-height: calc(100dvh - 68px);
+        -webkit-overflow-scrolling: touch;
+      }
+
+      #view-purchasing .flex-wrap > button,
+      #view-maintenance .flex-wrap > div,
+      #view-maintenance .flex-wrap > div > button {
+        width: 100%;
+      }
+
+      #view-maintenance .flex-wrap > div {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
       .table-scroll-hint {
         flex-wrap: wrap;
         gap: 0.25rem 0.75rem;
@@ -562,6 +634,200 @@ thead th.sticky-col-right {
     @media (min-width: 1536px) {
       .kpi-grid {
         grid-template-columns: repeat(8, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      #topHeaderControls {
+        width: 100%;
+        align-items: flex-end;
+      }
+
+      #headerActionButtons {
+        margin-left: auto;
+        align-self: flex-end;
+        flex-wrap: nowrap;
+      }
+
+      #globalPlantFilterContainer,
+      #globalWarehouseFilterContainer {
+        max-width: 210px;
+      }
+    }
+
+    #addPrModal > div,
+    #addPlanModal > div,
+    #employeeModal > div,
+    #planDetailModal > div {
+      width: min(95vw, var(--modal-width, 64rem));
+    }
+
+    #addPrModal > div {
+      --modal-width: 48rem;
+    }
+
+    #planDetailModal > div {
+      --modal-width: 48rem;
+    }
+
+    #employeeModal > div {
+      --modal-width: 56rem;
+    }
+
+    #addPlanModal > div {
+      --modal-width: 80rem;
+    }
+
+    #addPrModal form,
+    #addPlanModal form,
+    #employeeModal > div > div,
+    #planDetailModal > div {
+      overscroll-behavior: contain;
+    }
+
+    .plan-material-row {
+      grid-template-columns: minmax(150px, 1.35fr) minmax(150px, 1.25fr) minmax(86px, .55fr) minmax(78px, .5fr) minmax(105px, .7fr) minmax(125px, .9fr) 58px;
+      align-items: center;
+    }
+
+    .plan-material-row input,
+    .plan-material-row select,
+    .plan-material-row button {
+      width: 100%;
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) and (max-width: 1023px) {
+      .plan-material-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .plan-material-row .remove-plan-material {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .plan-material-row {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+      }
+
+      #view-purchasing .table-scroll-wrapper,
+      #view-maintenance .table-scroll-wrapper {
+        max-height: 62vh;
+      }
+
+      #prTableBody td,
+      #maintenancePlanTableBody td {
+        min-width: 8rem;
+      }
+    }
+
+    .maintenance-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.25rem;
+      min-width: 250px;
+    }
+
+    .maintenance-action {
+      min-height: 28px;
+      border: 1px solid #E5E7EB;
+      border-radius: 0.5rem;
+      background: #FFFFFF;
+      padding: 0.3rem 0.45rem;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .maintenance-action-view,
+    .maintenance-action-edit {
+      color: #374151;
+    }
+
+    .maintenance-action-view:hover,
+    .maintenance-action-edit:hover {
+      background: #F3F4F6;
+      border-color: #D1D5DB;
+    }
+
+    .maintenance-action-complete {
+      color: #166534;
+      border-color: #BBF7D0;
+      background: #F0FDF4;
+    }
+
+    .maintenance-action-complete:hover {
+      background: #DCFCE7;
+      border-color: #22C55E;
+    }
+
+    .maintenance-action-cancel {
+      color: #92400E;
+      border-color: #FDE68A;
+      background: #FFFBEB;
+    }
+
+    .maintenance-action-cancel:hover {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+    }
+
+    .maintenance-action-delete {
+      color: #991B1B;
+      border-color: #FECACA;
+      background: #FEF2F2;
+    }
+
+    .maintenance-action-delete:hover {
+      background: #FEE2E2;
+      border-color: #EF4444;
+    }
+
+    .maintenance-action:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      background: #F3F4F6;
+      border-color: #E5E7EB;
+      color: #9CA3AF;
+    }
+
+    body.dark-mode .maintenance-action {
+      background: #111827;
+      border-color: #374151;
+      color: #E5E7EB;
+    }
+
+    body.dark-mode .maintenance-action-complete {
+      color: #86EFAC;
+      border-color: #166534;
+      background: #052E16;
+    }
+
+    body.dark-mode .maintenance-action-cancel {
+      color: #FDE68A;
+      border-color: #92400E;
+      background: #451A03;
+    }
+
+    body.dark-mode .maintenance-action-delete {
+      color: #FCA5A5;
+      border-color: #7F1D1D;
+      background: #450A0A;
+    }
+
+    @media (max-width: 639px) {
+      .maintenance-actions-grid {
+        grid-template-columns: repeat(2, minmax(64px, 1fr));
+        min-width: 150px;
+      }
+
+      .maintenance-actions-grid .maintenance-action-delete {
+        grid-column: 1 / -1;
       }
     }
   

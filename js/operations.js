@@ -2,6 +2,7 @@ import { getSapDemoData } from './api.js';
 import { getIsoDateKey } from './sap-data.js';
 
 const READ_NOTIFICATIONS_KEY = 'inventory_demo_read_notifications_v1';
+const DELETED_NOTIFICATIONS_KEY = 'inventory_demo_deleted_notifications_v1';
 const PAGE_LIMIT = 20;
 
 const state = {
@@ -30,6 +31,8 @@ const state = {
   notificationReadStatus: 'ALL',
   selectedMaterial: '',
   readNotificationIds: new Set(),
+  deletedNotificationIds: new Set(),
+  selectedNotificationIds: new Set(),
   notificationStorageWarning: '',
   stockByMaterial: new Map()
 };
@@ -437,10 +440,31 @@ function saveReadNotificationIds() {
   }
 }
 
+function loadDeletedNotificationIds() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(DELETED_NOTIFICATIONS_KEY) || '[]');
+    return new Set(Array.isArray(parsed) ? parsed.filter(id => typeof id === 'string') : []);
+  } catch (error) {
+    state.notificationStorageWarning = 'Deleted notifications could not be loaded from browser storage.';
+    console.warn(state.notificationStorageWarning, error);
+    return new Set();
+  }
+}
+
+function saveDeletedNotificationIds() {
+  try {
+    localStorage.setItem(DELETED_NOTIFICATIONS_KEY, JSON.stringify([...state.deletedNotificationIds]));
+  } catch (error) {
+    state.notificationStorageWarning = 'Deleted notifications could not be saved to browser storage.';
+    console.error(state.notificationStorageWarning, error);
+  }
+}
+
 function getFilteredNotifications() {
   const category = state.notificationCategory;
   const readStatus = state.notificationReadStatus;
   return state.data.notifications.filter(notification => {
+    if (state.deletedNotificationIds.has(notification.id)) return false;
     const isRead = state.readNotificationIds.has(notification.id);
     return (category === 'ALL' || notification.category === category) &&
       (readStatus === 'ALL' || (readStatus === 'READ' ? isRead : !isRead));
@@ -456,7 +480,7 @@ function formatNotificationDate(dateText) {
 
 function renderNotifications() {
   if (!state.data) return;
-  const notifications = state.data.notifications;
+  const notifications = state.data.notifications.filter(notification => !state.deletedNotificationIds.has(notification.id));
   const unread = notifications.filter(notification => !state.readNotificationIds.has(notification.id)).length;
   const count = document.getElementById('notificationUnreadCount');
   count.classList.toggle('hidden', unread === 0);
@@ -464,6 +488,8 @@ function renderNotifications() {
     `${formatNumber(unread)} unread • ${formatNumber(notifications.length)} total`;
   document.getElementById('markAllNotificationsReadBtn').disabled = unread === 0;
   document.getElementById('markAllNotificationsReadBtn').classList.toggle('opacity-45', unread === 0);
+  document.getElementById('deleteAllNotificationsBtn').disabled = notifications.length === 0;
+  document.getElementById('deleteAllNotificationsBtn').classList.toggle('opacity-45', notifications.length === 0);
 
   const filtered = getFilteredNotifications();
   const totalPages = Math.max(1, Math.ceil(filtered.length / state.notificationPageSize));
@@ -483,25 +509,39 @@ function renderNotifications() {
   } else {
     list.innerHTML = pageRows.map(notification => {
       const read = state.readNotificationIds.has(notification.id);
+      const selected = state.selectedNotificationIds.has(notification.id);
       const dotClass = notification.severity === 'critical' ? 'bg-[#D62828]' : notification.severity === 'warning' ? 'bg-[#F59E0B]' : 'bg-[#6B7280]';
-      return `<button type="button" data-notification-id="${escapeHtml(notification.id)}"
-        class="w-full text-left px-4 py-3 hover:bg-[#F8F9FA] ${read ? 'opacity-70' : 'bg-[#FEF2F2]/60'}">
-        <span class="flex items-start gap-2.5">
-          <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full ${dotClass}"></span>
-          <span class="min-w-0 flex-1">
-            <span class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-[#1F2937]">${escapeHtml(notification.title)}</span>
-              <span class="text-[9px] font-bold uppercase text-[#6B7280]">${read ? 'Read' : 'Unread'}</span>
-            </span>
-            <span class="mt-0.5 block text-[11px] text-[#4B5563]">${escapeHtml(notification.message)}</span>
-            <span class="mt-1 flex items-center gap-2 text-[10px] text-[#6B7280]">
-              <span>${escapeHtml(notification.category)}</span><span>•</span><span>${escapeHtml(formatNotificationDate(notification.occurredAt))}</span>
+      return `<div class="flex items-start gap-2 px-4 py-3 hover:bg-[#F8F9FA] ${read ? 'opacity-70' : 'bg-[#FEF2F2]/60'}">
+        <input type="checkbox" data-notification-select="${escapeHtml(notification.id)}" ${selected ? 'checked' : ''}
+          aria-label="Select notification" class="mt-1 h-3.5 w-3.5 shrink-0 accent-[#D62828]">
+        <button type="button" data-notification-id="${escapeHtml(notification.id)}" class="min-w-0 flex-1 text-left">
+          <span class="flex items-start gap-2.5">
+            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full ${dotClass}"></span>
+            <span class="min-w-0 flex-1">
+              <span class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-[#1F2937]">${escapeHtml(notification.title)}</span>
+                <span class="text-[9px] font-bold uppercase text-[#6B7280]">${read ? 'Read' : 'Unread'}</span>
+              </span>
+              <span class="mt-0.5 block text-[11px] text-[#4B5563]">${escapeHtml(notification.message)}</span>
+              <span class="mt-1 flex items-center gap-2 text-[10px] text-[#6B7280]">
+                <span>${escapeHtml(notification.category)}</span><span>•</span><span>${escapeHtml(formatNotificationDate(notification.occurredAt))}</span>
+              </span>
             </span>
           </span>
-        </span>
-      </button>`;
+        </button>
+        <button type="button" data-delete-notification="${escapeHtml(notification.id)}" aria-label="Delete notification"
+          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#FECACA] text-[#991B1B] hover:bg-[#FEE2E2]" title="Delete notification">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>`;
     }).join('');
   }
+  const visibleIds = pageRows.map(notification => notification.id);
+  const visibleSelected = visibleIds.length > 0 && visibleIds.every(id => state.selectedNotificationIds.has(id));
+  document.getElementById('notificationSelectAllCheckbox').checked = visibleSelected;
+  document.getElementById('notificationSelectAllCheckbox').disabled = visibleIds.length === 0;
+  document.getElementById('deleteSelectedNotificationsBtn').disabled = state.selectedNotificationIds.size === 0;
+  window.lucide?.createIcons();
   if (state.notificationStorageWarning) {
     const warning = document.createElement('p');
     warning.className = 'border-t border-[#F59E0B] bg-[#FEF3C7] px-4 py-2 text-[10px] text-[#92400E]';
@@ -658,7 +698,50 @@ function initializeEventListeners() {
     saveReadNotificationIds();
     renderNotifications();
   });
+  document.getElementById('deleteAllNotificationsBtn').addEventListener('click', () => {
+    const notifications = state.data.notifications.filter(notification => !state.deletedNotificationIds.has(notification.id));
+    if (!notifications.length) return;
+    if (!confirm(`Delete all ${notifications.length} notification(s)?`)) return;
+    notifications.forEach(notification => state.deletedNotificationIds.add(notification.id));
+    state.selectedNotificationIds.clear();
+    saveDeletedNotificationIds();
+    renderNotifications();
+  });
+  document.getElementById('notificationSelectAllCheckbox').addEventListener('change', event => {
+    const filtered = getFilteredNotifications();
+    const start = (state.notificationPage - 1) * state.notificationPageSize;
+    const visibleIds = filtered.slice(start, start + state.notificationPageSize).map(notification => notification.id);
+    visibleIds.forEach(id => event.target.checked
+      ? state.selectedNotificationIds.add(id)
+      : state.selectedNotificationIds.delete(id));
+    renderNotifications();
+  });
+  document.getElementById('deleteSelectedNotificationsBtn').addEventListener('click', () => {
+    const count = state.selectedNotificationIds.size;
+    if (!count) return;
+    if (!confirm(`Delete ${count} selected notification(s)?`)) return;
+    state.selectedNotificationIds.forEach(id => state.deletedNotificationIds.add(id));
+    state.selectedNotificationIds.clear();
+    saveDeletedNotificationIds();
+    renderNotifications();
+  });
+  document.getElementById('notificationList').addEventListener('change', event => {
+    const checkbox = event.target.closest('[data-notification-select]');
+    if (!checkbox) return;
+    if (checkbox.checked) state.selectedNotificationIds.add(checkbox.dataset.notificationSelect);
+    else state.selectedNotificationIds.delete(checkbox.dataset.notificationSelect);
+    renderNotifications();
+  });
   document.getElementById('notificationList').addEventListener('click', event => {
+    const deleteButton = event.target.closest('[data-delete-notification]');
+    if (deleteButton) {
+      if (!confirm('Delete this notification?')) return;
+      state.deletedNotificationIds.add(deleteButton.dataset.deleteNotification);
+      state.selectedNotificationIds.delete(deleteButton.dataset.deleteNotification);
+      saveDeletedNotificationIds();
+      renderNotifications();
+      return;
+    }
     const button = event.target.closest('[data-notification-id]');
     if (!button) return;
     const notification = state.data.notifications.find(item => item.id === button.dataset.notificationId);
@@ -688,6 +771,7 @@ function initializeEventListeners() {
 export async function initializeOperations(dataPromise = getSapDemoData()) {
   initializeEventListeners();
   state.readNotificationIds = loadReadNotificationIds();
+  state.deletedNotificationIds = loadDeletedNotificationIds();
   try {
     state.data = await dataPromise;
     const seen = new Set();
