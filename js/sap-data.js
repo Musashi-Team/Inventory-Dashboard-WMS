@@ -30,7 +30,6 @@ const MATERIAL_GROUP_ASSIGNMENTS = {
   'MAT-0024': { group: 'Fastener family', main: 'MAT-0004' },
   'MAT-0044': { group: 'Fastener family', main: 'MAT-0004' }
 };
-const OBSOLETE_MATERIALS = new Set(['MAT-0117', 'MAT-0118', 'MAT-0119']);
 const STALE_USAGE_MATERIALS = new Set(['MAT-0024', 'MAT-0044']);
 
 function pad(value, size = 2) {
@@ -553,8 +552,7 @@ export function buildSapDemoData(sourceRecords = dummyInventoryRecords) {
       : null;
     const classificationStatus = group ? 'Classified' : 'Unclassified';
     let lifecycleStatus = 'Active';
-    if (OBSOLETE_MATERIALS.has(material)) lifecycleStatus = 'Obsolete';
-    else if (!group) lifecycleStatus = 'Unclassified';
+    if (!group) lifecycleStatus = 'Unclassified';
     else if (!lastUsageDate || daysSinceLastUsage >= 180) lifecycleStatus = 'Inactive';
 
     return {
