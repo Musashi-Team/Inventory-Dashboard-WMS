@@ -908,11 +908,12 @@
                   <option value="ALL">All Statuses</option>
                   <option>Ordered</option><option>Processing</option><option>Shipped</option>
                   <option>Partially Received</option><option>Received</option><option>Cancelled</option>
+                  <option>Draft</option><option>Submitted</option><option>Approved</option><option>Rejected</option><option>Completed</option>
                 </select>
               </div>
               <div>
-                <label for="purchasingSearchInput" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Search Purchase Orders</label>
-                <input id="purchasingSearchInput" type="search" placeholder="PO, material, supplier..."
+                <label for="purchasingSearchInput" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Search Purchasing Records</label>
+                <input id="purchasingSearchInput" type="search" placeholder="PO, PR, material, supplier, requester..."
                   class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]" />
               </div>
             </div>
@@ -923,10 +924,6 @@
                   <tbody id="purchasingTableBody" class="divide-y divide-[#E5E7EB] bg-white"></tbody>
                 </table>
               </div>
-            </div>
-            <div class="mt-4">
-              <div class="flex items-center justify-between pb-2"><h3 class="text-sm font-bold text-[#1F2937]">Purchase Requisitions</h3><span id="prCountLabel" class="text-[11px] text-[#6B7280]">0 records</span></div>
-              <div class="border border-[#E5E7EB] rounded-xl overflow-hidden"><div class="table-scroll-wrapper"><table class="text-left text-xs"><thead><tr class="bg-[#F8F9FA] text-[10px] uppercase text-[#6B7280]"><th class="px-3 py-2.5">PR Number</th><th class="px-3 py-2.5">Material</th><th class="px-3 py-2.5">Plant</th><th class="px-3 py-2.5">Quantity</th><th class="px-3 py-2.5">Required Date</th><th class="px-3 py-2.5">Requester</th><th class="px-3 py-2.5">Status</th></tr></thead><tbody id="prTableBody" class="divide-y divide-[#E5E7EB] bg-white"></tbody></table></div></div>
             </div>
             <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7280]">
               <div id="purchasingPaginationSummary">Showing 0 to 0 of 0 records</div>

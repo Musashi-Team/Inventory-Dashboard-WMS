@@ -3,6 +3,7 @@ import { getIsoDateKey } from './sap-data.js';
 
 const READ_NOTIFICATIONS_KEY = 'inventory_demo_read_notifications_v1';
 const DELETED_NOTIFICATIONS_KEY = 'inventory_demo_deleted_notifications_v2';
+const PR_KEY = 'inventory_demo_purchase_requisitions_v1';
 const PAGE_LIMIT = 20;
 
 const state = {
@@ -217,9 +218,38 @@ function getScopedPurchasingOrders() {
   return state.data.purchasingOrders.filter(matchesGlobalScope);
 }
 
+function getStoredPurchaseRequisitions() {
+  try {
+    const records = JSON.parse(localStorage.getItem(PR_KEY) || '[]');
+    if (!Array.isArray(records)) throw new TypeError('Stored purchase requisitions must be an array.');
+    return records;
+  } catch (error) {
+    console.error('Unable to load purchase requisitions from browser storage.', error);
+    return [];
+  }
+}
+
 function renderPurchasingRow(order) {
+  if (order.documentType === 'PR') {
+    return `<tr class="border-b border-[#E5E7EB] hover:bg-[#F8F9FA]">
+      <td class="px-3 py-2">${badge('PR')}</td>
+      <td class="px-3 py-2 font-mono font-bold text-[#1F2937] whitespace-nowrap">${escapeHtml(order.documentNumber)}</td>
+      <td class="px-3 py-2 font-bold whitespace-nowrap">${escapeHtml(order.material)}</td>
+      <td class="px-3 py-2">${escapeHtml(order.materialDescription)}</td>
+      <td class="px-3 py-2">${escapeHtml(order.requester)}</td>
+      <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(order.plant)}</td>
+      <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(order.storage)}</td>
+      <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(order.requestDate)}</td>
+      <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(order.requiredDate)}</td>
+      <td class="px-3 py-2 text-right tabular-nums">${formatNumber(order.quantity)} ${escapeHtml(order.uom)}</td>
+      <td class="px-3 py-2 text-right">—</td>
+      <td class="px-3 py-2 text-right font-bold tabular-nums">${formatNumber(order.quantity)} ${escapeHtml(order.uom)}</td>
+      <td class="px-3 py-2">${badge(order.status)}</td>
+    </tr>`;
+  }
   const overdue = isOrderOverdue(order);
   return `<tr class="border-b border-[#E5E7EB] hover:bg-[#F8F9FA] ${overdue ? 'border-l-4 border-l-[#D62828]' : ''}">
+    <td class="px-3 py-2">${badge('PO')}</td>
     <td class="px-3 py-2 font-mono font-bold text-[#1F2937] whitespace-nowrap">${escapeHtml(order.purchaseOrder)}</td>
     <td class="px-3 py-2 font-bold whitespace-nowrap">${escapeHtml(order.material)}</td>
     <td class="px-3 py-2">${escapeHtml(order.materialDescription)}</td>
@@ -239,10 +269,24 @@ function renderPurchasing() {
   if (!state.data) return;
   const scoped = getScopedPurchasingOrders();
   const query = state.purchasingSearch.trim().toLocaleLowerCase();
-  const rows = scoped
+  const purchaseOrderRows = scoped
+    .map(order => ({ ...order, documentType: 'PO', documentNumber: order.purchaseOrder, sortDate: order.orderDate }));
+  const requisitionRows = getStoredPurchaseRequisitions()
+    .map(record => ({
+      ...record,
+      documentType: 'PR',
+      documentNumber: record.number,
+      sortDate: record.requestDate,
+      materialDescription: record.description,
+      purchasingStatus: record.status,
+      plantCodeInternal: record.plant,
+      warehouseCode: record.storage
+    }))
+    .filter(matchesGlobalScope);
+  const rows = [...purchaseOrderRows, ...requisitionRows]
     .filter(order => (state.purchasingStatus === 'ALL' || order.purchasingStatus === state.purchasingStatus) &&
       (!query || getSearchText(order).includes(query)))
-    .sort((a, b) => b.orderDate.localeCompare(a.orderDate) || a.purchaseOrder.localeCompare(b.purchaseOrder));
+    .sort((a, b) => b.sortDate.localeCompare(a.sortDate) || a.documentNumber.localeCompare(b.documentNumber));
   document.getElementById('poOpenCount').textContent = formatNumber(scoped.filter(order =>
     order.outstandingQuantity > 0 && order.purchasingStatus !== 'Cancelled'
   ).length);
@@ -263,9 +307,9 @@ function renderPurchasing() {
     indicatorId: 'purchasingPageIndicator',
     previousId: 'purchasingPrevPageBtn',
     nextId: 'purchasingNextPageBtn',
-    columns: ['Purchase Order', 'Material', 'Material Description', 'Supplier', 'Plant', 'Storage Location', 'Order Date', 'Expected Delivery', 'Ordered Qty', 'Received Qty', 'Outstanding Qty', 'Purchasing Status'],
+    columns: ['Type', 'Document Number', 'Material', 'Material Description', 'Supplier / Requester', 'Plant', 'Storage Location', 'Request / Order Date', 'Required / Expected Date', 'Requested / Ordered Qty', 'Received Qty', 'Outstanding / Requested Qty', 'Status'],
     renderRow: renderPurchasingRow,
-    emptyText: 'No purchase orders match the current filters.'
+    emptyText: 'No purchasing records match the current filters.'
   });
 }
 
@@ -583,6 +627,10 @@ function initializeEventListeners() {
   });
   bindInput('purchasingSearchInput', 'purchasingSearch', renderPurchasing, 'purchasingPage');
   bindPagination('purchasing', 'purchasingPage', 'purchasingPageSize', renderPurchasing);
+  window.addEventListener('purchase-requisitions-updated', () => {
+    state.purchasingPage = 1;
+    renderPurchasing();
+  });
 
   document.getElementById('materialLifecycleFilter').addEventListener('change', event => {
     state.materialLifecycle = event.target.value;

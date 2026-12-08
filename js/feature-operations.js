@@ -195,14 +195,6 @@ function updatePrStock() {
   box.innerHTML = `<strong>Available stock:</strong> ${available.toLocaleString()} ${escapeHtml(row.BaseUnitOfMeasure)}`
     + (quantity ? `<br><strong>${shortage > 0 ? `Shortage: ${shortage.toLocaleString()} ${escapeHtml(row.BaseUnitOfMeasure)}` : 'Stock is sufficient for this request.'}</strong>` : '');
 }
-function renderPrTable() {
-  const rows = getPrs().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  document.getElementById('prCountLabel').textContent = `${rows.length} records`;
-  document.getElementById('prTableBody').innerHTML = rows.length ? rows.map(pr =>
-    `<tr class="border-b border-[#E5E7EB]"><td class="px-3 py-2 font-mono font-bold">${escapeHtml(pr.number)}</td><td class="px-3 py-2"><strong>${escapeHtml(pr.material)}</strong><br>${escapeHtml(pr.description)}</td><td class="px-3 py-2">${escapeHtml(pr.plant)}</td><td class="px-3 py-2 text-right">${escapeHtml(pr.quantity)} ${escapeHtml(pr.uom)}</td><td class="px-3 py-2">${escapeHtml(pr.requiredDate)}</td><td class="px-3 py-2">${escapeHtml(pr.requester)}</td><td class="px-3 py-2">${escapeHtml(pr.status)}</td></tr>`
-  ).join('') : '<tr><td colspan="7" class="px-4 py-8 text-center text-[#6B7280]">No purchase requisitions created.</td></tr>';
-}
-
 function activeEmployees() {
   return getEmployees().filter(employee => employee.status === 'Active' && employee.department === 'Maintenance');
 }
@@ -424,7 +416,6 @@ export async function initializeFeatureOperations(dataPromise) {
   demoData = await dataPromise;
   populatePrMaterials();
   populateEmployees();
-  renderPrTable();
   renderPlans();
   getPlans().forEach(processReminder);
 
@@ -481,7 +472,7 @@ export async function initializeFeatureOperations(dataPromise) {
       createdAt: new Date().toISOString()
     });
     save(PR_KEY, prs);
-    renderPrTable();
+    window.dispatchEvent(new Event('purchase-requisitions-updated'));
     closeModal('addPrModal');
     toast('Purchase Requisition created.');
   });

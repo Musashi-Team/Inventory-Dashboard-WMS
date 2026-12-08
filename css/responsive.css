@@ -74,6 +74,10 @@
       background-color: #374151 !important;
       color: #F9FAFB !important;
     }
+    body.dark-mode .nav-item.bg-\[\#D62828\]:hover {
+      background-color: #D62828 !important;
+      color: #FFFFFF !important;
+    }
     body.dark-mode .nav-item.bg-\[\#D62828\] {
       color: #FFFFFF !important;
     }
@@ -795,7 +799,6 @@ thead th.sticky-col-right {
         max-height: 62vh;
       }
 
-      #prTableBody td,
       #maintenancePlanTableBody td {
         min-width: 8rem;
       }
