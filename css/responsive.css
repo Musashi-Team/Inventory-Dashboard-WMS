@@ -913,7 +913,9 @@ thead th.sticky-col-right {
 
     .maintenance-view-tabs {
       display: inline-flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      max-width: 100%;
+      overflow-x: auto;
       gap: 0.25rem;
       border: 1px solid #E5E7EB;
       border-radius: 0.85rem;
@@ -923,6 +925,7 @@ thead th.sticky-col-right {
 
     .maintenance-view-tab {
       display: inline-flex;
+      flex: 0 0 auto;
       min-height: 2.4rem;
       align-items: center;
       justify-content: center;
@@ -948,6 +951,29 @@ thead th.sticky-col-right {
 
     body.dark-mode .maintenance-view-tab:not(.is-active) {
       color: #E5E7EB;
+    }
+
+    .reliability-chart-wrap {
+      position: relative;
+      height: 17rem;
+      margin-top: 0.75rem;
+    }
+
+    .reliability-gauge-wrap {
+      position: relative;
+      height: 15rem;
+      margin-top: 0.5rem;
+    }
+
+    .reliability-table-root .table-scroll-wrapper {
+      max-width: 100%;
+      overflow: auto;
+    }
+
+    body.dark-mode #fastCallContent > div:first-child {
+      border-color: #854D0E !important;
+      background-color: #3F3418 !important;
+      color: #FDE68A !important;
     }
 
     .maintenance-calendar-detail-modal {
@@ -1148,9 +1174,16 @@ thead th.sticky-col-right {
       }
 
       .maintenance-view-tab {
-        flex: 1 1 auto;
         padding-right: 0.5rem;
         padding-left: 0.5rem;
+      }
+
+      .reliability-chart-wrap {
+        height: 15rem;
+      }
+
+      .reliability-gauge-wrap {
+        height: 13rem;
       }
 
       .calendar-day {

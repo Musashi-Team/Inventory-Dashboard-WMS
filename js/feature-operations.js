@@ -126,17 +126,24 @@ function renderMaintenanceCalendar() {
   }).join('');
 }
 
-function switchMaintenanceSubView(showCalendar) {
+function switchMaintenanceSubView(view) {
+  const showCalendar = view === 'calendar';
+  const showReliability = view === 'reliability';
   const plansTab = document.getElementById('maintenancePlansTab');
   const calendarTab = document.getElementById('maintenanceCalendarTab');
-  plansTab.classList.toggle('is-active', !showCalendar);
+  const reliabilityTab = document.getElementById('machineReliabilityTab');
+  plansTab.classList.toggle('is-active', view === 'plans');
   calendarTab.classList.toggle('is-active', showCalendar);
-  plansTab.setAttribute('aria-selected', String(!showCalendar));
+  reliabilityTab.classList.toggle('is-active', showReliability);
+  plansTab.setAttribute('aria-selected', String(view === 'plans'));
   calendarTab.setAttribute('aria-selected', String(showCalendar));
-  document.getElementById('maintenancePlansPanel').classList.toggle('hidden', showCalendar);
+  reliabilityTab.setAttribute('aria-selected', String(showReliability));
+  document.getElementById('maintenancePlansPanel').classList.toggle('hidden', view !== 'plans');
   document.getElementById('maintenanceCalendarPanel').classList.toggle('hidden', !showCalendar);
-  document.getElementById('maintenancePlanActions').classList.toggle('hidden', showCalendar);
+  document.getElementById('machineReliabilityPanel').classList.toggle('hidden', !showReliability);
+  document.getElementById('maintenancePlanActions').classList.toggle('hidden', view !== 'plans');
   if (showCalendar) renderMaintenanceCalendar();
+  if (showReliability) window.dispatchEvent(new Event('machine-reliability-view-shown'));
 }
 
 function materialStock(materialCode, plantCode = '', storage = '') {
@@ -478,11 +485,12 @@ export async function initializeFeatureOperations(dataPromise) {
   });
 
   document.getElementById('openAddPlanBtn').addEventListener('click', () => openPlanModal());
-  document.getElementById('maintenancePlansTab').addEventListener('click', () => switchMaintenanceSubView(false));
+  document.getElementById('maintenancePlansTab').addEventListener('click', () => switchMaintenanceSubView('plans'));
   document.getElementById('maintenanceCalendarTab').addEventListener('click', () => {
     if (!selectedCalendarDate) selectedCalendarDate = localDateKey(new Date());
-    switchMaintenanceSubView(true);
+    switchMaintenanceSubView('calendar');
   });
+  document.getElementById('machineReliabilityTab').addEventListener('click', () => switchMaintenanceSubView('reliability'));
   document.getElementById('maintenanceCalendarPrevious').addEventListener('click', () => {
     calendarMonth.setMonth(calendarMonth.getMonth() - 1);
     renderMaintenanceCalendar();
