@@ -10,8 +10,8 @@ const state = {
   reliabilityPage: {
     master: { page: 1, pageSize: 10, sortKey: 'machineId', direction: 'asc' },
     worst: { page: 1, pageSize: 10, sortKey: 'downTime', direction: 'desc' },
-    fastCallMachine: { page: 1, pageSize: 10, sortKey: 'downTime', direction: 'desc' },
-    fastCallMonthly: { page: 1, pageSize: 10, sortKey: 'month', direction: 'desc' }
+    callSystemMachine: { page: 1, pageSize: 10, sortKey: 'downTime', direction: 'desc' },
+    callSystemMonthly: { page: 1, pageSize: 10, sortKey: 'month', direction: 'desc' }
   }
 };
 
@@ -149,7 +149,7 @@ function populateFilters() {
   const months = [...new Set(state.data.monthly.map(row => row.month))].sort();
   const minMonth = months[0] || '';
   const maxMonth = months[months.length - 1] || '';
-  ['reliability', 'fastCall'].forEach(prefix => {
+  ['reliability', 'callSystem'].forEach(prefix => {
     const from = document.getElementById(`${prefix}FromMonth`);
     const to = document.getElementById(`${prefix}ToMonth`);
     from.min = minMonth;
@@ -538,8 +538,8 @@ function renderReliability() {
   renderWorstTable();
 }
 
-function fastCallMachineRows(search = '') {
-  const worst = filteredWorst('fastCall', search);
+function callSystemMachineRows(search = '') {
+  const worst = filteredWorst('callSystem', search);
   const machines = machineMasterMap();
   const downtimeThreshold = highThreshold(worst, 'downTime');
   const frequencyThreshold = highThreshold(worst, 'frequency');
@@ -561,16 +561,16 @@ function fastCallMachineRows(search = '') {
   });
 }
 
-function renderFastCall() {
+function renderCallSystem() {
   if (!state.data) return;
-  const monthly = monthlyRows('fastCall');
-  const worstCount = filteredWorst('fastCall').length;
-  const worst = fastCallMachineRows(document.getElementById('fastCallMachineSearch').value);
-  document.getElementById('fastCallKpiFrequency').textContent = monthly.length ? formatNumber(sum(monthly, 'frequency')) : '—';
-  document.getElementById('fastCallKpiDowntime').textContent = monthly.length ? formatDuration(sum(monthly, 'breakdownTimeMinutes')) : '—';
-  document.getElementById('fastCallKpiMachines').textContent = formatNumber(worstCount);
-  document.getElementById('fastCallKpiMaster').textContent = formatNumber(filteredMachines('fastCall').length);
-  renderTable('fastCallMachineTableRoot', 'fastCallMachine', worst, [
+  const monthly = monthlyRows('callSystem');
+  const worstCount = filteredWorst('callSystem').length;
+  const worst = callSystemMachineRows(document.getElementById('callSystemMachineSearch').value);
+  document.getElementById('callSystemKpiFrequency').textContent = monthly.length ? formatNumber(sum(monthly, 'frequency')) : '—';
+  document.getElementById('callSystemKpiDowntime').textContent = monthly.length ? formatDuration(sum(monthly, 'breakdownTimeMinutes')) : '—';
+  document.getElementById('callSystemKpiMachines').textContent = formatNumber(worstCount);
+  document.getElementById('callSystemKpiMaster').textContent = formatNumber(filteredMachines('callSystem').length);
+  renderTable('callSystemMachineTableRoot', 'callSystemMachine', worst, [
     { key: 'section', label: 'Section' },
     { key: 'machineId', label: 'Machine ID' },
     { key: 'machineName', label: 'Machine Name' },
@@ -582,7 +582,7 @@ function renderFastCall() {
     { key: 'frequency', label: 'Frequency Breakdown' }
   ], row => `<tr class="border-b border-[#E5E7EB] hover:bg-[#F8F9FA]"><td class="px-3 py-2">${escapeHtml(row.section)}</td><td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.machineId)}</td><td class="px-3 py-2">${escapeHtml(row.machineName || '—')}</td><td class="px-3 py-2">${escapeHtml(row.location || '—')}</td><td class="px-3 py-2">${escapeHtml(row.line)}</td><td class="px-3 py-2">${escapeHtml(row.maker)}</td><td class="px-3 py-2">${escapeHtml(row.machineType)}</td><td class="px-3 py-2">${formatNumber(row.downTime, 3)}${highMarker(row.downTime, row.downtimeThreshold)}</td><td class="px-3 py-2">${formatNumber(row.frequency)}${highMarker(row.frequency, row.frequencyThreshold)}</td></tr>`,
   'No April machine summaries match the current filters.');
-  renderTable('fastCallMonthlyTableRoot', 'fastCallMonthly', monthly, [
+  renderTable('callSystemMonthlyTableRoot', 'callSystemMonthly', monthly, [
     { key: 'month', label: 'Month' },
     { key: 'prod', label: 'PROD' },
     { key: 'loadingTimeMinutes', label: 'Loading Time (min)' },
@@ -594,7 +594,7 @@ function renderFastCall() {
 
 function renderAll() {
   renderReliability();
-  renderFastCall();
+  renderCallSystem();
 }
 
 function resetFilters(prefix) {
@@ -606,19 +606,19 @@ function resetFilters(prefix) {
     document.getElementById('machineMasterSearch').value = '';
     document.getElementById('machineMasterLineFilter').value = 'ALL';
     document.getElementById('worstMachineSearch').value = '';
-  } else document.getElementById('fastCallMachineSearch').value = '';
+  } else document.getElementById('callSystemMachineSearch').value = '';
   state.reliabilityPage.master.page = 1;
   state.reliabilityPage.worst.page = 1;
-  state.reliabilityPage.fastCallMachine.page = 1;
-  state.reliabilityPage.fastCallMonthly.page = 1;
+  state.reliabilityPage.callSystemMachine.page = 1;
+  state.reliabilityPage.callSystemMonthly.page = 1;
   renderAll();
 }
 
 function setLoading(loading) {
-  ['reliability', 'fastCall'].forEach(prefix => {
-    document.getElementById(`${prefix === 'reliability' ? 'reliability' : 'fastCall'}LoadingState`).classList.toggle('hidden', !loading);
-    document.getElementById(`${prefix === 'reliability' ? 'reliability' : 'fastCall'}Content`).classList.toggle('hidden', loading);
-    const error = document.getElementById(`${prefix === 'reliability' ? 'reliability' : 'fastCall'}ErrorState`);
+  ['reliability', 'callSystem'].forEach(prefix => {
+    document.getElementById(`${prefix === 'reliability' ? 'reliability' : 'callSystem'}LoadingState`).classList.toggle('hidden', !loading);
+    document.getElementById(`${prefix === 'reliability' ? 'reliability' : 'callSystem'}Content`).classList.toggle('hidden', loading);
+    const error = document.getElementById(`${prefix === 'reliability' ? 'reliability' : 'callSystem'}ErrorState`);
     error.classList.add('hidden');
     error.textContent = '';
   });
@@ -633,8 +633,8 @@ async function reloadData() {
     renderAll();
   } catch (error) {
     console.error('Unable to load machine reliability data.', error);
-    ['reliability', 'fastCall'].forEach(prefix => {
-      const id = prefix === 'reliability' ? 'reliability' : 'fastCall';
+    ['reliability', 'callSystem'].forEach(prefix => {
+      const id = prefix === 'reliability' ? 'reliability' : 'callSystem';
       document.getElementById(`${id}LoadingState`).classList.add('hidden');
       document.getElementById(`${id}Content`).classList.add('hidden');
       const message = document.getElementById(`${id}ErrorState`);
@@ -655,10 +655,10 @@ function bindFilters(prefix) {
 export function initializeMachineReliability() {
   bindTable('machineMasterTableRoot', 'master', renderMasterTable);
   bindTable('worstMachineTableRoot', 'worst', renderWorstTable);
-  bindTable('fastCallMachineTableRoot', 'fastCallMachine', renderFastCall);
-  bindTable('fastCallMonthlyTableRoot', 'fastCallMonthly', renderFastCall);
+  bindTable('callSystemMachineTableRoot', 'callSystemMachine', renderCallSystem);
+  bindTable('callSystemMonthlyTableRoot', 'callSystemMonthly', renderCallSystem);
   bindFilters('reliability');
-  bindFilters('fastCall');
+  bindFilters('callSystem');
   document.getElementById('machineMasterSearch').addEventListener('input', () => {
     state.reliabilityPage.master.page = 1;
     renderMasterTable();
@@ -671,14 +671,14 @@ export function initializeMachineReliability() {
     state.reliabilityPage.worst.page = 1;
     renderWorstTable();
   });
-  document.getElementById('fastCallMachineSearch').addEventListener('input', () => {
-    state.reliabilityPage.fastCallMachine.page = 1;
-    renderFastCall();
+  document.getElementById('callSystemMachineSearch').addEventListener('input', () => {
+    state.reliabilityPage.callSystemMachine.page = 1;
+    renderCallSystem();
   });
   document.getElementById('resetReliabilityFiltersBtn').addEventListener('click', () => resetFilters('reliability'));
-  document.getElementById('resetFastCallFiltersBtn').addEventListener('click', () => resetFilters('fastCall'));
+  document.getElementById('resetCallSystemFiltersBtn').addEventListener('click', () => resetFilters('callSystem'));
   document.getElementById('reloadReliabilityDataBtn').addEventListener('click', reloadData);
-  document.getElementById('reloadFastCallDataBtn').addEventListener('click', reloadData);
+  document.getElementById('reloadCallSystemDataBtn').addEventListener('click', reloadData);
   window.addEventListener('machine-reliability-view-shown', renderReliability);
   window.addEventListener('themechange', renderReliability);
   reloadData();

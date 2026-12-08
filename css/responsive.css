@@ -81,6 +81,11 @@
     body.dark-mode .nav-item.bg-\[\#D62828\] {
       color: #FFFFFF !important;
     }
+    .nav-label-two-line {
+      min-width: 0;
+      line-height: 1.12;
+      white-space: nowrap;
+    }
     body.dark-mode .hover\:bg-\[\#F8F9FA\]:hover,
     body.dark-mode .hover\:bg-\[\#F3F4F6\]:hover {
       background-color: #374151 !important;
@@ -970,7 +975,7 @@ thead th.sticky-col-right {
       overflow: auto;
     }
 
-    body.dark-mode #fastCallContent > div:first-child {
+    body.dark-mode #callSystemContent > div:first-child {
       border-color: #854D0E !important;
       background-color: #3F3418 !important;
       color: #FDE68A !important;

@@ -286,10 +286,10 @@
             <span>Maintenance Needs</span>
           </button>
 
-          <button type="button" data-nav="fastcall"
+          <button type="button" data-nav="callSystem"
             class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] transition-colors">
             <i data-lucide="phone-call" class="w-4 h-4 shrink-0"></i>
-            <span>Fast Call System</span>
+            <span class="nav-label-two-line leading-tight">Call System<br>Monitoring</span>
           </button>
 
           <button type="button" data-nav="materials"
@@ -1075,51 +1075,51 @@
           </div>
         </section>
 
-        <section id="view-fastcall" class="view-section hidden space-y-4">
+        <section id="view-callSystem" class="view-section hidden space-y-4">
           <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
               <div>
-                <h2 class="text-base font-bold text-[#1F2937]">Fast Call System</h2>
+                <h2 class="text-base font-bold text-[#1F2937]">Call System Monitoring</h2>
                 <p class="text-xs text-[#6B7280]">Machine breakdown monitoring from the Call System reliability workbook.</p>
               </div>
-              <button id="reloadFastCallDataBtn" type="button" class="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151]">
+              <button id="reloadCallSystemDataBtn" type="button" class="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151]">
                 <i data-lucide="refresh-cw" class="inline w-3.5 h-3.5 mr-1"></i>Reload data
               </button>
             </div>
-            <div id="fastCallLoadingState" class="hidden p-5 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] text-sm text-[#6B7280]">Loading Call System breakdown summary...</div>
-            <div id="fastCallErrorState" class="hidden p-5 rounded-xl border border-[#FECACA] bg-[#FEF2F2] text-sm text-[#991B1B]" role="alert"></div>
-            <div id="fastCallContent" class="space-y-4">
+            <div id="callSystemLoadingState" class="hidden p-5 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] text-sm text-[#6B7280]">Loading Call System breakdown summary...</div>
+            <div id="callSystemErrorState" class="hidden p-5 rounded-xl border border-[#FECACA] bg-[#FEF2F2] text-sm text-[#991B1B]" role="alert"></div>
+            <div id="callSystemContent" class="space-y-4">
               <div class="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-4 text-xs leading-relaxed text-[#92400E]">
                 <strong>No individual breakdown call records are included in this source.</strong>
                 The tables below show monthly PROD aggregates and the April worst-machine summary only; they are not incident/ticket history.
               </div>
               <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                  <div><label for="fastCallFromMonth" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Month from</label><input id="fastCallFromMonth" type="month" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"></div>
-                  <div><label for="fastCallToMonth" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Month to</label><input id="fastCallToMonth" type="month" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"></div>
-                  <div><label for="fastCallProdFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">PROD</label><select id="fastCallProdFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"><option value="ALL">All PROD</option></select></div>
-                  <div><label for="fastCallSectionFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Section</label><select id="fastCallSectionFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"><option value="ALL">All Sections</option></select></div>
-                  <div><label for="fastCallLocationFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Machine Location</label><select id="fastCallLocationFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"><option value="ALL">All Locations</option></select></div>
+                  <div><label for="callSystemFromMonth" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Month from</label><input id="callSystemFromMonth" type="month" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"></div>
+                  <div><label for="callSystemToMonth" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Month to</label><input id="callSystemToMonth" type="month" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"></div>
+                  <div><label for="callSystemProdFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">PROD</label><select id="callSystemProdFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"><option value="ALL">All PROD</option></select></div>
+                  <div><label for="callSystemSectionFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Section</label><select id="callSystemSectionFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"><option value="ALL">All Sections</option></select></div>
+                  <div><label for="callSystemLocationFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Machine Location</label><select id="callSystemLocationFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"><option value="ALL">All Locations</option></select></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-                  <div><label for="fastCallMakerFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Machine Maker</label><select id="fastCallMakerFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"><option value="ALL">All Makers</option></select></div>
-                  <div class="flex items-end"><button id="resetFastCallFiltersBtn" type="button" class="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151]">Reset filters</button></div>
+                  <div><label for="callSystemMakerFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Machine Maker</label><select id="callSystemMakerFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"><option value="ALL">All Makers</option></select></div>
+                  <div class="flex items-end"><button id="resetCallSystemFiltersBtn" type="button" class="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151]">Reset filters</button></div>
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Breakdown Frequency</div><div id="fastCallKpiFrequency" class="mt-2 text-xl font-extrabold text-[#D62828]">—</div><div class="mt-1 text-[10px] text-[#6B7280]">Monthly recap aggregate</div></article>
-                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Breakdown Time</div><div id="fastCallKpiDowntime" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div><div class="mt-1 text-[10px] text-[#6B7280]">Breakdown_Time_min</div></article>
-                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">April Machine Summaries</div><div id="fastCallKpiMachines" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div><div class="mt-1 text-[10px] text-[#6B7280]">Worst_Mc_Apr source rows</div></article>
-                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Machine Master</div><div id="fastCallKpiMaster" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div><div class="mt-1 text-[10px] text-[#6B7280]">Reference records</div></article>
+                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Breakdown Frequency</div><div id="callSystemKpiFrequency" class="mt-2 text-xl font-extrabold text-[#D62828]">—</div><div class="mt-1 text-[10px] text-[#6B7280]">Monthly recap aggregate</div></article>
+                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Breakdown Time</div><div id="callSystemKpiDowntime" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div><div class="mt-1 text-[10px] text-[#6B7280]">Breakdown_Time_min</div></article>
+                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">April Machine Summaries</div><div id="callSystemKpiMachines" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div><div class="mt-1 text-[10px] text-[#6B7280]">Worst_Mc_Apr source rows</div></article>
+                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Machine Master</div><div id="callSystemKpiMaster" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div><div class="mt-1 text-[10px] text-[#6B7280]">Reference records</div></article>
               </div>
               <section class="rounded-xl border border-[#E5E7EB] bg-white p-4">
                 <div class="mb-3"><h3 class="text-sm font-bold text-[#1F2937]">April Machine Breakdown Summary</h3><p class="text-[11px] text-[#6B7280]">Joined by Machine ID to the master where available. Down Time is shown without a unit because the source unit is unconfirmed.</p></div>
-                <input id="fastCallMachineSearch" type="search" placeholder="Search Machine ID or Type Machine..." class="mb-3 w-full sm:max-w-xs rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs text-[#1F2937]">
-                <div id="fastCallMachineTableRoot" class="reliability-table-root"></div>
+                <input id="callSystemMachineSearch" type="search" placeholder="Search Machine ID or Type Machine..." class="mb-3 w-full sm:max-w-xs rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs text-[#1F2937]">
+                <div id="callSystemMachineTableRoot" class="reliability-table-root"></div>
               </section>
               <section class="rounded-xl border border-[#E5E7EB] bg-white p-4">
-                <div class="mb-3"><h3 class="text-sm font-bold text-[#1F2937]">Monthly Breakdown Summary</h3><p class="text-[11px] text-[#6B7280]">Aggregated by month and PROD; not individual Fast Call reports.</p></div>
-                <div id="fastCallMonthlyTableRoot" class="reliability-table-root"></div>
+                <div class="mb-3"><h3 class="text-sm font-bold text-[#1F2937]">Monthly Breakdown Summary</h3><p class="text-[11px] text-[#6B7280]">Aggregated by month and PROD; not individual Call System reports.</p></div>
+                <div id="callSystemMonthlyTableRoot" class="reliability-table-root"></div>
               </section>
             </div>
           </div>
