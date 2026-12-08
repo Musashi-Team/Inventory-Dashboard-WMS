@@ -1008,7 +1008,7 @@
                   <p class="text-xs text-[#6B7280]">Select a date to view its maintenance schedules and details.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
-                  <div class="flex items-center gap-2">
+                  <div class="calendar-month-nav flex items-center gap-2">
                     <button id="maintenanceCalendarPrevious" type="button" aria-label="Previous month" class="rounded-lg border border-[#E5E7EB] p-2 text-[#374151] hover:bg-[#F8F9FA]"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
                     <h3 id="maintenanceCalendarMonth" class="min-w-36 text-center text-sm font-bold text-[#1F2937]"></h3>
                     <button id="maintenanceCalendarNext" type="button" aria-label="Next month" class="rounded-lg border border-[#E5E7EB] p-2 text-[#374151] hover:bg-[#F8F9FA]"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
@@ -1026,8 +1026,9 @@
                   <p class="text-xs text-[#6B7280]">Monthly Call System recap, machine master, and April worst-machine summary.</p>
                 </div>
                 <div class="flex items-center gap-2">
-                  <button id="reloadReliabilityDataBtn" type="button" class="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151]">
-                    <i data-lucide="refresh-cw" class="inline w-3.5 h-3.5 mr-1"></i>Reload data
+                  <button id="reloadReliabilityDataBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151]">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Reload data</span>
                   </button>
                   <button id="resetReliabilityFiltersBtn" type="button" class="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151]">Reset filters</button>
                 </div>
@@ -1082,8 +1083,9 @@
                 <h2 class="text-base font-bold text-[#1F2937]">Call System Monitoring</h2>
                 <p class="text-xs text-[#6B7280]">Machine breakdown monitoring from the Call System reliability workbook.</p>
               </div>
-              <button id="reloadCallSystemDataBtn" type="button" class="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151]">
-                <i data-lucide="refresh-cw" class="inline w-3.5 h-3.5 mr-1"></i>Reload data
+              <button id="reloadCallSystemDataBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151]">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Reload data</span>
               </button>
             </div>
             <div id="callSystemLoadingState" class="hidden p-5 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] text-sm text-[#6B7280]">Loading Call System breakdown summary...</div>

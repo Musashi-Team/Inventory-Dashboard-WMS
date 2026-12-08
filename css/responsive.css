@@ -619,14 +619,27 @@ thead th.sticky-col-right {
       }
 
       #view-purchasing .flex-wrap > button,
-      #view-maintenance .flex-wrap > div,
-      #view-maintenance .flex-wrap > div > button {
+      #view-maintenance #maintenancePlanActions,
+      #view-maintenance #maintenancePlanActions > button {
         width: 100%;
       }
 
-      #view-maintenance .flex-wrap > div {
+      #view-maintenance #maintenancePlanActions {
         display: grid;
         grid-template-columns: 1fr;
+      }
+
+      #maintenanceCalendarPanel .calendar-month-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      #maintenanceCalendarPrevious,
+      #maintenanceCalendarNext {
+        width: auto;
+        flex-shrink: 0;
       }
 
       .table-scroll-hint {
