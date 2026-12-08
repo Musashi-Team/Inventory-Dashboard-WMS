@@ -4,15 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#F8F9FA">
+
   <title>Inventory Monitoring Dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">   
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/responsive.css?v=maintenance-analytics-cleanup-1">
-  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  
+  <script defer src="./js/vendor/chart.umd.min.js"></script>
+  <script defer src="./js/vendor/xlsx.full.min.js"></script>
+  <script defer src="./js/vendor/lucide.min.js"></script>
+  
   <script type="module" src="./js/app.js?v=maintenance-analytics-cleanup-2"></script>
 </head>
 <body class="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1F2937]">
@@ -748,19 +749,9 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- <div class="lg:col-span-4 bg-white rounded-2xl border border-[#E5E7EB] p-5">
-              <div class="mb-3">
-                <h3 class="text-sm font-bold text-[#1F2937]">5. Consumption by Warehouse</h3>
-                <p class="text-xs text-[#6B7280]">Share across detected warehouses</p>
-              </div>
-              <div class="h-[270px]">
-                <canvas id="chartByWarehouse"></canvas>
-              </div>
-            </div> -->
-
             <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
               <div class="mb-3">
-                <h3 class="text-sm font-bold text-[#1F2937]">6. Consumption by Plant</h3>
+                <h3 class="text-sm font-bold text-[#1F2937]">5. Consumption by Plant</h3>
                 <p class="text-xs text-[#6B7280]">Share across detected plants</p>
               </div>
               <div class="h-[270px]">
@@ -770,7 +761,7 @@
 
             <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
               <div class="mb-3">
-                <h3 class="text-sm font-bold text-[#1F2937]">7. Monthly Comparison Between Plants</h3>
+                <h3 class="text-sm font-bold text-[#1F2937]">6. Monthly Comparison Between Plants</h3>
                 <p class="text-xs text-[#6B7280]">Plant-by-plant monthly consumption curve</p>
               </div>
               <div class="h-[270px]">
@@ -837,14 +828,6 @@
               </h3>
               <div id="detailLocationsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </div>
-
-            <!-- <div class="mt-6 pt-5 border-t border-[#E5E7EB]">
-              <h3 class="text-sm font-bold text-[#1F2937] mb-1">Multi-Year Monthly Consumption Profile (2024–2026)</h3>
-              <p class="text-xs text-[#6B7280] mb-4">Aggregated usage across visible plants &amp; warehouses for the selected material</p>
-              <div class="h-[270px]">
-                <canvas id="materialDetailChart"></canvas>
-              </div>
-            </div> -->
           </div>
         </section>
 
