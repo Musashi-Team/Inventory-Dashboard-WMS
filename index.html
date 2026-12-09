@@ -899,15 +899,21 @@
             <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
               <div>
                 <label for="movementTrendPlantFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Plant</label>
-                <select id="movementTrendPlantFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]"><option value="ALL">All Plants</option></select>
+                <select id="movementTrendPlantFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="ALL">All Plants</option>
+                </select>
               </div>
               <div>
                 <label for="movementTrendWarehouseFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Warehouse / Storage Location</label>
-                <select id="movementTrendWarehouseFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]"><option value="ALL">All Warehouses</option></select>
+                <select id="movementTrendWarehouseFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="ALL">All Warehouses</option>
+                </select>
               </div>
               <div>
                 <label for="movementTrendMaterialFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Material (optional)</label>
-                <select id="movementTrendMaterialFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]"><option value="ALL">All Materials</option></select>
+                <select id="movementTrendMaterialFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="ALL">All Materials</option>
+                </select>
               </div>
               <div>
                 <label for="movementTrendPeriodFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Period</label>
@@ -992,19 +998,39 @@
               </button>
             </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3"><div class="text-[10px] font-bold uppercase text-[#6B7280]">Open Orders</div><div id="poOpenCount" class="mt-1 text-xl font-extrabold text-[#D62828]">0</div></div>
-              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3"><div class="text-[10px] font-bold uppercase text-[#6B7280]">Overdue</div><div id="poOverdueCount" class="mt-1 text-xl font-extrabold text-[#D62828]">0</div></div>
-              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3"><div class="text-[10px] font-bold uppercase text-[#6B7280]">Partially Received</div><div id="poPartialCount" class="mt-1 text-xl font-extrabold text-[#374151]">0</div></div>
-              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3"><div class="text-[10px] font-bold uppercase text-[#6B7280]">Received</div><div id="poReceivedCount" class="mt-1 text-xl font-extrabold text-[#166534]">0</div></div>
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
+                <div class="text-[10px] font-bold uppercase text-[#6B7280]">Open Orders</div>
+                <div id="poOpenCount" class="mt-1 text-xl font-extrabold text-[#D62828]">0</div>
+              </div>
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
+                <div class="text-[10px] font-bold uppercase text-[#6B7280]">Overdue</div>
+                <div id="poOverdueCount" class="mt-1 text-xl font-extrabold text-[#D62828]">0</div>
+              </div>
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
+                <div class="text-[10px] font-bold uppercase text-[#6B7280]">Partially Received</div>
+                <div id="poPartialCount" class="mt-1 text-xl font-extrabold text-[#374151]">0</div>
+              </div>
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
+                <div class="text-[10px] font-bold uppercase text-[#6B7280]">Received</div>
+                <div id="poReceivedCount" class="mt-1 text-xl font-extrabold text-[#166534]">0</div>
+              </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
               <div>
                 <label for="purchasingStatusFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Purchasing Status</label>
                 <select id="purchasingStatusFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
                   <option value="ALL">All Statuses</option>
-                  <option>Ordered</option><option>Processing</option><option>Shipped</option>
-                  <option>Partially Received</option><option>Received</option><option>Cancelled</option>
-                  <option>Draft</option><option>Submitted</option><option>Approved</option><option>Rejected</option><option>Completed</option>
+                  <option>Ordered</option>
+                  <option>Processing</option>
+                  <option>Shipped</option>
+                  <option>Partially Received</option>
+                  <option>Received</option>
+                  <option>Cancelled</option>
+                  <option>Draft</option>
+                  <option>Submitted</option>
+                  <option>Approved</option>
+                  <option>Rejected</option>
+                  <option>Completed</option>
                 </select>
               </div>
               <div>
@@ -1025,7 +1051,11 @@
               <div id="purchasingPaginationSummary">Showing 0 to 0 of 0 records</div>
               <div class="pagination-actions flex items-center gap-2">
                 <label for="purchasingPageSizeSelect">Rows:</label>
-                <select id="purchasingPageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]"><option value="20">20</option><option value="50">50</option><option value="100">100</option></select>
+                <select id="purchasingPageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]">
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
                 <button id="purchasingPrevPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Previous</button>
                 <span id="purchasingPageIndicator" class="px-2 font-semibold text-[#1F2937]">Page 1 of 1</span>
                 <button id="purchasingNextPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Next</button>
@@ -1042,7 +1072,8 @@
                   <i data-lucide="list-checks" class="w-4 h-4"></i><span>Maintenance Needs</span>
                 </button>
                 <button id="maintenanceCalendarTab" type="button" class="maintenance-view-tab" role="tab" aria-selected="false" aria-controls="maintenanceCalendarPanel">
-                  <i data-lucide="calendar-days" class="w-4 h-4"></i><span>Calendar</span>
+                  <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                  <span>Calendar</span>
                 </button>
                 <button id="machineReliabilityTab" type="button" class="maintenance-view-tab" role="tab" aria-selected="false" aria-controls="machineReliabilityPanel">
                   <i data-lucide="gauge" class="w-4 h-4"></i><span>Machine Reliability</span>
@@ -1066,7 +1097,10 @@
               <div>
                 <label for="maintenanceStatusFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Availability</label>
                 <select id="maintenanceStatusFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
-                  <option value="ALL">All Availability</option><option>Available</option><option>Insufficient Stock</option><option>Out of Stock</option>
+                  <option value="ALL">All Availability</option>
+                  <option>Available</option>
+                  <option>Insufficient Stock</option>
+                  <option>Out of Stock</option>
                 </select>
               </div>
               <div>
@@ -1076,16 +1110,61 @@
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-4">
-              <div><label for="planFactoryFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Factory</label><select id="planFactoryFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs"><option value="ALL">All Factories</option><option>Factory 1</option><option>Factory 2</option><option>Factory 3</option></select></div>
-              <div><label for="planStatusFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Status</label><select id="planStatusFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs"><option value="ALL">All Statuses</option><option>Scheduled</option><option>Urgent</option><option>Completed</option><option>Cancelled</option></select></div>
-              <div><label for="planDateFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Maintenance Date</label><input id="planDateFilter" type="date" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs" /></div>
-              <div><label for="planEmployeeFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Assigned Employee</label><select id="planEmployeeFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs"><option value="ALL">All Employees</option></select></div>
-              <div><label for="planPreparationFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Material Preparation</label><select id="planPreparationFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs"><option value="ALL">All Preparation Statuses</option><option>Ready</option><option>Pending Preparation</option><option>Insufficient Stock</option></select></div>
+              <div>
+                <label for="planFactoryFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Factory</label>
+                <select id="planFactoryFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs">
+                  <option value="ALL">All Factories</option>
+                  <option>Factory 1</option>
+                  <option>Factory 2</option>
+                  <option>Factory 3</option>
+                </select>
+              </div>
+              <div>
+                <label for="planStatusFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Status</label>
+                <select id="planStatusFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs">
+                  <option value="ALL">All Statuses</option>
+                  <option>Scheduled</option>
+                  <option>Urgent</option>
+                  <option>Completed</option>
+                  <option>Cancelled</option>
+                </select>
+              </div>
+              <div>
+                <label for="planDateFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Maintenance Date</label>
+                <input id="planDateFilter" type="date" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs"/>
+              </div>
+              <div>
+                <label for="planEmployeeFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Assigned Employee</label>
+                <select id="planEmployeeFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs">
+                  <option value="ALL">All Employees</option>
+                </select>
+              </div>
+              <div>
+                <label for="planPreparationFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Material Preparation</label>
+                <select id="planPreparationFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs">
+                  <option value="ALL">All Preparation Statuses</option>
+                  <option>Ready</option>
+                  <option>Pending Preparation</option>
+                  <option>Insufficient Stock</option>
+                </select>
+              </div>
             </div>
             <div class="mt-4 border border-[#E5E7EB] rounded-xl overflow-hidden">
               <div class="table-scroll-wrapper">
                 <table class="text-left text-xs">
-                  <thead><tr class="bg-[#F8F9FA] border-b border-[#E5E7EB] text-[10px] font-bold uppercase tracking-wider text-[#6B7280]"><th class="px-3 py-2.5">Machine</th><th class="px-3 py-2.5">Factory</th><th class="px-3 py-2.5">Maintenance Title</th><th class="px-3 py-2.5">Date</th><th class="px-3 py-2.5">Assigned Employee</th><th class="px-3 py-2.5">Preparation</th><th class="px-3 py-2.5">Reminder</th><th class="px-3 py-2.5">Status</th><th class="px-3 py-2.5">Actions</th></tr></thead>
+                  <thead>
+                    <tr class="bg-[#F8F9FA] border-b border-[#E5E7EB] text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
+                      <th class="px-3 py-2.5">Machine</th>
+                      <th class="px-3 py-2.5">Factory</th>
+                      <th class="px-3 py-2.5">Maintenance Title</th>
+                      <th class="px-3 py-2.5">Date</th>
+                      <th class="px-3 py-2.5">Assigned Employee</th>
+                      <th class="px-3 py-2.5">Preparation</th>
+                      <th class="px-3 py-2.5">Reminder</th>
+                      <th class="px-3 py-2.5">Status</th>
+                      <th class="px-3 py-2.5">Actions</th>
+                    </tr>
+                  </thead>
                   <tbody id="maintenancePlanTableBody" class="divide-y divide-[#E5E7EB] bg-white"></tbody>
                 </table>
               </div>
@@ -1099,14 +1178,28 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                   <div class="calendar-month-nav flex items-center gap-2">
-                    <button id="maintenanceCalendarPrevious" type="button" aria-label="Previous month" class="rounded-lg border border-[#E5E7EB] p-2 text-[#374151] hover:bg-[#F8F9FA]"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                    <button id="maintenanceCalendarPrevious" type="button" aria-label="Previous month" class="rounded-lg border border-[#E5E7EB] p-2 text-[#374151] hover:bg-[#F8F9FA]">
+                      <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
                     <h3 id="maintenanceCalendarMonth" class="min-w-36 text-center text-sm font-bold text-[#1F2937]"></h3>
-                    <button id="maintenanceCalendarNext" type="button" aria-label="Next month" class="rounded-lg border border-[#E5E7EB] p-2 text-[#374151] hover:bg-[#F8F9FA]"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                    <button id="maintenanceCalendarNext" type="button" aria-label="Next month" class="rounded-lg border border-[#E5E7EB] p-2 text-[#374151] hover:bg-[#F8F9FA]">
+                      <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
                   </div>
-                  <p class="flex items-center gap-2 text-[11px] text-[#6B7280]"><span class="calendar-urgent-dot"></span> Urgent or scheduled today</p>
+                  <p class="flex items-center gap-2 text-[11px] text-[#6B7280]">
+                    <span class="calendar-urgent-dot"></span> Urgent or scheduled today
+                  </p>
                 </div>
               </div>
-              <div class="calendar-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span>Sun</span>
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span>Sat</span>
+              </div>
               <div id="maintenanceCalendarGrid" class="maintenance-calendar-grid mt-1" role="grid" aria-label="Monthly maintenance calendar"></div>
             </div>
             <div id="machineReliabilityPanel" class="hidden pt-4" role="tabpanel" aria-labelledby="machineReliabilityTab">
@@ -1128,37 +1221,131 @@
               <div id="reliabilityContent" class="space-y-4">
                 <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-4">
                   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                    <div><label for="reliabilityFromMonth" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Month from</label><input id="reliabilityFromMonth" type="month" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937]"></div>
-                    <div><label for="reliabilityToMonth" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Month to</label><input id="reliabilityToMonth" type="month" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937]"></div>
-                    <div><label for="reliabilityProdFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">PROD</label><select id="reliabilityProdFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937]"><option value="ALL">All PROD</option></select></div>
-                    <div><label for="reliabilitySectionFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Section</label><select id="reliabilitySectionFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937]"><option value="ALL">All Sections</option></select></div>
-                    <div><label for="reliabilityLocationFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Machine Location</label><select id="reliabilityLocationFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937]"><option value="ALL">All Locations</option></select></div>
+                    <div>
+                      <label for="reliabilityFromMonth" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Month from</label>
+                      <input id="reliabilityFromMonth" type="month" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                    </div>
+                    <div>
+                      <label for="reliabilityToMonth" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Month to</label>
+                      <input id="reliabilityToMonth" type="month" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                    </div>
+                    <div>
+                      <label for="reliabilityProdFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">PROD</label>
+                      <select id="reliabilityProdFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                        <option value="ALL">All PROD</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="reliabilitySectionFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Section</label>
+                      <select id="reliabilitySectionFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                        <option value="ALL">All Sections</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="reliabilityLocationFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Machine Location</label>
+                      <select id="reliabilityLocationFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                        <option value="ALL">All Locations</option>
+                      </select>
+                    </div>
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-                    <div><label for="reliabilityMakerFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Machine Maker</label><select id="reliabilityMakerFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937]"><option value="ALL">All Makers</option></select></div>
+                    <div>
+                      <label for="reliabilityMakerFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Machine Maker</label>
+                      <select id="reliabilityMakerFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                        <option value="ALL">All Makers</option>
+                      </select>
+                    </div>
                     <p class="self-end text-[11px] leading-relaxed text-[#6B7280]">Month and PROD filter monthly KPI/charts. Section, location, and maker filter machine tables where source fields exist; these datasets are not joined to monthly PROD totals.</p>
                   </div>
                 </div>
                 <div id="reliabilityDataNotice" class="rounded-xl border border-[#E5E7EB] bg-white px-4 py-3 text-xs text-[#6B7280]"></div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Total Breakdown</div><div id="reliabilityKpiBreakdowns" class="mt-2 text-xl font-extrabold text-[#D62828]">—</div><div class="mt-1 text-[10px] text-[#6B7280]">Frequency from monthly recap</div></article>
-                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Total Downtime</div><div id="reliabilityKpiDowntime" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div><div id="reliabilityKpiDowntimeDetail" class="mt-1 text-[10px] text-[#6B7280]">Breakdown_Time_min</div></article>
-                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Total Operating Time</div><div id="reliabilityKpiOperating" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div><div id="reliabilityKpiOperatingDetail" class="mt-1 text-[10px] text-[#6B7280]">Loading_Time_min monthly total</div></article>
-                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Total Sparepart Cost</div><div id="reliabilityKpiCost" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div><div class="mt-1 text-[10px] text-[#6B7280]">Dummy proposal; not available in SAP</div></article>
+                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Total Breakdown</div>
+                    <div id="reliabilityKpiBreakdowns" class="mt-2 text-xl font-extrabold text-[#D62828]">—</div>
+                    <div class="mt-1 text-[10px] text-[#6B7280]">Frequency from monthly recap</div>
+                  </article>
+                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Total Downtime</div>
+                    <div id="reliabilityKpiDowntime" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div>
+                    <div class="mt-1 text-[10px] text-[#6B7280]">Breakdown_Time_min</div>
+                  </article>
+                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Total Operating Time</div>
+                    <div id="reliabilityKpiOperating" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div>
+                    <div class="mt-1 text-[10px] text-[#6B7280]">Loading_Time_min monthly total</div>
+                  </article>
+                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Total Sparepart Cost</div>
+                    <div id="reliabilityKpiCost" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div>
+                    <div class="mt-1 text-[10px] text-[#6B7280]">Dummy proposal; not available in SAP</div>
+                  </article>
                 </div>
                 <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><h3 class="text-sm font-bold text-[#1F2937]">Loading-time Share (Derived)</h3><p class="text-[11px] text-[#6B7280] mb-2">Loading time ÷ (loading time + breakdown time); not an SAP reliability measure.</p><div class="reliability-gauge-wrap"><canvas id="reliabilityGaugeChart" aria-label="Derived loading-time share gauge"></canvas><div id="reliabilityGaugeEmpty" class="hidden py-12 text-center text-xs text-[#6B7280]">No monthly data for the current filters.</div></div></article>
-                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><h3 class="text-sm font-bold text-[#1F2937]">Monthly Breakdown Trend</h3><p class="text-[11px] text-[#6B7280]">Frequency breakdown by month and PROD.</p><div class="reliability-chart-wrap"><canvas id="reliabilityTrendChart"></canvas><div id="reliabilityTrendEmpty" class="hidden py-12 text-center text-xs text-[#6B7280]">No monthly data for the current filters.</div></div></article>
-                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><h3 class="text-sm font-bold text-[#1F2937]">Breakdown Time by PROD</h3><p class="text-[11px] text-[#6B7280]">Total breakdown time (minutes).</p><div class="reliability-chart-wrap"><canvas id="reliabilityDowntimeChart"></canvas><div id="reliabilityDowntimeEmpty" class="hidden py-12 text-center text-xs text-[#6B7280]">No monthly data for the current filters.</div></div></article>
-                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><h3 class="text-sm font-bold text-[#1F2937]">Loading Time vs Breakdown Time</h3><p class="text-[11px] text-[#6B7280]">Monthly totals in minutes.</p><div class="reliability-chart-wrap"><canvas id="reliabilityTimeChart"></canvas><div id="reliabilityTimeEmpty" class="hidden py-12 text-center text-xs text-[#6B7280]">No monthly data for the current filters.</div></div></article>
-                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><h3 class="text-sm font-bold text-[#1F2937]">Breakdown Frequency by PROD</h3><p class="text-[11px] text-[#6B7280]">Total frequency of trouble events.</p><div class="reliability-chart-wrap"><canvas id="reliabilityFrequencyChart"></canvas><div id="reliabilityFrequencyEmpty" class="hidden py-12 text-center text-xs text-[#6B7280]">No monthly data for the current filters.</div></div></article>
+                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <h3 class="text-sm font-bold text-[#1F2937]">Loading-time Share (Derived)</h3>
+                    <p class="text-[11px] text-[#6B7280] mb-2">Loading time ÷ (loading time + breakdown time); not an SAP reliability measure.</p>
+                    <div class="reliability-gauge-wrap">
+                      <canvas id="reliabilityGaugeChart" aria-label="Derived loading-time share gauge"></canvas>
+                      <div id="reliabilityGaugeEmpty" class="hidden py-12 text-center text-xs text-[#6B7280]">No monthly data for the current filters.</div>
+                    </div>
+                  </article>
+                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <h3 class="text-sm font-bold text-[#1F2937]">Monthly Breakdown Trend</h3>
+                    <p class="text-[11px] text-[#6B7280]">Frequency breakdown by month and PROD.</p>
+                    <div class="reliability-chart-wrap">
+                      <canvas id="reliabilityTrendChart"></canvas>
+                      <div id="reliabilityTrendEmpty" class="hidden py-12 text-center text-xs text-[#6B7280]">No monthly data for the current filters.</div>
+                    </div>
+                  </article>
+                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <h3 class="text-sm font-bold text-[#1F2937]">Breakdown Time by PROD</h3>
+                    <p class="text-[11px] text-[#6B7280]">Total breakdown time (minutes).</p>
+                    <div class="reliability-chart-wrap">
+                      <canvas id="reliabilityDowntimeChart"></canvas>
+                      <div id="reliabilityDowntimeEmpty" class="hidden py-12 text-center text-xs text-[#6B7280]">No monthly data for the current filters.</div>
+                    </div>
+                  </article>
+                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <h3 class="text-sm font-bold text-[#1F2937]">Loading Time vs Breakdown Time</h3>
+                    <p class="text-[11px] text-[#6B7280]">Monthly totals in minutes.</p>
+                    <div class="reliability-chart-wrap">
+                      <canvas id="reliabilityTimeChart"></canvas>
+                      <div id="reliabilityTimeEmpty" class="hidden py-12 text-center text-xs text-[#6B7280]">No monthly data for the current filters.</div>
+                    </div>
+                  </article>
+                  <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <h3 class="text-sm font-bold text-[#1F2937]">Breakdown Frequency by PROD</h3>
+                    <p class="text-[11px] text-[#6B7280]">Total frequency of trouble events.</p>
+                    <div class="reliability-chart-wrap">
+                      <canvas id="reliabilityFrequencyChart"></canvas>
+                      <div id("reliabilityFrequencyEmpty" class("hidden py-12 text-center text-xs text([#6B7280])">No monthly data for the current filters.</div>
+                    </div>
+                  </article>
                 </div>
                 <section class="rounded-xl border border-[#E5E7EB] bg-white p-4">
-                  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-3"><div><h3 class="text-sm font-bold text-[#1F2937]">Machine Master</h3><p class="text-[11px] text-[#6B7280]">Master identity fields; dummy operating time/cost are not mixed into monthly totals.</p></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full sm:max-w-xl"><select id="machineMasterLineFilter" aria-label="Filter Machine Master by line" class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs text-[#1F2937]"><option value="ALL">All Lines</option></select><input id="machineMasterSearch" type="search" placeholder="Search Machine ID or name..." class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs text-[#1F2937]"></div></div>
+                  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-3">
+                    <div>
+                      <h3 class="text-sm font-bold text-[#1F2937]">Machine Master</h3>
+                      <p class="text-[11px] text-[#6B7280]">Master identity fields; dummy operating time/cost are not mixed into monthly totals.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full sm:max-w-xl">
+                      <select id="machineMasterLineFilter" aria-label="Filter Machine Master by line" class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs text-[#1F2937]">
+                        <option value="ALL">All Lines</option>
+                      </select>
+                      <input id="machineMasterSearch" type="search" placeholder="Search Machine ID or name..." class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs text-[#1F2937]">
+                    </div>
+                  </div>
                   <div id="machineMasterTableRoot" class="reliability-table-root"></div>
                 </section>
                 <section class="rounded-xl border border-[#E5E7EB] bg-white p-4">
-                  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-3"><div><h3 class="text-sm font-bold text-[#1F2937]">Worst Machine Breakdown (April)</h3><p class="text-[11px] text-[#6B7280]">April summary source. “Down Time” is shown as provided; source unit has not been confirmed.</p></div><input id="worstMachineSearch" type="search" placeholder="Search Machine No or Type Machine..." class="w-full sm:max-w-xs rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs text-[#1F2937]"></div>
+                  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-3">
+                    <div>
+                      <h3 class="text-sm font-bold text-[#1F2937]">Worst Machine Breakdown (April)</h3>
+                      <p class="text-[11px] text-[#6B7280]">April summary source. “Down Time” is shown as provided; source unit has not been confirmed.</p>
+                    </div>
+                    <input id="worstMachineSearch" type="search" placeholder="Search Machine No or Type Machine..." class="w-full sm:max-w-xs rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs text-[#1F2937]">
+                  </div>
                   <div id="worstMachineTableRoot" class="reliability-table-root"></div>
                 </section>
               </div>
@@ -1187,30 +1374,80 @@
               </div>
               <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                  <div><label for="callSystemFromMonth" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Month from</label><input id="callSystemFromMonth" type="month" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"></div>
-                  <div><label for="callSystemToMonth" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Month to</label><input id="callSystemToMonth" type="month" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"></div>
-                  <div><label for="callSystemProdFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">PROD</label><select id="callSystemProdFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"><option value="ALL">All PROD</option></select></div>
-                  <div><label for="callSystemSectionFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Section</label><select id="callSystemSectionFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"><option value="ALL">All Sections</option></select></div>
-                  <div><label for="callSystemLocationFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Machine Location</label><select id="callSystemLocationFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"><option value="ALL">All Locations</option></select></div>
+                  <div>
+                    <label for="callSystemFromMonth" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Month from</label>
+                    <input id="callSystemFromMonth" type="month" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]">
+                  </div>
+                  <div>
+                    <label for="callSystemToMonth" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Month to</label>
+                    <input id="callSystemToMonth" type="month" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]">
+                  </div>
+                  <div>
+                    <label for="callSystemProdFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">PROD</label>
+                    <select id="callSystemProdFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]">
+                      <option value="ALL">All PROD</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="callSystemSectionFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Section</label>
+                    <select id="callSystemSectionFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]">
+                      <option value="ALL">All Sections</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="callSystemLocationFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Machine Location</label>
+                    <select id="callSystemLocationFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]">
+                      <option value="ALL">All Locations</option>
+                    </select>
+                  </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-                  <div><label for="callSystemMakerFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Machine Maker</label><select id="callSystemMakerFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]"><option value="ALL">All Makers</option></select></div>
-                  <div class="flex items-end"><button id="resetCallSystemFiltersBtn" type="button" class="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151]">Reset filters</button></div>
+                  <div>
+                    <label for="callSystemMakerFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Machine Maker</label>
+                    <select id="callSystemMakerFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#1F2937]">
+                      <option value="ALL">All Makers</option>
+                    </select>
+                  </div>
+                  <div class="flex items-end">
+                    <button id="resetCallSystemFiltersBtn" type="button" class="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151]">Reset filters</button>
+                  </div>
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Breakdown Frequency</div><div id="callSystemKpiFrequency" class="mt-2 text-xl font-extrabold text-[#D62828]">—</div><div class="mt-1 text-[10px] text-[#6B7280]">Monthly recap aggregate</div></article>
-                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Breakdown Time</div><div id="callSystemKpiDowntime" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div><div class="mt-1 text-[10px] text-[#6B7280]">Breakdown_Time_min</div></article>
-                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">April Machine Summaries</div><div id="callSystemKpiMachines" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div><div class="mt-1 text-[10px] text-[#6B7280]">Worst_Mc_Apr source rows</div></article>
-                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4"><div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Machine Master</div><div id="callSystemKpiMaster" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div><div class="mt-1 text-[10px] text-[#6B7280]">Reference records</div></article>
+                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Breakdown Frequency</div>
+                  <div id="callSystemKpiFrequency" class="mt-2 text-xl font-extrabold text-[#D62828]">—</div>
+                  <div class="mt-1 text-[10px] text-[#6B7280]">Monthly recap aggregate</div>
+                </article>
+                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Breakdown Time</div>
+                  <div id="callSystemKpiDowntime" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div>
+                  <div class="mt-1 text-[10px] text-[#6B7280]">Breakdown_Time_min</div>
+                </article>
+                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">April Machine Summaries</div>
+                  <div id="callSystemKpiMachines" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div>
+                  <div class="mt-1 text-[10px] text-[#6B7280]">Worst_Mc_Apr source rows</div>
+                </article>
+                <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Machine Master</div>
+                  <div id="callSystemKpiMaster" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div>
+                  <div class="mt-1 text-[10px] text-[#6B7280]">Reference records</div>
+                </article>
               </div>
               <section class="rounded-xl border border-[#E5E7EB] bg-white p-4">
-                <div class="mb-3"><h3 class="text-sm font-bold text-[#1F2937]">April Machine Breakdown Summary</h3><p class="text-[11px] text-[#6B7280]">Joined by Machine ID to the master where available. Down Time is shown without a unit because the source unit is unconfirmed.</p></div>
+                <div class="mb-3">
+                  <h3 class="text-sm font-bold text-[#1F2937]">April Machine Breakdown Summary</h3>
+                  <p class="text-[11px] text-[#6B7280]">Joined by Machine ID to the master where available. Down Time is shown without a unit because the source unit is unconfirmed.</p>
+                </div>
                 <input id="callSystemMachineSearch" type="search" placeholder="Search Machine ID or Type Machine..." class="mb-3 w-full sm:max-w-xs rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs text-[#1F2937]">
                 <div id="callSystemMachineTableRoot" class="reliability-table-root"></div>
               </section>
               <section class="rounded-xl border border-[#E5E7EB] bg-white p-4">
-                <div class="mb-3"><h3 class="text-sm font-bold text-[#1F2937]">Monthly Breakdown Summary</h3><p class="text-[11px] text-[#6B7280]">Aggregated by month and PROD; not individual Call System reports.</p></div>
+                <div class="mb-3">
+                  <h3 class="text-sm font-bold text-[#1F2937]">Monthly Breakdown Summary</h3>
+                  <p class="text-[11px] text-[#6B7280]">Aggregated by month and PROD; not individual Call System reports.</p>
+                </div>
                 <div id="callSystemMonthlyTableRoot" class="reliability-table-root"></div>
               </section>
             </div>
@@ -1227,7 +1464,10 @@
               <div>
                 <label for="materialLifecycleFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Lifecycle Status</label>
                 <select id="materialLifecycleFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
-                  <option value="ALL">All Lifecycle Statuses</option><option>Active</option><option>Inactive</option><option>Unclassified</option>
+                  <option value="ALL">All Lifecycle Statuses</option>
+                  <option>Active</option>
+                  <option>Inactive</option>
+                  <option>Unclassified</option>
                 </select>
               </div>
               <div>
@@ -1264,7 +1504,11 @@
               <div id="materialPaginationSummary">Showing 0 to 0 of 0 records</div>
               <div class="pagination-actions flex items-center gap-2">
                 <label for="materialPageSizeSelect">Rows:</label>
-                <select id="materialPageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]"><option value="20">20</option><option value="50">50</option><option value="100">100</option></select>
+                <select id="materialPageSizeSelect" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-[#1F2937]">
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
                 <button id="materialPrevPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Previous</button>
                 <span id="materialPageIndicator" class="px-2 font-semibold text-[#1F2937]">Page 1 of 1</span>
                 <button id="materialNextPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white font-semibold text-[#374151] disabled:opacity-40">Next</button>
@@ -1404,26 +1648,79 @@
   <div id="addPrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1F2937]/45 p-4">
     <div class="bg-white rounded-2xl border border-[#E5E7EB] max-w-3xl w-full max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB]">
-        <div><h3 class="text-base font-bold text-[#1F2937]">Add Purchase Requisition</h3><p class="text-xs text-[#6B7280]">Create a material request without creating a purchase order.</p></div>
+        <div>
+          <h3 class="text-base font-bold text-[#1F2937]">Add Purchase Requisition</h3>
+          <p class="text-xs text-[#6B7280]">Create a material request without creating a purchase order.</p>
+        </div>
         <button type="button" data-close-modal="addPrModal" class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="addPrForm" class="p-5 overflow-y-auto space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div><label class="block text-[11px] font-semibold text-[#374151] mb-1">PR Number</label><input id="prNumber" readonly class="w-full rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] px-3 py-2 text-sm"></div>
-          <div><label for="prMaterial" class="block text-[11px] font-semibold text-[#374151] mb-1">Material Number / Description</label><input id="prMaterial" list="prMaterialOptions" required placeholder="Search material..." class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"><datalist id="prMaterialOptions"></datalist></div>
-          <div><label for="prDescription" class="block text-[11px] font-semibold text-[#374151] mb-1">Material Description</label><input id="prDescription" readonly class="w-full rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] px-3 py-2 text-sm"></div>
-          <div><label for="prPlant" class="block text-[11px] font-semibold text-[#374151] mb-1">Plant</label><select id="prPlant" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"><option value="">Select Plant</option><option value="6410">6410 Cikarang</option><option value="6420">6420 Karawang</option></select></div>
-          <div><label for="prStorage" class="block text-[11px] font-semibold text-[#374151] mb-1">Warehouse / Storage Location</label><select id="prStorage" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></select></div>
-          <div><label for="prQuantity" class="block text-[11px] font-semibold text-[#374151] mb-1">Quantity</label><input id="prQuantity" type="number" min="0.01" step="0.01" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></div>
-          <div><label for="prUom" class="block text-[11px] font-semibold text-[#374151] mb-1">Unit of Measurement</label><input id="prUom" required placeholder="EA, KG..." class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></div>
-          <div><label for="prRequestDate" class="block text-[11px] font-semibold text-[#374151] mb-1">Request Date</label><input id="prRequestDate" type="date" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></div>
-          <div><label for="prRequiredDate" class="block text-[11px] font-semibold text-[#374151] mb-1">Required Date</label><input id="prRequiredDate" type="date" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></div>
-          <div><label for="prRequester" class="block text-[11px] font-semibold text-[#374151] mb-1">Requester</label><input id="prRequester" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></div>
-          <div><label for="prStatus" class="block text-[11px] font-semibold text-[#374151] mb-1">Status PR</label><select id="prStatus" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"><option>Draft</option><option>Submitted</option><option>Approved</option><option>Rejected</option><option>Completed</option></select></div>
-          <div class="sm:col-span-2"><label for="prReason" class="block text-[11px] font-semibold text-[#374151] mb-1">Reason / Keterangan</label><textarea id="prReason" rows="2" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></textarea></div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#374151] mb-1">PR Number</label>
+            <input id="prNumber" readonly class="w-full rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label for="prMaterial" class="block text-[11px] font-semibold text-[#374151] mb-1">Material Number / Description</label>
+            <input id="prMaterial" list="prMaterialOptions" required placeholder="Search material..." class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+            <datalist id="prMaterialOptions"></datalist>
+          </div>
+          <div>
+            <label for="prDescription" class="block text-[11px] font-semibold text-[#374151] mb-1">Material Description</label>
+            <input id="prDescription" readonly class="w-full rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label for="prPlant" class="block text-[11px] font-semibold text-[#374151] mb-1">Plant</label>
+            <select id="prPlant" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+              <option value="">Select Plant</option>
+              <option value="6410">6410 Cikarang</option>
+              <option value="6420">6420 Karawang</option>
+            </select>
+          </div>
+          <div>
+            <label for="prStorage" class="block text-[11px] font-semibold text-[#374151] mb-1">Warehouse / Storage Location</label>
+            <select id="prStorage" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></select>
+          </div>
+          <div>
+            <label for="prQuantity" class="block text-[11px] font-semibold text-[#374151] mb-1">Quantity</label>
+            <input id="prQuantity" type="number" min="0.01" step="0.01" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label for="prUom" class="block text-[11px] font-semibold text-[#374151] mb-1">Unit of Measurement</label>
+            <input id="prUom" required placeholder="EA, KG..." class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label for="prRequestDate" class="block text-[11px] font-semibold text-[#374151] mb-1">Request Date</label>
+            <input id="prRequestDate" type="date" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label for="prRequiredDate" class="block text-[11px] font-semibold text-[#374151] mb-1">Required Date</label>
+            <input id="prRequiredDate" type="date" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label for="prRequester" class="block text-[11px] font-semibold text-[#374151] mb-1">Requester</label>
+            <input id="prRequester" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label for="prStatus" class="block text-[11px] font-semibold text-[#374151] mb-1">Status PR</label>
+            <select id="prStatus" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+              <option>Draft</option>
+              <option>Submitted</option>
+              <option>Approved</option>
+              <option>Rejected</option>
+              <option>Completed</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="prReason" class="block text-[11px] font-semibold text-[#374151] mb-1">Reason / Keterangan</label>
+            <textarea id="prReason" rows="2" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></textarea>
+          </div>
         </div>
         <div id="prStockInfo" class="hidden p-3 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] text-xs"></div>
-        <div class="flex justify-end gap-2 pt-3 border-t border-[#E5E7EB]"><button type="button" data-close-modal="addPrModal" class="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold">Cancel</button><button type="submit" class="px-4 py-2 rounded-xl bg-[#D62828] hover:bg-[#991B1B] text-white text-xs font-semibold">Save PR</button></div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-[#E5E7EB]">
+          <button type="button" data-close-modal="addPrModal" class="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#D62828] hover:bg-[#991B1B] text-white text-xs font-semibold">Save PR</button>
+        </div>
       </form>
     </div>
   </div>
@@ -1450,41 +1747,134 @@
       <form id="addPlanForm" class="p-5 overflow-y-auto space-y-4">
         <input id="planEditId" type="hidden">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div><label for="planMachineNumber" class="block text-[11px] font-semibold text-[#374151] mb-1">Machine Number</label><input id="planMachineNumber" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></div>
-          <div><label for="planMachineName" class="block text-[11px] font-semibold text-[#374151] mb-1">Machine Name</label><input id="planMachineName" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></div>
-          <div><label for="planFactory" class="block text-[11px] font-semibold text-[#374151] mb-1">Factory Number</label><select id="planFactory" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"><option>Factory 1</option><option>Factory 2</option><option>Factory 3</option></select></div>
-          <div><label for="planMachineStatus" class="block text-[11px] font-semibold text-[#374151] mb-1">Status</label><select id="planMachineStatus" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"><option>Normal</option><option>Urgent</option></select></div>
-          <div class="sm:col-span-2"><label for="planTitle" class="block text-[11px] font-semibold text-[#374151] mb-1">Maintenance Title</label><input id="planTitle" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></div>
-          <div><label for="planDate" class="block text-[11px] font-semibold text-[#374151] mb-1">Maintenance Date</label><input id="planDate" type="date" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></div>
-          <div><label for="planEmployee" class="block text-[11px] font-semibold text-[#374151] mb-1">Assigned Maintenance Employee</label><select id="planEmployee" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></select></div>
-          <div class="sm:col-span-2"><label for="planDescription" class="block text-[11px] font-semibold text-[#374151] mb-1">Description</label><textarea id="planDescription" rows="2" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></textarea></div>
-          <div><label for="planReminder" class="block text-[11px] font-semibold text-[#374151] mb-1">Reminder</label><select id="planReminder" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"><option value="1">1 Day Before</option><option value="3" selected>3 Days Before</option><option value="7">7 Days Before</option><option value="custom">Custom</option></select></div>
-          <div id="planCustomReminderWrap" class="hidden"><label for="planCustomReminder" class="block text-[11px] font-semibold text-[#374151] mb-1">Custom Days Before</label><input id="planCustomReminder" type="number" min="0" value="3" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></div>
-          <div><label for="planAssigneeEmail" class="block text-[11px] font-semibold text-[#374151] mb-1">Employee Email</label><input id="planAssigneeEmail" readonly class="w-full rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] px-3 py-2 text-sm"></div>
+          <div>
+            <label for="planMachineNumber" class="block text-[11px] font-semibold text-[#374151] mb-1">Machine Number</label>
+            <input id="planMachineNumber" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label for="planMachineName" class="block text-[11px] font-semibold text-[#374151] mb-1">Machine Name</label>
+            <input id="planMachineName" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label for="planFactory" class="block text-[11px] font-semibold text-[#374151] mb-1">Factory Number</label>
+            <select id="planFactory" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+              <option>Factory 1</option>
+              <option>Factory 2</option>
+              <option>Factory 3</option>
+            </select>
+          </div>
+          <div>
+            <label for="planMachineStatus" class="block text-[11px] font-semibold text-[#374151] mb-1">Status</label>
+            <select id="planMachineStatus" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+              <option>Normal</option>
+              <option>Urgent</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="planTitle" class="block text-[11px] font-semibold text-[#374151] mb-1">Maintenance Title</label>
+            <input id="planTitle" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label for="planDate" class="block text-[11px] font-semibold text-[#374151] mb-1">Maintenance Date</label>
+            <input id="planDate" type="date" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label for="planEmployee" class="block text-[11px] font-semibold text-[#374151] mb-1">Assigned Maintenance Employee</label>
+            <select id="planEmployee" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="planDescription" class="block text-[11px] font-semibold text-[#374151] mb-1">Description</label>
+            <textarea id="planDescription" rows="2" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm"></textarea>
+          </div>
+          <div>
+            <label for="planReminder" class="block text-[11px] font-semibold text-[#374151] mb-1">Reminder</label>
+            <select id="planReminder" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+              <option value="1">1 Day Before</option>
+              <option value="3" selected>3 Days Before</option>
+              <option value="7">7 Days Before</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div id="planCustomReminderWrap" class="hidden">
+            <label for="planCustomReminder" class="block text-[11px] font-semibold text-[#374151] mb-1">Custom Days Before</label>
+            <input id="planCustomReminder" type="number" min="0" value="3" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label for="planAssigneeEmail" class="block text-[11px] font-semibold text-[#374151] mb-1">Employee Email</label>
+            <input id="planAssigneeEmail" readonly class="w-full rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] px-3 py-2 text-sm">
+          </div>
         </div>
         <div class="pt-3 border-t border-[#E5E7EB]">
-          <div class="flex items-center justify-between mb-2"><h4 class="text-xs font-bold uppercase tracking-wider text-[#374151]">Required Materials</h4><button id="addPlanMaterialBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] text-xs font-semibold">Add Material</button></div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#374151]">Required Materials</h4>
+            <button id="addPlanMaterialBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] text-xs font-semibold">Add Material</button>
+          </div>
           <div id="planMaterialsContainer" class="space-y-2"></div>
           <div id="planPreparationSummary" class="mt-3 text-xs"></div>
         </div>
-        <div class="flex justify-end gap-2 pt-3 border-t border-[#E5E7EB]"><button type="button" data-close-modal="addPlanModal" class="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold">Cancel</button><button type="submit" class="px-4 py-2 rounded-xl bg-[#D62828] hover:bg-[#991B1B] text-white text-xs font-semibold">Save Plan</button></div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-[#E5E7EB]">
+          <button type="button" data-close-modal="addPlanModal" class="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#D62828] hover:bg-[#991B1B] text-white text-xs font-semibold">Save Plan</button>
+        </div>
       </form>
     </div>
   </div>
 
   <div id="planDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1F2937]/45 p-4">
-    <div class="bg-white rounded-2xl border border-[#E5E7EB] max-w-3xl w-full max-h-[90vh] overflow-y-auto"><div class="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB]"><h3 class="text-base font-bold text-[#1F2937]">Maintenance Plan Detail</h3><button type="button" data-close-modal="planDetailModal" class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"><i data-lucide="x" class="w-5 h-5"></i></button></div><div id="planDetailContent" class="p-5 text-sm"></div></div>
+    <div class="bg-white rounded-2xl border border-[#E5E7EB] max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB]">
+        <h3 class="text-base font-bold text-[#1F2937]">Maintenance Plan Detail</h3>
+        <button type="button" data-close-modal="planDetailModal" class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="planDetailContent" class="p-5 text-sm"></div>
+    </div>
   </div>
 
   <div id="employeeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1F2937]/45 p-4">
     <div class="bg-white rounded-2xl border border-[#E5E7EB] max-w-4xl w-full max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB]"><div><h3 class="text-base font-bold text-[#1F2937]">Master Data Employee</h3><p class="text-xs text-[#6B7280]">Only active Maintenance employees can be assigned.</p></div><button type="button" data-close-modal="employeeModal" class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB]">
+        <div>
+          <h3 class="text-base font-bold text-[#1F2937]">Master Data Employee</h3>
+          <p class="text-xs text-[#6B7280]">Only active Maintenance employees can be assigned.</p>
+        </div>
+        <button type="button" data-close-modal="employeeModal" class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
       <div class="p-5 overflow-y-auto space-y-4">
         <form id="employeeForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 p-3 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA]">
-          <input id="employeeIdInput" type="hidden"><input id="employeeCodeInput" required placeholder="Employee ID" class="rounded-lg border border-[#E5E7EB] px-2.5 py-2 text-xs"><input id="employeeNameInput" required placeholder="Employee Name" class="rounded-lg border border-[#E5E7EB] px-2.5 py-2 text-xs"><input id="employeeEmailInput" type="email" required placeholder="Email Address" class="rounded-lg border border-[#E5E7EB] px-2.5 py-2 text-xs"><input id="employeeDepartmentInput" required placeholder="Department" class="rounded-lg border border-[#E5E7EB] px-2.5 py-2 text-xs"><input id="employeeRoleInput" required placeholder="Role" value="Maintenance Technician" class="rounded-lg border border-[#E5E7EB] px-2.5 py-2 text-xs"><select id="employeeStatusInput" class="rounded-lg border border-[#E5E7EB] px-2.5 py-2 text-xs"><option>Active</option><option>Inactive</option></select><button type="submit" class="rounded-lg bg-[#D62828] text-white px-3 py-2 text-xs font-semibold">Save</button>
+          <input id="employeeIdInput" type="hidden">
+          <input id="employeeCodeInput" required placeholder="Employee ID" class="rounded-lg border border-[#E5E7EB] px-2.5 py-2 text-xs">
+          <input id="employeeNameInput" required placeholder="Employee Name" class="rounded-lg border border-[#E5E7EB] px-2.5 py-2 text-xs">
+          <input id="employeeEmailInput" type="email" required placeholder="Email Address" class="rounded-lg border border-[#E5E7EB] px-2.5 py-2 text-xs">
+          <input id="employeeDepartmentInput" required placeholder="Department" class="rounded-lg border border-[#E5E7EB] px-2.5 py-2 text-xs">
+          <input id="employeeRoleInput" required placeholder="Role" value="Maintenance Technician" class="rounded-lg border border-[#E5E7EB] px-2.5 py-2 text-xs">
+          <select id="employeeStatusInput" class="rounded-lg border border-[#E5E7EB] px-2.5 py-2 text-xs">
+            <option>Active</option>
+            <option>Inactive</option>
+          </select>
+          <button type="submit" class="rounded-lg bg-[#D62828] text-white px-3 py-2 text-xs font-semibold">Save</button>
         </form>
         <input id="employeeSearchInput" type="search" placeholder="Search employee..." class="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm">
-        <div class="border border-[#E5E7EB] rounded-xl overflow-hidden"><div class="table-scroll-wrapper"><table class="text-left text-xs"><thead><tr class="bg-[#F8F9FA] text-[10px] uppercase text-[#6B7280]"><th class="px-3 py-2">ID</th><th class="px-3 py-2">Name</th><th class="px-3 py-2">Email</th><th class="px-3 py-2">Department</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Actions</th></tr></thead><tbody id="employeeTableBody" class="divide-y divide-[#E5E7EB]"></tbody></table></div></div>
+        <div class="border border-[#E5E7EB] rounded-xl overflow-hidden">
+          <div class="table-scroll-wrapper">
+            <table class="text-left text-xs">
+              <thead>
+                <tr class="bg-[#F8F9FA] text-[10px] uppercase text-[#6B7280]">
+                  <th class="px-3 py-2">ID</th>
+                  <th class="px-3 py-2">Name</th>
+                  <th class="px-3 py-2">Email</th>
+                  <th class="px-3 py-2">Department</th>
+                  <th class="px-3 py-2">Status</th>
+                  <th class="px-3 py-2">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employeeTableBody" class="divide-y divide-[#E5E7EB]"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
