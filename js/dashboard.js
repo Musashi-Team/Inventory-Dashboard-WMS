@@ -500,6 +500,18 @@ export function initializeDashboard() {
         'Breakdown of inventory records by threshold status': 'Rincian catatan inventori berdasarkan status batas stok',
         'Warehouse Stock Condition Matrix': 'Matriks Kondisi Stok Gudang',
         'Critical, Low, and Normal material counts by warehouse': 'Jumlah material kritis, rendah, dan normal per gudang',
+        'Inventory Aging & Movement Analysis': 'Analisis Umur & Pergerakan Inventori',
+        'Remaining receipt-lot age and material movement classification': 'Umur sisa lot penerimaan dan klasifikasi pergerakan material',
+        'Storage Aging · materials with remaining receipt quantity': 'Umur Penyimpanan · material dengan sisa kuantitas penerimaan',
+        'Movement Classification · material count': 'Klasifikasi Pergerakan · jumlah material',
+        'View Details': 'Lihat Detail',
+        'Inventory Movement & Stock Balance Trend': 'Tren Pergerakan Inventori & Saldo Stok',
+        'Receipts, issues, net movement, and historical closing stock by unit of measure': 'Barang masuk, barang keluar, pergerakan bersih, dan saldo penutupan historis per satuan',
+        'Total Goods Receipt': 'Total Barang Masuk',
+        'Total Goods Issue': 'Total Barang Keluar',
+        'Net Movement': 'Pergerakan Bersih',
+        'Current Stock Balance': 'Saldo Stok Saat Ini',
+        'Quarterly': 'Triwulanan',
         'Monthly Material Usage': 'Penggunaan Material Bulanan',
         'Current-year inventory usage trend': 'Tren penggunaan inventori tahun ini',
         'Material Category Mix': 'Komposisi Kategori Material',
@@ -1129,6 +1141,9 @@ export function initializeDashboard() {
       function renderAllViews() {
         if (!state.isConnected) return;
         updateScopeTags();
+        window.dispatchEvent(new CustomEvent('dashboard-scope-change', {
+          detail: { plant: state.plantFilter, warehouse: state.warehouseFilter }
+        }));
         state.dashboardSummary = buildDashboardSummary(getGlobalFilteredRecords());
         renderOverviewView();
         renderMonitoringTable();
@@ -2220,6 +2235,14 @@ export function initializeDashboard() {
         document.querySelectorAll('[data-jump]').forEach(btn => {
           btn.addEventListener('click', () => {
             switchNavigation(btn.getAttribute('data-jump'));
+          });
+        });
+        document.getElementById('monthlyUsageViewDetailsBtn').addEventListener('click', () => {
+          switchNavigation('analytics');
+          window.history.replaceState(null, '', '#net-material-usage-trend');
+          requestAnimationFrame(() => {
+            document.getElementById('net-material-usage-trend')
+              .scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
         });
 

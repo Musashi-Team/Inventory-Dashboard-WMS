@@ -22,6 +22,7 @@ The page uses CDN-hosted Chart.js, Lucide, and SheetJS for charts, icons, and Ex
 - `js/feature-operations.js` — interactive Purchase Requisition (PR), Maintenance Plan, and Employee master-data modals persisted in `localStorage`
 - `js/machine-reliability.js` — loads the `Callsystem_Reliability` workbook sheet for Machine Reliability and Call System Monitoring views
 - `js/usage-trends.js` — daily, weekly, monthly, and yearly net-usage charts
+- `js/inventory-analytics.js` — demo inventory-aging, movement-classification, and stock-balance charts
 - `js/api.js` — data access boundary; currently serves local dummy data
 - `js/language.js` and `js/theme.js` — persisted language (`EN`/`ID`) and theme (`light`/`dark`) preferences
 - `assets/images/` — dashboard brand image
@@ -31,7 +32,8 @@ The deterministic demo contains 120 materials across 240 material/plant/storage-
 
 The dashboard includes:
 
-- **Overview & Stock Rules** — KPI cards, stock health/warehouse/usage/category charts, Critical & Low Stock watchlist, and a side-by-side Stock Rules & Checklist settings modal (`Rule Aktif Tersimpan`).
+- **Overview & Stock Rules** — KPI cards, stock health/aging/movement/usage/category charts, Critical & Low Stock watchlist, and a side-by-side Stock Rules & Checklist settings modal (`Rule Aktif Tersimpan`). Aging and movement analyses are explicitly marked DEMO; receipt lots with unknown opening-stock ages are excluded from aging buckets.
+- **Good Movements** — inventory movement and historical stock-balance trend with plant, warehouse, material, and period filters. GR/GI reversals offset their source movement, stock balances start from opening stock, and quantities remain separated by unit of measure.
 - **Usage Analytics** — period-based net-usage trends (`daily`, `weekly`, `monthly`, `yearly`), YoY comparison, top frequent/consumed materials, and plant comparisons with dark-mode-aware Chart.js styling.
 - **Purchasing & Maintenance Needs** — paginated PO & maintenance request tables plus local PR creation (`Add PR`), Maintenance Plan scheduling/material reservation (`Add Plan`), and Employee master data (`Employees`).
 - **Machine Reliability & Call System Monitoring** — monthly Call System aggregates, machine master, and April worst-machine summary are loaded from `Data_dashboard.xlsx`; individual Call System incident history remains empty unless individual call records are supplied. The reliability loader is isolated in `js/machine-reliability.js` so it can be replaced with an agreed backend/API source when one exists.

@@ -1,5 +1,5 @@
 import { getInventoryFilters, normalizeInventoryRecords } from './inventory.js';
-import { sapDemoData } from './sap-data.js?v=warehouse-maintenance-1';
+import { sapDemoData } from './sap-data.js?v=inventory-analytics-1';
 
 let inventorySnapshot;
 

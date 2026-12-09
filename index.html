@@ -485,22 +485,57 @@
               </div>
             </div>
 
-            <div class="bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
-              <div class="mb-4">
-                <h3 class="text-sm font-bold text-[#1F2937]">Warehouse Stock Condition Matrix</h3>
-                <p class="text-xs text-[#6B7280]">Critical, Low, and Normal material counts by warehouse</p>
+            <div class="lg:col-span-2 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
+              <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="text-sm font-bold text-[#1F2937]">Inventory Aging &amp; Movement Analysis</h3>
+                  <p class="text-xs text-[#6B7280]">Remaining receipt-lot age and material movement classification</p>
+                </div>
+                <!-- <span class="rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#991B1B]">DEMO · Simulated SAP data</span> -->
               </div>
-              <div class="relative flex-1 min-h-[220px]">
-                <canvas id="overviewWarehouseChart"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                <div>
+                  <label for="agingPlantFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Plant</label>
+                  <select id="agingPlantFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                    <option value="ALL">All Plants</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="agingWarehouseFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Warehouse</label>
+                  <select id="agingWarehouseFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                    <option value="ALL">All Warehouses</option>
+                  </select>
+                </div>
+              </div>
+              <p id="agingChartStatus" class="mb-3 text-[11px] text-[#6B7280]" role="status">Loading demo receipt and movement history…</p>
+              <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <div>
+                  <h4 class="mb-2 text-xs font-bold text-[#374151]">Storage Aging · materials with remaining receipt quantity</h4>
+                  <div class="relative h-[260px]">
+                    <canvas id="inventoryAgingChart" aria-label="Inventory aging bar chart"></canvas>
+                  </div>
+                </div>
+                <div>
+                  <h4 class="mb-2 text-xs font-bold text-[#374151]">Movement Classification · material count</h4>
+                  <div class="relative h-[260px]">
+                    <canvas id="inventoryMovementClassChart" aria-label="Material movement classification bar chart"></canvas>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div class="lg:col-span-8 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
-              <div class="mb-3">
-                <h3 class="text-sm font-bold text-[#1F2937]">Monthly Material Usage</h3>
-                <p class="text-xs text-[#6B7280]">Current-year inventory usage trend</p>
+              <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-[#1F2937]">Monthly Material Usage</h3>
+                  <p class="text-xs text-[#6B7280]">Current-year inventory usage trend</p>
+                </div>
+                <button id="monthlyUsageViewDetailsBtn" type="button"
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5 text-[11px] font-semibold text-[#991B1B] transition-colors hover:bg-[#FEE2E2]">
+                  View Details <span aria-hidden="true">→</span>
+                </button>
               </div>
               <div class="relative min-h-[220px]">
                 <canvas id="overviewUsageChart"></canvas>
@@ -646,7 +681,7 @@
         </section>
 
         <section id="view-analytics" class="view-section hidden space-y-6">
-          <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
+          <div id="net-material-usage-trend" class="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h3 class="text-sm font-bold text-[#1F2937]">Net Material Usage Trend</h3>
@@ -834,6 +869,61 @@
         </section>
 
         <section id="view-movements" class="view-section hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
+              <div>
+                <h2 class="text-base font-bold text-[#1F2937]">Inventory Movement &amp; Stock Balance Trend</h2>
+                <p class="text-xs text-[#6B7280]">Receipts, issues, net movement, and historical closing stock by unit of measure</p>
+              </div>
+              <span class="rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#991B1B]">DEMO · Simulated SAP data</span>
+            </div>
+            <p id="movementTrendStatus" class="mt-3 text-[11px] text-[#6B7280]" role="status">Loading demo movement history…</p>
+            <div class="mt-4 grid grid-cols-2 xl:grid-cols-4 gap-3">
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Total Goods Receipt</div>
+                <div id="movementKpiGoodsReceipt" class="mt-1 text-base font-extrabold text-[#D62828] tabular-nums">—</div>
+              </div>
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Total Goods Issue</div>
+                <div id="movementKpiGoodsIssue" class="mt-1 text-base font-extrabold text-[#374151] tabular-nums">—</div>
+              </div>
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Net Movement</div>
+                <div id="movementKpiNet" class="mt-1 text-base font-extrabold text-[#166534] tabular-nums">—</div>
+              </div>
+              <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Current Stock Balance</div>
+                <div id="movementKpiCurrentStock" class="mt-1 text-base font-extrabold text-[#1F2937] tabular-nums">—</div>
+              </div>
+            </div>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              <div>
+                <label for="movementTrendPlantFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Plant</label>
+                <select id="movementTrendPlantFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]"><option value="ALL">All Plants</option></select>
+              </div>
+              <div>
+                <label for="movementTrendWarehouseFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Warehouse / Storage Location</label>
+                <select id="movementTrendWarehouseFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]"><option value="ALL">All Warehouses</option></select>
+              </div>
+              <div>
+                <label for="movementTrendMaterialFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Material (optional)</label>
+                <select id="movementTrendMaterialFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]"><option value="ALL">All Materials</option></select>
+              </div>
+              <div>
+                <label for="movementTrendPeriodFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Period</label>
+                <select id="movementTrendPeriodFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly" selected>Monthly</option>
+                  <option value="quarterly">Quarterly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+              </div>
+            </div>
+            <p class="mt-3 text-[11px] text-[#6B7280]">Quantities remain separated by unit; historical stock is calculated from opening stock and signed movements. Reversal pairs offset their original transaction.</p>
+            <div class="mt-3 h-[340px] sm:h-[390px]">
+              <canvas id="inventoryMovementTrendChart" aria-label="Goods movement and historical stock balance trend"></canvas>
+            </div>
+          </div>
           <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
               <div>

@@ -615,6 +615,7 @@ export function buildSapDemoData(sourceRecords = dummyInventoryRecords) {
   }));
 
   const data = {
+    isDemo: true,
     asOfDate: toIsoDate(DEMO_AS_OF),
     inventoryRecords,
     goodsReceipts: goodsReceipts.sort((a, b) =>
@@ -635,6 +636,374 @@ export function buildSapDemoData(sourceRecords = dummyInventoryRecords) {
 }
 
 export const sapDemoData = buildSapDemoData();
+
+const AGING_BUCKETS = [
+  { key: '0-30', label: '0–30 days', minimum: 0, maximum: 30 },
+  { key: '31-90', label: '31–90 days', minimum: 31, maximum: 90 },
+  { key: '91-180', label: '91–180 days (3–6 months)', minimum: 91, maximum: 180 },
+  { key: '181-365', label: '6–12 months', minimum: 181, maximum: 365 },
+  { key: '366-730', label: '12–24 months', minimum: 366, maximum: 730 },
+  { key: '730+', label: 'Above 24 months', minimum: 731, maximum: Infinity }
+];
+
+function inventoryRowKey(record) {
+  return [
+    record.materialCode || record.material,
+    record.plantCodeInternal || record.plantCode || record.plant,
+    record.warehouseCode || record.storageLocation
+  ].join('|');
+}
+
+function matchesAnalyticsFilters(record, { plant = 'ALL', storageLocation = 'ALL', material = 'ALL' } = {}) {
+  const recordPlant = record.plantCodeInternal || record.plantCode || record.plant;
+  const recordWarehouse = record.warehouseCode || record.storageLocation;
+  const recordMaterial = record.materialCode || record.material;
+  return (plant === 'ALL' || recordPlant === plant || record.plant === plant) &&
+    (storageLocation === 'ALL' || recordWarehouse === storageLocation || record.storageLocation === storageLocation) &&
+    (material === 'ALL' || recordMaterial === material);
+}
+
+function movementNetQuantity(movement) {
+  const quantity = Math.abs(Number(movement.quantity) || 0);
+  if (movement.movementType === '101') return quantity;
+  if (movement.movementType === '102') return -quantity;
+  if (movement.movementType === '201') return -quantity;
+  if (movement.movementType === '202') return quantity;
+  return 0;
+}
+
+function getAnalyticsQuantity(value) {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const quantity = Number(value);
+    return Number.isFinite(quantity) ? quantity : null;
+  }
+  return null;
+}
+
+export function getInventoryAnalyticsOptions(data = sapDemoData) {
+  const inventoryRecords = data.inventoryRecords || [];
+  const uniqueOptions = (key, labelKey) => {
+    const values = new Map();
+    inventoryRecords.forEach(record => {
+      const code = record[key];
+      if (code) values.set(code, record[labelKey] || code);
+    });
+    return [...values.entries()]
+      .map(([code, name]) => ({ code, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  };
+  return {
+    plants: uniqueOptions('plantCode', 'plantName'),
+    storageLocations: uniqueOptions('warehouseCode', 'warehouseName'),
+    materials: [...new Map(inventoryRecords.map(record => [
+      record.materialCode,
+      { code: record.materialCode, name: record.materialName }
+    ])).values()].sort((a, b) => a.code.localeCompare(b.code))
+  };
+}
+
+export function buildInventoryAging({
+  data = sapDemoData,
+  plant = 'ALL',
+  storageLocation = 'ALL',
+  asOf = data.asOfDate || toIsoDate(new Date())
+} = {}) {
+  const records = (data.inventoryRecords || [])
+    .filter(record => matchesAnalyticsFilters(record, { plant, storageLocation }));
+  const bucketRows = new Map(AGING_BUCKETS.map(bucket => [
+    bucket.key,
+    { ...bucket, materialKeys: new Set(), quantityByUnit: new Map() }
+  ]));
+  const unknownOpeningByUnit = new Map();
+  const groups = new Map(records.map(record => [inventoryRowKey(record), record]));
+  const movements = [...(data.goodsReceipts || []), ...(data.goodsIssues || [])]
+    .filter(movement => groups.has(inventoryRowKey(movement)))
+    .sort((a, b) => a.postingDate.localeCompare(b.postingDate) ||
+      a.materialDocument.localeCompare(b.materialDocument));
+  const movementsByGroup = new Map();
+  movements.forEach(movement => {
+    const key = inventoryRowKey(movement);
+    if (!movementsByGroup.has(key)) movementsByGroup.set(key, []);
+    movementsByGroup.get(key).push(movement);
+  });
+  const asOfDate = new Date(`${asOf}T12:00:00`);
+  const dayMilliseconds = 86400000;
+  let dataComplete = records.length > 0 &&
+    Array.isArray(data.goodsReceipts) && Array.isArray(data.goodsIssues);
+
+  records.forEach(record => {
+    const openingStock = getAnalyticsQuantity(record.openingStock);
+    const currentStock = getAnalyticsQuantity(record.currentStock);
+    const unit = record.baseUnitOfMeasure || record.BaseUnitOfMeasure || 'Unknown unit';
+    const recordMovements = movementsByGroup.get(inventoryRowKey(record)) || [];
+    const netMovement = recordMovements.reduce((sum, movement) =>
+      sum + movementNetQuantity(movement), 0);
+    const stockUnit = record.baseUnitOfMeasure || record.BaseUnitOfMeasure;
+    const hasUnitMismatch = recordMovements.some(movement => {
+      const movementUnit = movement.unitOfEntry || movement.baseUnitOfMeasure;
+      return movementUnit && stockUnit && movementUnit !== stockUnit;
+    });
+    if (openingStock === null || currentStock === null ||
+        Math.abs(openingStock + netMovement - currentStock) > 1e-8 || hasUnitMismatch) {
+      dataComplete = false;
+    }
+    const openingQuantity = openingStock === null ? 0 : Math.max(0, openingStock);
+    let unknownOpening = openingQuantity;
+    const lots = [];
+    recordMovements.forEach(movement => {
+      if (movement.reversalOf || movement.reversedBy) return;
+      const quantity = Math.abs(Number(movement.quantity) || 0);
+      if (movement.movementType === '101' || movement.movementType === '202') {
+        lots.push({ date: movement.postingDate, quantity });
+      } else if (movement.movementType === '102' || movement.movementType === '201') {
+        let remaining = quantity;
+        const fromOpening = Math.min(unknownOpening, remaining);
+        unknownOpening -= fromOpening;
+        remaining -= fromOpening;
+        for (const lot of lots) {
+          if (remaining <= 0) break;
+          const used = Math.min(lot.quantity, remaining);
+          lot.quantity -= used;
+          remaining -= used;
+        }
+      }
+    });
+    if (unknownOpening > 0) {
+      unknownOpeningByUnit.set(unit, (unknownOpeningByUnit.get(unit) || 0) + unknownOpening);
+    }
+
+    lots.forEach(lot => {
+      if (lot.quantity <= 0 || !lot.date) return;
+      const receivedDate = new Date(`${lot.date}T12:00:00`);
+      if (Number.isNaN(receivedDate.getTime()) || receivedDate > asOfDate) return;
+      const ageDays = Math.floor((asOfDate - receivedDate) / dayMilliseconds);
+      const bucket = AGING_BUCKETS.find(item => ageDays >= item.minimum && ageDays <= item.maximum);
+      if (!bucket) return;
+      const summary = bucketRows.get(bucket.key);
+      summary.materialKeys.add(record.materialCode || record.material);
+      summary.quantityByUnit.set(unit, (summary.quantityByUnit.get(unit) || 0) + lot.quantity);
+    });
+  });
+
+  const buckets = [...bucketRows.values()].map(bucket => ({
+    key: bucket.key,
+    label: bucket.label,
+    materialCount: bucket.materialKeys.size,
+    quantityByUnit: [...bucket.quantityByUnit.entries()].map(([unit, quantity]) => ({ unit, quantity }))
+  }));
+  const movementGroups = new Map();
+  const selectedRecordKeys = new Set(records.map(inventoryRowKey));
+  records.forEach(record => {
+    const materialCode = record.materialCode || record.material;
+    if (!movementGroups.has(materialCode)) movementGroups.set(materialCode, {
+      lastUsageDate: '',
+      recentUsageCount: 0
+    });
+  });
+  const recentUsageStart = new Date(asOfDate);
+  recentUsageStart.setDate(recentUsageStart.getDate() - 365);
+  (data.goodsIssues || []).forEach(movement => {
+    if (!selectedRecordKeys.has(inventoryRowKey(movement))) return;
+    const group = movementGroups.get(movement.material);
+    if (!group || movement.movementType !== '201' || movement.reversedBy) return;
+    if (movement.postingDate > group.lastUsageDate) group.lastUsageDate = movement.postingDate;
+    const usageDate = new Date(`${movement.postingDate}T12:00:00`);
+    if (usageDate >= recentUsageStart && usageDate <= asOfDate) group.recentUsageCount += 1;
+  });
+  const movementClassifications = [
+    { label: 'Active', count: 0 },
+    { label: 'Slow moving', count: 0 },
+    { label: 'Non-moving', count: 0 }
+  ];
+  movementGroups.forEach(group => {
+    const daysSinceUsage = group.lastUsageDate
+      ? Math.floor((asOfDate - new Date(`${group.lastUsageDate}T12:00:00`)) / dayMilliseconds)
+      : Infinity;
+    const classification = daysSinceUsage <= 90 && group.recentUsageCount >= 3
+      ? movementClassifications[0]
+      : daysSinceUsage <= 365 && group.recentUsageCount > 0
+        ? movementClassifications[1]
+        : movementClassifications[2];
+    classification.count += 1;
+  });
+
+  return {
+    isDemo: Boolean(data.isDemo),
+    dataComplete,
+    asOf,
+    recordCount: records.length,
+    buckets,
+    unknownOpeningByUnit: [...unknownOpeningByUnit.entries()]
+      .map(([unit, quantity]) => ({ unit, quantity })),
+    movementClassifications
+  };
+}
+
+function buildPeriodBuckets(period, asOfDate) {
+  const count = period === 'weekly' ? 12 : period === 'quarterly' ? 8 : period === 'yearly' ? 3 : 12;
+  const buckets = [];
+  if (period === 'yearly') {
+    const currentYear = asOfDate.getFullYear();
+    for (let index = count - 1; index >= 0; index -= 1) {
+      const year = currentYear - index;
+      buckets.push({
+        label: String(year),
+        start: new Date(year, 0, 1, 12),
+        end: new Date(year, 11, 31, 12)
+      });
+    }
+    buckets[buckets.length - 1].end = new Date(asOfDate);
+    return buckets;
+  }
+  for (let index = count - 1; index >= 0; index -= 1) {
+    const end = new Date(asOfDate);
+    const start = new Date(asOfDate);
+    if (period === 'weekly') {
+      const weekday = (end.getDay() + 6) % 7;
+      end.setDate(end.getDate() - weekday + 6);
+      start.setTime(end.getTime());
+      start.setDate(start.getDate() - 6);
+      start.setDate(start.getDate() - index * 7);
+      end.setDate(end.getDate() - index * 7);
+    } else if (period === 'quarterly') {
+      const currentQuarter = Math.floor(end.getMonth() / 3);
+      const quarterStartMonth = currentQuarter * 3;
+      start.setFullYear(end.getFullYear(), quarterStartMonth, 1);
+      start.setHours(12, 0, 0, 0);
+      start.setMonth(start.getMonth() - index * 3);
+      end.setTime(start.getTime());
+      end.setMonth(end.getMonth() + 3);
+      end.setDate(0);
+      if (index === 0) end.setTime(asOfDate.getTime());
+    } else {
+      start.setDate(1);
+      start.setHours(12, 0, 0, 0);
+      start.setMonth(start.getMonth() - index);
+      end.setTime(start.getTime());
+      end.setMonth(end.getMonth() + 1);
+      end.setDate(0);
+      if (index === 0) end.setTime(asOfDate.getTime());
+    }
+    const label = period === 'weekly'
+      ? `Week of ${start.toLocaleDateString('en', { month: 'short', day: 'numeric' })}`
+      : period === 'quarterly'
+        ? `Q${Math.floor(start.getMonth() / 3) + 1} ${start.getFullYear()}`
+        : start.toLocaleDateString('en', { month: 'short', year: 'numeric' });
+    buckets.push({ label, start, end });
+  }
+  return buckets;
+}
+
+export function buildInventoryMovementTrend({
+  data = sapDemoData,
+  plant = 'ALL',
+  storageLocation = 'ALL',
+  material = 'ALL',
+  period = 'monthly'
+} = {}) {
+  const inventoryRecords = (data.inventoryRecords || [])
+    .filter(record => matchesAnalyticsFilters(record, { plant, storageLocation, material }));
+  const recordsByKey = new Map(inventoryRecords.map(record => [inventoryRowKey(record), record]));
+  const transactions = [...(data.goodsReceipts || []), ...(data.goodsIssues || [])]
+    .filter(transaction => recordsByKey.has(inventoryRowKey(transaction)))
+    .sort((a, b) => a.postingDate.localeCompare(b.postingDate));
+  const asOfDate = new Date(`${data.asOfDate || toIsoDate(new Date())}T12:00:00`);
+  const buckets = buildPeriodBuckets(period, asOfDate);
+  const units = new Map();
+  let dataComplete = inventoryRecords.length > 0 &&
+    Array.isArray(data.goodsReceipts) && Array.isArray(data.goodsIssues);
+  inventoryRecords.forEach(record => {
+    const unit = record.baseUnitOfMeasure || record.BaseUnitOfMeasure || 'Unknown unit';
+    if (!units.has(unit)) units.set(unit, {
+      openingStock: 0,
+      currentStock: 0,
+      goodsReceipt: 0,
+      goodsIssue: 0,
+      periodRows: buckets.map(() => ({ goodsReceipt: 0, goodsIssue: 0, netMovement: 0, stockBalance: 0 }))
+    });
+    const summary = units.get(unit);
+    const openingStock = getAnalyticsQuantity(record.openingStock);
+    const currentStock = getAnalyticsQuantity(record.currentStock);
+    if (openingStock === null || currentStock === null) {
+      dataComplete = false;
+      return;
+    }
+    summary.openingStock += openingStock;
+    summary.currentStock += currentStock;
+  });
+  const movementRows = transactions.map(transaction => ({
+    transaction,
+    date: new Date(`${transaction.postingDate}T12:00:00`),
+    net: movementNetQuantity(transaction),
+    unit: transaction.unitOfEntry || transaction.baseUnitOfMeasure || 'Unknown unit'
+  })).filter(row => !Number.isNaN(row.date.getTime()) && row.date <= asOfDate);
+  if (movementRows.some(({ transaction }) => {
+    const record = recordsByKey.get(inventoryRowKey(transaction));
+    const stockUnit = record?.baseUnitOfMeasure || record?.BaseUnitOfMeasure;
+    const movementUnit = transaction.unitOfEntry || transaction.baseUnitOfMeasure;
+    return movementUnit && stockUnit && movementUnit !== stockUnit;
+  })) {
+    dataComplete = false;
+  }
+  if (movementRows.some(row => !units.has(row.unit))) dataComplete = false;
+  movementRows.forEach(row => {
+    const summary = units.get(row.unit);
+    if (!summary) return;
+    if (row.transaction.movementType === '101' || row.transaction.movementType === '102') {
+      summary.goodsReceipt += row.net;
+    } else {
+      summary.goodsIssue -= row.net;
+    }
+    const bucketIndex = buckets.findIndex(bucket => row.date >= bucket.start && row.date <= bucket.end);
+    if (bucketIndex >= 0) {
+      const periodRow = summary.periodRows[bucketIndex];
+      if (row.transaction.movementType === '101' || row.transaction.movementType === '102') {
+        periodRow.goodsReceipt += row.net;
+      } else {
+        periodRow.goodsIssue -= row.net;
+      }
+      periodRow.netMovement += row.net;
+    }
+  });
+  units.forEach((summary, unit) => {
+    let runningBalance = summary.openingStock;
+    const allUnitMovements = movementRows.filter(row => row.unit === unit);
+    const netHistory = allUnitMovements.reduce((sum, row) => sum + row.net, 0);
+    const unitCurrentStock = inventoryRecords
+      .filter(record => (record.baseUnitOfMeasure || record.BaseUnitOfMeasure || 'Unknown unit') === unit)
+      .reduce((sum, record) => sum + (getAnalyticsQuantity(record.currentStock) || 0), 0);
+    if (Math.abs(summary.openingStock + netHistory - unitCurrentStock) > 1e-8) {
+      dataComplete = false;
+    }
+    movementRows.forEach(row => {
+      if (row.unit === unit && row.date < buckets[0].start) runningBalance += row.net;
+    });
+    summary.periodRows.forEach(periodRow => {
+      runningBalance += periodRow.netMovement;
+      periodRow.stockBalance = runningBalance;
+    });
+  });
+  return {
+    isDemo: Boolean(data.isDemo),
+    dataComplete,
+    recordCount: inventoryRecords.length,
+    period,
+    labels: buckets.map(bucket => bucket.label),
+    units: [...units.entries()].map(([unit, summary]) => ({
+      unit,
+      goodsReceipt: summary.goodsReceipt,
+      goodsIssue: summary.goodsIssue,
+      netMovement: summary.goodsReceipt - summary.goodsIssue,
+      currentStock: summary.currentStock,
+      periodGoodsReceipt: summary.periodRows.reduce((sum, row) => sum + row.goodsReceipt, 0),
+      periodGoodsIssue: summary.periodRows.reduce((sum, row) => sum + row.goodsIssue, 0),
+      periodNetMovement: summary.periodRows.reduce((sum, row) => sum + row.netMovement, 0),
+      periods: summary.periodRows
+    })),
+    transactionCount: movementRows.length
+  };
+}
 
 function getDateOnly(date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
