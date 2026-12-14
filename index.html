@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#F8F9FA">
   <title>Inventory Monitoring Dashboard</title>
   <link rel="stylesheet" href="./css/style.css">
-  <link rel="stylesheet" href="./css/responsive.css">
+  <link rel="stylesheet" href="./css/responsive.css?v=3">
+  <link rel="stylesheet" href="./css/inventory-summary.css">
   <script defer src="./js/vendor/chart.umd.min.js"></script>
   <script defer src="./js/vendor/xlsx.full.min.js"></script>
   <script defer src="./js/vendor/lucide.min.js"></script> 
@@ -353,10 +354,6 @@
             <span id="scopePlantTag" class="px-2.5 py-1 rounded-lg bg-[#F8F9FA] text-[#1F2937] font-semibold border border-[#E5E7EB]">
               All Plants
             </span>
-            <span class="text-[#9CA3AF]">/</span>
-            <span id="scopeWarehouseTag" class="px-2.5 py-1 rounded-lg bg-[#F8F9FA] text-[#1F2937] font-semibold border border-[#E5E7EB]">
-              All Warehouses
-            </span>
             <span id="scopeSchemaTag" class="px-2.5 py-1 rounded-lg bg-[#000000] text-[#FFFFFF] font-semibold border border-[#FECACA]">
               0 Fields Detected
             </span>
@@ -382,7 +379,8 @@
               <p class="text-xs text-[#6B7280] mt-1">Unique material codes</p>
             </div>
 
-            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
+            <div class="summary-interactive-card bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4"
+              data-summary-card="records" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="inventorySummaryModal" aria-label="View Inventory Records details">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Inventory Records</span>
                 <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
@@ -395,7 +393,8 @@
               <p class="text-xs text-[#6B7280] mt-1">Inventory records</p>
             </div>
 
-            <div class="bg-white rounded-xl border-2 border-[#D62828] p-3.5 sm:p-4">
+            <div class="summary-interactive-card bg-white rounded-xl border-2 border-[#D62828] p-3.5 sm:p-4"
+              data-summary-card="critical" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="inventorySummaryModal" aria-label="View Critical Stock details">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#D62828]">Critical Stock</span>
                 <div class="w-8 h-8 rounded-xl bg-[#FEE2E2] flex items-center justify-center text-[#D62828]">
@@ -408,7 +407,8 @@
               <p class="text-xs text-[#991B1B] mt-1">&le; Reorder Level</p>
             </div>
 
-            <div class="bg-[#F3F4F6] rounded-xl border border-[#F59E0B] p-3.5 sm:p-4">
+            <div class="summary-interactive-card bg-[#F3F4F6] rounded-xl border border-[#F59E0B] p-3.5 sm:p-4"
+              data-summary-card="low" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="inventorySummaryModal" aria-label="View Low Items details">
               <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-wider text-[#92400E]">Low Items</span>
               <div class="w-8 h-8 rounded-xl bg-white border border-[#F59E0B] flex items-center justify-center text-[#92400E]">
@@ -421,7 +421,8 @@
               <p class="text-xs text-[#6B7280] mt-1">Approaching Min Stock</p>
             </div>
 
-            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
+            <div class="summary-interactive-card bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4"
+              data-summary-card="normal" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="inventorySummaryModal" aria-label="View Normal Stock details">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#166534]">Normal Stock</span>
                 <div class="w-8 h-8 rounded-xl bg-[#DCFCE7] flex items-center justify-center text-[#166534]">
@@ -434,7 +435,8 @@
               <p id="kpiUnclassifiedNote" class="text-xs text-[#6B7280] mt-1">Healthy stock levels</p>
             </div>
 
-            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
+            <div class="summary-interactive-card bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4"
+              data-summary-card="reorder-level" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="inventorySummaryModal" aria-label="View Reorder Level details">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#DC2626]">Re-Order Level</span>
                 <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
@@ -447,7 +449,8 @@
               <p class="text-xs text-[#DC2626] mt-1">Re-Ordel Level</p>
             </div>
 
-            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
+            <div class="summary-interactive-card bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4"
+              data-summary-card="reorder-quantity" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="inventorySummaryModal" aria-label="View Reorder Quantity details">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Re-Order Quantity</span>
                 <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
@@ -460,7 +463,8 @@
               <p class="text-xs text-[#6B7280] mt-1">Re-Order Quantity</p>
             </div>
 
-            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4">
+            <div class="summary-interactive-card bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4"
+              data-summary-card="lead-time" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="inventorySummaryModal" aria-label="View Lead Time details">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Lead Time</span>
                 <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
@@ -486,26 +490,17 @@
             </div>
 
             <div class="lg:col-span-2 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
-              <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+              <div class="dashboard-aging-header flex flex-col gap-3 mb-4">
                 <div>
                   <h3 class="text-sm font-bold text-[#1F2937]">Inventory Aging &amp; Movement Analysis</h3>
                   <p class="text-xs text-[#6B7280]">Remaining receipt-lot age and material movement classification</p>
                 </div>
-
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                <div>
+                <div class="w-full sm:w-1/2 sm:max-w-[240px]">
                   <label for="agingPlantFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Plant</label>
                   <select id="agingPlantFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
                     <option value="ALL">All Plants</option>
                   </select>
                 </div>
-                <!-- <div>
-                  <label for="agingWarehouseFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Warehouse</label>
-                  <select id="agingWarehouseFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
-                    <option value="ALL">All Warehouses</option>
-                  </select>
-                </div> -->
               </div>
               <p id="agingChartStatus" class="mb-3 text-[11px] text-[#6B7280]" role="status">Loading demo receipt and movement history…</p>
               <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
@@ -692,7 +687,7 @@
               </span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="dashboard-three-column-grid grid gap-3">
               <div>
                 <label for="trendPeriodFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Period</label>
                 <select id="trendPeriodFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
@@ -722,7 +717,7 @@
               </div> -->
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="dashboard-three-column-grid grid gap-3">
               <div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Selected period usage</div>
                 <div id="trendTotalUsage" class="mt-1 text-xl font-extrabold text-[#D62828] tabular-nums">0</div>
@@ -896,28 +891,11 @@
                 <div id="movementKpiCurrentStock" class="mt-1 text-base font-extrabold text-[#1F2937] tabular-nums">—</div>
               </div>
             </div>
-            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <div class="mt-4 dashboard-three-column-grid grid gap-3">
               <div>
                 <label for="movementTrendPlantFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Plant</label>
                 <select id="movementTrendPlantFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
                   <option value="ALL">All Plants</option>
-                </select>
-              </div>
-              <!-- <div>
-                <label for="movementTrendWarehouseFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Warehouse / Storage Location</label>
-<<<<<<< HEAD
-                <select id="movementTrendWarehouseFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]"><option value="ALL">All Warehouses</option></select>
-              </div> -->
-=======
-                <select id="movementTrendWarehouseFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
-                  <option value="ALL">All Warehouses</option>
-                </select>
-              </div>
->>>>>>> 5c9852240869bd2de1f8dd8ea9fcd2014e766179
-              <div>
-                <label for="movementTrendMaterialFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Material (optional)</label>
-                <select id="movementTrendMaterialFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
-                  <option value="ALL">All Materials</option>
                 </select>
               </div>
               <div>
@@ -927,6 +905,12 @@
                   <option value="monthly" selected>Monthly</option>
                   <option value="quarterly">Quarterly</option>
                   <option value="yearly">Yearly</option>
+                </select>
+              </div>
+              <div>
+                <label for="movementTrendMaterialFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Material (optional)</label>
+                <select id="movementTrendMaterialFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
+                  <option value="ALL">All Materials</option>
                 </select>
               </div>
             </div>
@@ -943,7 +927,7 @@
               </div>
               <span id="movementTotalCount" class="rounded-lg bg-[#F8F9FA] border border-[#E5E7EB] px-2.5 py-1 text-[11px] font-semibold text-[#374151]">0 records</span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+            <div class="dashboard-three-column-grid grid gap-3 mt-4">
               <div>
                 <label for="movementDatasetFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Transaction Dataset</label>
                 <select id="movementDatasetFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
@@ -1273,12 +1257,12 @@
                   <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
                     <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Total Downtime</div>
                     <div id="reliabilityKpiDowntime" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div>
-                    <div class="mt-1 text-[10px] text-[#6B7280]">Breakdown_Time_min</div>
+                    <div id="reliabilityKpiDowntimeDetail" class="mt-1 text-[10px] text-[#6B7280]">Breakdown_Time_min</div>
                   </article>
                   <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
                     <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Total Operating Time</div>
                     <div id="reliabilityKpiOperating" class="mt-2 text-xl font-extrabold text-[#1F2937]">—</div>
-                    <div class="mt-1 text-[10px] text-[#6B7280]">Loading_Time_min monthly total</div>
+                    <div id="reliabilityKpiOperatingDetail" class="mt-1 text-[10px] text-[#6B7280]">Loading_Time_min monthly total</div>
                   </article>
                   <article class="rounded-xl border border-[#E5E7EB] bg-white p-4">
                     <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Total Sparepart Cost</div>
@@ -1324,7 +1308,7 @@
                     <p class="text-[11px] text-[#6B7280]">Total frequency of trouble events.</p>
                     <div class="reliability-chart-wrap">
                       <canvas id="reliabilityFrequencyChart"></canvas>
-                      <div id("reliabilityFrequencyEmpty" class("hidden py-12 text-center text-xs text([#6B7280])">No monthly data for the current filters.</div>
+                      <div id="reliabilityFrequencyEmpty" class="hidden py-12 text-center text-xs text-[#6B7280]">No monthly data for the current filters.</div>
                     </div>
                   </article>
                 </div>
@@ -1465,7 +1449,7 @@
               <h2 class="text-base font-bold text-[#1F2937]">Material Classification &amp; Sub-Parts</h2>
               <p class="text-xs text-[#6B7280]">Groups are assigned explicitly; similar names are never merged automatically.</p>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+            <div class="dashboard-three-column-grid grid gap-3 mt-4">
               <div>
                 <label for="materialLifecycleFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Lifecycle Status</label>
                 <select id="materialLifecycleFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]">
@@ -1942,6 +1926,63 @@
           </svg>
           <span>Download Excel (.xlsx)</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="inventorySummaryModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-[#1F2937]/55 p-3 sm:p-5"
+    role="dialog" aria-modal="true" aria-labelledby="inventorySummaryTitle">
+    <div class="inventory-summary-panel bg-white rounded-2xl border border-[#E5E7EB] shadow-2xl w-full max-w-7xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="flex items-start justify-between gap-4 px-4 py-4 sm:px-6 border-b border-[#E5E7EB]">
+        <div class="min-w-0">
+          <h2 id="inventorySummaryTitle" class="text-base sm:text-lg font-bold text-[#1F2937]">Inventory Details</h2>
+          <p id="inventorySummaryCount" class="mt-1 text-xs text-[#6B7280]" aria-live="polite">Loading inventory details...</p>
+        </div>
+        <button id="closeInventorySummaryModalBtn" type="button" aria-label="Close inventory details"
+          class="shrink-0 p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D62828]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="inventory-summary-filters p-4 sm:px-6 sm:pt-4 sm:pb-3">
+        <label class="sm:col-span-1">
+          <span class="sr-only">Search Material ID or Description</span>
+          <input id="inventorySummarySearch" type="search" placeholder="Search Material ID or Description"
+            class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2.5 text-sm text-[#1F2937] focus:bg-white focus:outline-none focus:border-[#D62828]">
+        </label>
+        <label>
+          <span class="sr-only">Filter by Plant</span>
+          <select id="inventorySummaryPlantFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2.5 text-sm text-[#1F2937]">
+            <option value="ALL">All Plants</option>
+          </select>
+        </label>
+        <label>
+          <span class="sr-only">Filter by Storage Location</span>
+          <select id="inventorySummaryStorageFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2.5 text-sm text-[#1F2937]">
+            <option value="ALL">All Storage Locations</option>
+          </select>
+        </label>
+      </div>
+      <div id="inventorySummaryMessage" class="hidden mx-4 sm:mx-6 mb-3 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-4 py-8 text-center text-sm text-[#6B7280]" role="status"></div>
+      <div id="inventorySummaryTableWrap" class="inventory-summary-table-wrap mx-4 sm:mx-6 mb-3 flex-1 overflow-auto rounded-xl border border-[#E5E7EB]">
+        <table class="inventory-summary-table w-full text-left text-xs">
+          <thead id="inventorySummaryTableHead" class="sticky top-0 z-10 bg-[#F8F9FA] text-[#6B7280]"></thead>
+          <tbody id="inventorySummaryTableBody" class="divide-y divide-[#E5E7EB]"></tbody>
+        </table>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 border-t border-[#E5E7EB]">
+        <label class="flex items-center gap-2 text-xs text-[#6B7280]">
+          Rows per page
+          <select id="inventorySummaryPageSize" class="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1.5 text-xs text-[#374151]">
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </label>
+        <div class="flex items-center gap-2">
+          <span id="inventorySummaryPageInfo" class="text-xs text-[#6B7280]">Page 1 of 1</span>
+          <button id="inventorySummaryPrevPage" type="button" class="rounded-lg border border-[#E5E7EB] px-3 py-1.5 text-xs font-semibold text-[#374151] hover:bg-[#F3F4F6] disabled:opacity-40">Previous</button>
+          <button id="inventorySummaryNextPage" type="button" class="rounded-lg border border-[#E5E7EB] px-3 py-1.5 text-xs font-semibold text-[#374151] hover:bg-[#F3F4F6] disabled:opacity-40">Next</button>
+        </div>
       </div>
     </div>
   </div>

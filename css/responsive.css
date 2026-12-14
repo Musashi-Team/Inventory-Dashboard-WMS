@@ -1260,3 +1260,28 @@ thead th.sticky-col-right {
       }
     }
   
+    .dashboard-three-column-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .dashboard-aging-header {
+      align-items: flex-start;
+    }
+
+    @media (min-width: 640px) {
+      .dashboard-aging-header {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+
+      .dashboard-aging-header > div:last-child {
+        width: 50%;
+        max-width: 240px;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .dashboard-three-column-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }

@@ -235,14 +235,19 @@ function renderKpis(rows) {
   const machineRows = filteredMachines('reliability', '', false);
   const dummyCost = sum(machineRows, 'consumableCostRp');
   const dummyOperatingHours = sum(machineRows, 'operatingHours');
-  document.getElementById('reliabilityKpiBreakdowns').textContent = monthlyAvailable ? formatNumber(sum(rows, 'frequency')) : '—';
-  document.getElementById('reliabilityKpiDowntime').textContent = monthlyAvailable ? formatDuration(sum(rows, 'breakdownTimeMinutes')) : '—';
-  document.getElementById('reliabilityKpiDowntimeDetail').textContent = monthlyAvailable ? 'Source: Breakdown_Time_min' : 'No monthly data for the current filters.';
-  document.getElementById('reliabilityKpiOperating').textContent = monthlyAvailable ? formatDuration(sum(rows, 'loadingTimeMinutes')) : '—';
-  document.getElementById('reliabilityKpiOperatingDetail').textContent = monthlyAvailable
+  const setText = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+  };
+
+  setText('reliabilityKpiBreakdowns', monthlyAvailable ? formatNumber(sum(rows, 'frequency')) : '—');
+  setText('reliabilityKpiDowntime', monthlyAvailable ? formatDuration(sum(rows, 'breakdownTimeMinutes')) : '—');
+  setText('reliabilityKpiDowntimeDetail', monthlyAvailable ? 'Source: Breakdown_Time_min' : 'No monthly data for the current filters.');
+  setText('reliabilityKpiOperating', monthlyAvailable ? formatDuration(sum(rows, 'loadingTimeMinutes')) : '—');
+  setText('reliabilityKpiOperatingDetail', monthlyAvailable
     ? `Monthly Loading_Time_min. Separate master dummy: ${formatNumber(dummyOperatingHours)} h.`
-    : `No monthly data. Separate master dummy: ${formatNumber(dummyOperatingHours)} h.`;
-  document.getElementById('reliabilityKpiCost').textContent = formatCurrency(dummyCost);
+    : `No monthly data. Separate master dummy: ${formatNumber(dummyOperatingHours)} h.`);
+  setText('reliabilityKpiCost', formatCurrency(dummyCost));
 }
 
 function disposeCharts() {
@@ -276,8 +281,10 @@ function chartBaseOptions() {
 }
 
 function showChartEmpty(canvasId, emptyId, empty) {
-  document.getElementById(canvasId).classList.toggle('hidden', empty);
-  document.getElementById(emptyId).classList.toggle('hidden', !empty);
+  const canvas = document.getElementById(canvasId);
+  const emptyElement = document.getElementById(emptyId);
+  if (canvas) canvas.classList.toggle('hidden', empty);
+  if (emptyElement) emptyElement.classList.toggle('hidden', !empty);
 }
 
 function renderGauge(rows) {

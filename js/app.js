@@ -1,4 +1,4 @@
-import { initializeDashboard } from './dashboard.js?v=warehouse-maintenance-3';
+import { initializeDashboard } from './dashboard.js?v=warehouse-maintenance-4';
 import { getSapDemoData } from './api.js?v=warehouse-maintenance-1';
 import { initializeOperations } from './operations.js?v=warehouse-maintenance-2';
 import { initializeUsageTrends } from './usage-trends.js?v=warehouse-maintenance-1';

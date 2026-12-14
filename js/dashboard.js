@@ -1,5 +1,6 @@
 import { getInventory, getInventoryOptions } from './api.js?v=warehouse-maintenance-1';
 import { buildDashboardSummary } from './inventory.js';
+import { initializeInventorySummaryModal } from './inventory-summary-modal.js';
 import { getSavedLanguage, saveLanguage } from './language.js';
 import { getSavedTheme, saveTheme } from './theme.js';
 
@@ -1254,7 +1255,8 @@ export function initializeDashboard() {
           ? 'All Warehouses'
           : (state.warehouseOptionsMap.get(state.warehouseFilter) || state.warehouseFilter);
         document.getElementById('scopePlantTag').textContent = pLabel;
-        document.getElementById('scopeWarehouseTag').textContent = wLabel;
+        const scopeWarehouseTag = document.getElementById('scopeWarehouseTag');
+        if (scopeWarehouseTag) scopeWarehouseTag.textContent = wLabel;
         document.getElementById('scopeSchemaTag').textContent =
           `${state.dynamicColumns.length} Data Fields • ${getGlobalFilteredRecords().length.toLocaleString()} Rows`;
       }
@@ -1941,7 +1943,7 @@ export function initializeDashboard() {
                 <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] mb-1.5">
                   All Inventory Fields (${rawEntries.length} Fields)
                 </div>
-                <div class="max-h-56 overflow-y-auto pr-1">
+                <div class="pr-1">
                   ${rawAttributesHtml}
                 </div>
               </div>
@@ -2466,6 +2468,14 @@ export function initializeDashboard() {
 
         document.getElementById('exportFilteredBtn').addEventListener('click', () => {
           exportToExcel('FILTERED');
+        });
+
+        initializeInventorySummaryModal({
+          getScopedRecords: getGlobalFilteredRecords,
+          getAllRecords: () => state.records,
+          getEffectiveThresholds: record => getEffectiveThresholds(record, state.stockRules),
+          getPlantLabel: code => state.plantOptionsMap.get(code) || code,
+          getStorageLabel: code => state.warehouseOptionsMap.get(code) || code
         });
       }
 
