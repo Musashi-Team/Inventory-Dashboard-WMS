@@ -279,18 +279,18 @@ export async function initializeInventoryAnalytics(dataPromise = getSapDemoData(
     state.agingPlant = event.target.value;
     renderAging();
   });
-  document.getElementById('agingWarehouseFilter').addEventListener('change', event => {
-    state.agingWarehouse = event.target.value;
-    renderAging();
-  });
+  // document.getElementById('agingWarehouseFilter').addEventListener('change', event => {
+  //   state.agingWarehouse = event.target.value;
+  //   renderAging();
+  // });
   document.getElementById('movementTrendPlantFilter').addEventListener('change', event => {
     state.movementPlant = event.target.value;
     renderMovementTrend();
   });
-  document.getElementById('movementTrendWarehouseFilter').addEventListener('change', event => {
-    state.movementWarehouse = event.target.value;
-    renderMovementTrend();
-  });
+  // document.getElementById('movementTrendWarehouseFilter').addEventListener('change', event => {
+  //   state.movementWarehouse = event.target.value;
+  //   renderMovementTrend();
+  // });
   document.getElementById('movementTrendMaterialFilter').addEventListener('change', event => {
     state.material = event.target.value;
     renderMovementTrend();
@@ -312,9 +312,9 @@ export async function initializeInventoryAnalytics(dataPromise = getSapDemoData(
     state.data = await dataPromise;
     const options = getInventoryAnalyticsOptions(state.data);
     setSelectOptions(document.getElementById('agingPlantFilter'), options.plants, 'All Plants');
-    setSelectOptions(document.getElementById('agingWarehouseFilter'), options.storageLocations, 'All Warehouses');
+    // setSelectOptions(document.getElementById('agingWarehouseFilter'), options.storageLocations, 'All Warehouses');
     setSelectOptions(document.getElementById('movementTrendPlantFilter'), options.plants, 'All Plants');
-    setSelectOptions(document.getElementById('movementTrendWarehouseFilter'), options.storageLocations, 'All Warehouses');
+    // setSelectOptions(document.getElementById('movementTrendWarehouseFilter'), options.storageLocations, 'All Warehouses');
     document.getElementById('movementTrendMaterialFilter').innerHTML =
       '<option value="ALL">All Materials</option>' +
       options.materials.map(material =>
