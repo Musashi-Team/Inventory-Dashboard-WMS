@@ -150,10 +150,6 @@ export async function initializeUsageTrends(dataPromise = getSapDemoData()) {
     state.plant = event.target.value;
     renderTrend();
   });
-  // document.getElementById('trendWarehouseFilter').addEventListener('change', event => {
-  //   state.storageLocation = event.target.value;
-  //   renderTrend();
-  // });
   document.getElementById('themeToggleBtn').addEventListener('click', () => {
     requestAnimationFrame(renderTrend);
   });
@@ -168,7 +164,6 @@ export async function initializeUsageTrends(dataPromise = getSapDemoData()) {
         .join('');
     const options = getSapPlantAndLocationOptions();
     setSelectOptions(document.getElementById('trendPlantFilter'), options.plants, 'All Plants');
-    // setSelectOptions(document.getElementById('trendWarehouseFilter'), options.storageLocations, 'All Warehouses');
     renderTrend();
   } catch (error) {0
     console.error('Unable to initialize usage trend filters.', error);
