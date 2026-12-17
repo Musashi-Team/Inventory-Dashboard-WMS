@@ -148,7 +148,7 @@ function getMovementColumns() {
   return [
     'Material', 'Material Description', 'Plant', 'Movement Type', 'Storage Location',
     'Special Stock', 'Reference', 'Material Document', 'Material Doc. Item',
-    'Posting Date', 'Supplier', quantityLabel, 'Unit of Entry', 'Purchase Order',
+    'Posting Date', 'Supplier', quantityLabel, 'Unit of Entry', 'Purchase Request',
     'Quantity', 'Document Header Text', 'Username', 'Reversal Of'
   ];
 }
@@ -249,7 +249,7 @@ function renderPurchasingRow(order) {
   }
   const overdue = isOrderOverdue(order);
   return `<tr class="border-b border-[#E5E7EB] hover:bg-[#F8F9FA] ${overdue ? 'border-l-4 border-l-[#D62828]' : ''}">
-    <td class="px-3 py-2">${badge('PO')}</td>
+    <td class="px-3 py-2">${badge('PR')}</td>
     <td class="px-3 py-2 font-mono font-bold text-[#1F2937] whitespace-nowrap">${escapeHtml(order.purchaseOrder)}</td>
     <td class="px-3 py-2 font-bold whitespace-nowrap">${escapeHtml(order.material)}</td>
     <td class="px-3 py-2">${escapeHtml(order.materialDescription)}</td>

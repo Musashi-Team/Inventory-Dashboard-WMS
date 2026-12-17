@@ -464,16 +464,13 @@
 
             <div class="summary-interactive-card bg-white rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4"
               data-summary-card="lead-time" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="inventorySummaryModal" aria-label="View Lead Time details">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between h-8">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Lead Time</span>
-                <div class="w-8 h-8 rounded-xl bg-[#F3F4F6] flex items-center justify-center text-[#374151]">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                  </svg>
-                </div>
               </div>
-              <div id="kpiLeadTime" class="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-2 tabular-nums">0</div>
-              <p class="text-xs text-[#6B7280] mt-1">Lead Time</p>
+              <div class="mt-2 flex items-center text-[#1F2937]">
+                <i data-lucide="clock" class="w-8 h-8"></i>
+              </div>
+              <p class="text-xs text-[#6B7280] mt-1">View Details</p>
             </div>
           </div>
 
@@ -519,31 +516,19 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div class="lg:col-span-8 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
-              <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <h3 class="text-sm font-bold text-[#1F2937]">Monthly Material Usage</h3>
-                  <p class="text-xs text-[#6B7280]">Current-year inventory usage trend</p>
-                </div>
-                <button id="monthlyUsageViewDetailsBtn" type="button"
-                  class="inline-flex items-center gap-1.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5 text-[11px] font-semibold text-[#991B1B] transition-colors hover:bg-[#FEE2E2]">
-                  View Details <span aria-hidden="true">→</span>
-                </button>
+          <div class="bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
+            <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-[#1F2937]">Monthly Material Usage</h3>
+                <p class="text-xs text-[#6B7280]">Current-year inventory usage trend</p>
               </div>
-              <div class="relative min-h-[220px]">
-                <canvas id="overviewUsageChart"></canvas>
-              </div>
+              <button id="monthlyUsageViewDetailsBtn" type="button"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5 text-[11px] font-semibold text-[#991B1B] transition-colors hover:bg-[#FEE2E2]">
+                View Details <span aria-hidden="true">→</span>
+              </button>
             </div>
-
-            <div class="lg:col-span-4 bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-col">
-              <div class="mb-3">
-                <h3 class="text-sm font-bold text-[#1F2937]">Material Category Mix</h3>
-                <p class="text-xs text-[#6B7280]">Inventory distribution by category</p>
-              </div>
-              <div class="relative min-h-[220px]">
-                <canvas id="overviewCategoryChart"></canvas>
-              </div>
+            <div class="relative min-h-[220px]">
+              <canvas id="overviewUsageChart"></canvas>
             </div>
           </div>
 
@@ -726,6 +711,145 @@
             </div>
             <div class="h-[300px]">
               <canvas id="trendUsageChart"></canvas>
+            </div>
+          </div>
+
+          <div id="lead-time-trend" class="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-[#1F2937]">Lead Time Trend</h3>
+                <p class="text-xs text-[#6B7280]">Actual and running procurement lead-time monitoring</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-[#6B7280]">
+                <span id="leadTimeLastUpdated">Last updated: —</span>
+                <button id="leadTimeRefreshBtn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] px-2.5 py-1.5 font-semibold text-[#374151]">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  Refresh
+                </button>
+              </div>
+            </div>
+
+            <div id="leadTimeKpis" class="grid grid-cols-2 lg:grid-cols-6 gap-3"></div>
+
+            <div class="rounded-xl border border-[#E5E7EB] p-3 space-y-3">
+              <div class="lead-time-filter-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
+                <div>
+                  <label for="leadTimePlantFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Plant</label>
+                  <select id="leadTimePlantFilter" class="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] px-2 py-2 text-xs text-[#1F2937]">
+                    <option value="ALL">All Plants</option>
+                    <option value="6410">6410 — Cikarang</option>
+                    <option value="6420">6420 — Karawang</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="leadTimeMaterialFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Material</label>
+                  <select id="leadTimeMaterialFilter" class="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] px-2 py-2 text-xs text-[#1F2937]">
+                    <option value="ALL">All Materials</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="leadTimeClassificationFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Classification</label>
+                  <select id="leadTimeClassificationFilter" class="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] px-2 py-2 text-xs text-[#1F2937]">
+                    <option value="ALL">All</option>
+                    <option value="Standard">Standard</option>
+                    <option value="Special">Special</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="leadTimeSupplierFilter" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Supplier</label>
+                  <select id="leadTimeSupplierFilter" class="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] px-2 py-2 text-xs text-[#1F2937]">
+                    <option value="ALL">All Suppliers</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="leadTimeStartDate" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Start Date</label>
+                  <input id="leadTimeStartDate" type="date" class="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] px-2 py-2 text-xs text-[#1F2937]" />
+                </div>
+                <div>
+                  <label for="leadTimeEndDate" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">End Date</label>
+                  <input id="leadTimeEndDate" type="date" class="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] px-2 py-2 text-xs text-[#1F2937]" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1" aria-label="Chart type">
+                  <button type="button" class="lead-chart-type rounded-lg border border-[#D62828] bg-[#FEF2F2] px-2.5 py-1.5 text-[11px] font-bold text-[#991B1B]" data-chart-type="candlestick">Candlestick</button>
+                  <button type="button" class="lead-chart-type rounded-lg border border-[#E5E7EB] px-2.5 py-1.5 text-[11px] font-semibold text-[#374151]" data-chart-type="line">Line</button>
+                  <button type="button" class="lead-chart-type rounded-lg border border-[#E5E7EB] px-2.5 py-1.5 text-[11px] font-semibold text-[#374151]" data-chart-type="area">Area</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-1" aria-label="Timeframe">
+                  <button type="button" class="lead-timeframe rounded-lg border border-[#E5E7EB] px-2 py-1 text-[11px] font-semibold" data-timeframe="1D">1D</button>
+                  <button type="button" class="lead-timeframe rounded-lg border border-[#E5E7EB] px-2 py-1 text-[11px] font-semibold" data-timeframe="1W">1W</button>
+                  <button type="button" class="lead-timeframe rounded-lg border border-[#D62828] bg-[#FEF2F2] px-2 py-1 text-[11px] font-bold text-[#991B1B]" data-timeframe="1M">1M</button>
+                  <button type="button" class="lead-timeframe rounded-lg border border-[#E5E7EB] px-2 py-1 text-[11px] font-semibold" data-timeframe="3M">3M</button>
+                  <button type="button" class="lead-timeframe rounded-lg border border-[#E5E7EB] px-2 py-1 text-[11px] font-semibold" data-timeframe="1Y">1Y</button>
+                  <button type="button" class="lead-timeframe rounded-lg border border-[#E5E7EB] px-2 py-1 text-[11px] font-semibold" data-timeframe="ALL">ALL</button>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button id="leadChartZoomOut" type="button" class="rounded-lg border border-[#E5E7EB] px-2 py-1 text-[11px] font-bold">−</button>
+                  <button id="leadChartZoomIn" type="button" class="rounded-lg border border-[#E5E7EB] px-2 py-1 text-[11px] font-bold">+</button>
+                  <button id="leadChartResetZoom" type="button" class="rounded-lg border border-[#E5E7EB] px-2.5 py-1 text-[11px] font-semibold">Reset</button>
+                </div>
+              </div>
+
+              <div class="lead-time-chart-wrap relative h-[320px]">
+                <canvas id="leadTimeChart" class="h-full w-full"></canvas>
+                <div id="leadTimeChartEmpty" class="hidden absolute inset-0 flex items-center justify-center rounded-lg bg-white/90 text-sm text-[#6B7280]">
+                  No completed purchase items in this period.
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div class="flex items-center gap-4">
+                  <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#D62828]"></span>Actual Lead Time</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#6B7280]"></span>Running Lead Time</span>
+                </div>
+                <span id="leadTimeChartDetail" class="text-[#6B7280]">Select a point to inspect purchase items.</span>
+              </div>
+            </div>
+
+            <div class="lead-time-bottom-grid grid grid-cols-1 xl:grid-cols-3 gap-4">
+              <div class="lead-time-running-card xl:col-span-2 rounded-xl border border-[#E5E7EB] overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[#E5E7EB]">
+                  <div>
+                    <h4 class="text-sm font-bold text-[#1F2937]">Running PR Monitor</h4>
+                    <p class="text-[11px] text-[#6B7280]">Outstanding purchase requests</p>
+                  </div>
+                  <input id="leadTimeRunningSearch" type="search" placeholder="Search PR, material, supplier..." class="w-full sm:w-64 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs text-[#1F2937]" />
+                </div>
+                <div class="lead-time-table-scroll table-scroll-wrapper max-h-80">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-[#F8F9FA] text-[10px] uppercase text-[#6B7280]">
+                      <tr>
+                        <th class="px-3 py-2">PR Number</th>
+                        <th class="px-3 py-2">Material</th>
+                        <th class="px-3 py-2">Supplier</th>
+                        <th class="px-3 py-2 text-right">Outstanding</th>
+                        <th class="px-3 py-2 text-right">Running Days</th>
+                        <th class="px-3 py-2">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="leadTimeRunningBody" class="divide-y divide-[#E5E7EB]"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-[#E5E7EB] p-4 space-y-3">
+                <h4 class="text-sm font-bold text-[#1F2937]">Dynamic Classification</h4>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="rounded-lg bg-[#F8F9FA] p-3">
+                    <div class="text-[10px] font-bold uppercase text-[#6B7280]">Standard</div>
+                    <div id="leadTimeStandardCount" class="mt-1 text-xl font-extrabold text-[#166534]">0</div>
+                  </div>
+                  <div class="rounded-lg bg-[#F8F9FA] p-3">
+                    <div class="text-[10px] font-bold uppercase text-[#6B7280]">Special</div>
+                    <div id="leadTimeSpecialCount" class="mt-1 text-xl font-extrabold text-[#D62828]">0</div>
+                  </div>
+                </div>
+                <div class="lead-time-matrix-wrap relative h-[180px] w-full">
+                  <canvas id="leadTimeMatrixChart"></canvas>
+                </div>
+                <div id="leadTimeMatrixDetail" class="text-[11px] text-[#6B7280]">Select a matrix group to inspect materials.</div>
+              </div>
             </div>
           </div>
 
@@ -936,7 +1060,7 @@
               </div>
               <div>
                 <label for="movementSearchInput" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Search Transactions</label>
-                <input id="movementSearchInput" type="search" placeholder="Material, document, supplier, PO..."
+                <input id="movementSearchInput" type="search" placeholder="Material, document, supplier, PR..."
                   class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]" />
               </div>
             </div>
@@ -971,7 +1095,7 @@
             <div class="pb-4 border-b border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 class="text-base font-bold text-[#1F2937]">Purchasing Synchronization</h2>
-                <p class="text-xs text-[#6B7280]">Open purchase orders remain outside inventory until a goods receipt is posted</p>
+                <p class="text-xs text-[#6B7280]">Open purchase requests remain outside inventory until a goods receipt is posted</p>
               </div>
               <button id="openAddPrBtn" type="button"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#D62828] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-semibold">
@@ -1017,7 +1141,7 @@
               </div>
               <div>
                 <label for="purchasingSearchInput" class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Search Purchasing Records</label>
-                <input id="purchasingSearchInput" type="search" placeholder="PO, PR, material, supplier, requester..."
+                <input id="purchasingSearchInput" type="search" placeholder="PR, material, supplier, requester..."
                   class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-xs sm:text-sm text-[#1F2937]" />
               </div>
             </div>
@@ -1622,7 +1746,7 @@
       <div class="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB]">
         <div>
           <h3 class="text-base font-bold text-[#1F2937]">Add Purchase Requisition</h3>
-          <p class="text-xs text-[#6B7280]">Create a material request without creating a purchase order.</p>
+          <p class="text-xs text-[#6B7280]">Create a material request without creating a purchase request.</p>
         </div>
         <button type="button" data-close-modal="addPrModal" class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>

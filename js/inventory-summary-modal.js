@@ -96,11 +96,9 @@ const CARD_DETAILS = {
       ['Material Description', record => record.materialName],
       ['Plant', record => record.plantCode],
       ['Supplier', (record, thresholds, leadTime) => leadTime.supplier],
-      ['Purchase Order Date', (record, thresholds, leadTime) => leadTime.purchaseOrderDate],
+      ['Purchase Request Date', (record, thresholds, leadTime) => leadTime.purchaseOrderDate],
       ['Goods Receipt Date', (record, thresholds, leadTime) => leadTime.goodsReceiptDate],
-      ['Actual Lead Time (Days)', (record, thresholds, leadTime) => leadTime.actualLeadTime],
-      ['Average Lead Time (Days)', record =>
-        optionalQuantity(rawValue(record, ['leadTimeDays', 'leadTime']))]
+      ['Actual Lead Time (Days)', (record, thresholds, leadTime) => leadTime.actualLeadTime]
     ]
   }
 };

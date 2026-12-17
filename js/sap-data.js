@@ -170,7 +170,7 @@ function buildNotifications(data) {
         `purchasing:${overdue ? 'overdue' : 'outstanding'}:${order.purchaseOrder}`,
         'Purchasing',
         overdue ? 'overdue-delivery' : 'outstanding-delivery',
-        overdue ? 'Purchase order is overdue' : 'Purchase order has not arrived',
+        overdue ? 'Purchase request is overdue' : 'Purchase request has not arrived',
         `${order.purchaseOrder} — ${order.material} has ${order.outstandingQuantity} ${order.unitOfMeasure} outstanding; expected ${order.expectedDeliveryDate}.`,
         order.orderDate,
         'purchasing',
@@ -202,7 +202,7 @@ function buildNotifications(data) {
         `purchasing:partial:${order.purchaseOrder}`,
         'Purchasing',
         'partial-receipt',
-        'Purchase order partially received',
+        'Purchase request partially received',
         `${order.purchaseOrder} — ${order.receivedQuantity} of ${order.orderedQuantity} ${order.unitOfMeasure} received.`,
         order.orderDate,
         'purchasing'
@@ -217,7 +217,7 @@ function buildNotifications(data) {
         `purchasing:received:${order.purchaseOrder}`,
         'Purchasing',
         'new-receipt',
-        'Purchase order received',
+        'Purchase request received',
         `${order.purchaseOrder} — ${order.receivedQuantity} ${order.unitOfMeasure} received for ${order.material}.`,
         order.expectedDeliveryDate,
         'purchasing'
@@ -417,10 +417,11 @@ export function buildSapDemoData(sourceRecords = dummyInventoryRecords) {
 
       const partial = year === 2026 && (materialIndex + rowIndex) % 4 === 0;
       const outstanding = partial ? Math.max(2, Math.ceil(netReceipt * 0.25)) : 0;
-      const orderDate = makeIsoDate(year, 0, 1);
+      const leadOffset = 5 + ((materialIndex * 5 + rowIndex + year) % 34);
+      const orderDate = shiftIsoDate(date, -leadOffset);
       const expectedDeliveryDate = year === 2026 && partial
         ? shiftIsoDate(toIsoDate(DEMO_AS_OF), (rowIndex % 25) - 10)
-        : makeIsoDate(year, 0, 5);
+        : shiftIsoDate(orderDate, 14 + (rowIndex % 15));
       purchasingOrders.push({
         purchaseOrder: po,
         material: source.materialCode,
@@ -588,6 +589,180 @@ export function buildSapDemoData(sourceRecords = dummyInventoryRecords) {
     };
   });
 
+  const asOfIso = toIsoDate(DEMO_AS_OF);
+  const leadTimeMaterials = sourceRecords.slice(0, 48);
+  const completedReceiptOffsets = [
+    -335, -305, -275, -245, -215, -185, -155, -125, -95, -75, -55, -40,
+    -28, -24, -20, -16, -12, -9, -6, -4, -3, -2, -1, 0
+  ];
+
+  leadTimeMaterials.forEach((source, index) => {
+    const plant = getPlantCode(source.plantCode);
+    const isLongLeadMaterial = index % 3 === 0;
+    const baseLead = isLongLeadMaterial
+      ? 34 + (index % 17)
+      : 6 + (index % 13);
+
+    // Create 3 completed POs per material spread across timeframes (1D, 1W, 1M, 3M, 1Y, ALL)
+    for (let cycle = 0; cycle < 3; cycle++) {
+      const supplier = String(100100 + ((index + cycle) % 6)).padStart(6, '0');
+      const offsetIndex = (index * 3 + cycle * 7) % completedReceiptOffsets.length;
+      const finalReceiptDate = shiftIsoDate(asOfIso, completedReceiptOffsets[offsetIndex]);
+      const lead = Math.max(3, baseLead + (cycle - 1) * 4 + ((index + cycle) % 5));
+      const orderDate = shiftIsoDate(finalReceiptDate, -lead);
+      const po = `4511${pad(index * 3 + cycle + 1, 6)}`;
+      const orderedQuantity = 10 + ((index + cycle) % 6) * 5;
+
+      purchasingOrders.push({
+        purchaseOrder: po,
+        material: source.materialCode,
+        materialDescription: source.materialName,
+        supplier,
+        plant,
+        plantCodeInternal: source.plantCode,
+        plantName: source.plantName,
+        storageLocation: STORAGE_LOCATION_BY_WAREHOUSE[source.warehouseCode] || '1050',
+        storageLocationName: STORAGE_LOCATION_NAMES[STORAGE_LOCATION_BY_WAREHOUSE[source.warehouseCode]] || source.warehouseName,
+        warehouseCode: source.warehouseCode,
+        warehouseName: source.warehouseName,
+        orderDate,
+        expectedDeliveryDate: shiftIsoDate(orderDate, Math.max(5, baseLead)),
+        orderedQuantity,
+        receivedQuantity: orderedQuantity,
+        outstandingQuantity: 0,
+        unitOfMeasure: getUnitOfMeasure(source, index),
+        purchasingStatus: 'Received'
+      });
+      goodsReceipts.push({
+        material: source.materialCode,
+        materialDescription: source.materialName,
+        plant,
+        plantCodeInternal: source.plantCode,
+        plantName: source.plantName,
+        storageLocation: STORAGE_LOCATION_BY_WAREHOUSE[source.warehouseCode] || '1050',
+        storageLocationName: STORAGE_LOCATION_NAMES[STORAGE_LOCATION_BY_WAREHOUSE[source.warehouseCode]] || source.warehouseName,
+        warehouseCode: source.warehouseCode,
+        warehouseName: source.warehouseName,
+        movementType: '101',
+        materialDocument: `4911${pad(index * 3 + cycle + 1, 6)}`,
+        materialDocItem: '0001',
+        postingDate: finalReceiptDate,
+        supplier,
+        qtyInUnitOfEntry: orderedQuantity,
+        qtyInUnit: orderedQuantity,
+        unitOfEntry: getUnitOfMeasure(source, index),
+        purchaseOrder: po,
+        quantity: orderedQuantity,
+        documentHeaderText: 'DEMO LEAD TIME COMPLETION',
+        reversalOf: '',
+        reversedBy: '',
+        isReversal: false
+      });
+    }
+  });
+
+  leadTimeMaterials.slice(0, 18).forEach((source, index) => {
+    const plant = getPlantCode(source.plantCode);
+    const supplier = String(100100 + (index % 6)).padStart(6, '0');
+    const orderedQuantity = 8 + (index % 5) * 4;
+    const receivedQuantity = index % 4 === 0 ? Math.max(2, orderedQuantity - 6) : 0;
+    const status = index % 11 === 0
+      ? 'Cancelled'
+      : index % 4 === 0
+        ? 'Partially Received'
+        : index % 3 === 0
+          ? 'Shipped'
+          : 'Ordered';
+    const orderDate = shiftIsoDate(asOfIso, -12 - (index * 3));
+    const expectedOffset = index % 3 === 0 ? -9 : index % 5 === 0 ? 4 : 16;
+    const po = `4512${pad(index + 1, 6)}`;
+    const outstandingQuantity = status === 'Cancelled'
+      ? orderedQuantity
+      : Math.max(0, orderedQuantity - receivedQuantity);
+
+    purchasingOrders.push({
+      purchaseOrder: po,
+      material: source.materialCode,
+      materialDescription: source.materialName,
+      supplier,
+      plant,
+      plantCodeInternal: source.plantCode,
+      plantName: source.plantName,
+      storageLocation: STORAGE_LOCATION_BY_WAREHOUSE[source.warehouseCode] || '1050',
+      storageLocationName: STORAGE_LOCATION_NAMES[STORAGE_LOCATION_BY_WAREHOUSE[source.warehouseCode]] || source.warehouseName,
+      warehouseCode: source.warehouseCode,
+      warehouseName: source.warehouseName,
+      orderDate,
+      expectedDeliveryDate: shiftIsoDate(asOfIso, expectedOffset),
+      orderedQuantity,
+      receivedQuantity,
+      outstandingQuantity,
+      unitOfMeasure: getUnitOfMeasure(source, index),
+      purchasingStatus: status
+    });
+
+    if (receivedQuantity > 0) {
+      goodsReceipts.push({
+        material: source.materialCode,
+        materialDescription: source.materialName,
+        plant,
+        plantCodeInternal: source.plantCode,
+        plantName: source.plantName,
+        storageLocation: STORAGE_LOCATION_BY_WAREHOUSE[source.warehouseCode] || '1050',
+        storageLocationName: STORAGE_LOCATION_NAMES[STORAGE_LOCATION_BY_WAREHOUSE[source.warehouseCode]] || source.warehouseName,
+        warehouseCode: source.warehouseCode,
+        warehouseName: source.warehouseName,
+        movementType: '101',
+        materialDocument: `4912${pad(index + 1, 6)}`,
+        materialDocItem: '0001',
+        postingDate: shiftIsoDate(asOfIso, -3 - (index % 4)),
+        supplier,
+        qtyInUnitOfEntry: receivedQuantity,
+        qtyInUnit: receivedQuantity,
+        unitOfEntry: getUnitOfMeasure(source, index),
+        purchaseOrder: po,
+        quantity: receivedQuantity,
+        documentHeaderText: 'DEMO PARTIAL GOODS RECEIPT',
+        reversalOf: '',
+        reversedBy: '',
+        isReversal: false
+      });
+    }
+  });
+
+  leadTimeMaterials.slice(0, 16).forEach((source, index) => {
+    const dates = index % 2 === 0
+      ? ['2026-06-08', '2026-06-29', '2026-07-20', '2026-08-14', '2026-09-09', '2026-10-03', '2026-10-28', '2026-11-20']
+      : ['2026-07-15', '2026-10-22'];
+    dates.forEach((date, dateIndex) => {
+      goodsIssues.push({
+        material: source.materialCode,
+        materialDescription: source.materialName,
+        plant: getPlantCode(source.plantCode),
+        plantCodeInternal: source.plantCode,
+        plantName: source.plantName,
+        storageLocation: STORAGE_LOCATION_BY_WAREHOUSE[source.warehouseCode] || '1050',
+        storageLocationName: STORAGE_LOCATION_NAMES[STORAGE_LOCATION_BY_WAREHOUSE[source.warehouseCode]] || source.warehouseName,
+        warehouseCode: source.warehouseCode,
+        warehouseName: source.warehouseName,
+        movementType: '201',
+        materialDocument: `4921${pad(index + 1, 4)}${pad(dateIndex + 1, 2)}`,
+        materialDocItem: '0001',
+        postingDate: date,
+        supplier: '',
+        qtyInUnitOfEntry: index % 2 === 0 ? 2 + (dateIndex % 3) : 1,
+        qtyInUnit: index % 2 === 0 ? 2 + (dateIndex % 3) : 1,
+        unitOfEntry: getUnitOfMeasure(source, index),
+        purchaseOrder: '',
+        quantity: -(index % 2 === 0 ? 2 + (dateIndex % 3) : 1),
+        documentHeaderText: 'DEMO GOODS ISSUE',
+        reversalOf: '',
+        reversedBy: '',
+        isReversal: false
+      });
+    });
+  });
+
   const mb52Snapshot = inventoryRecords.map(record => ({
     Material: record.Material,
     Batch: record.Batch,
@@ -717,7 +892,13 @@ export function buildInventoryAging({
   ]));
   const unknownOpeningByUnit = new Map();
   const groups = new Map(records.map(record => [inventoryRowKey(record), record]));
+  const leadTimeOnlyHeaders = new Set([
+    'DEMO LEAD TIME COMPLETION',
+    'DEMO PARTIAL GOODS RECEIPT',
+    'DEMO GOODS ISSUE'
+  ]);
   const movements = [...(data.goodsReceipts || []), ...(data.goodsIssues || [])]
+    .filter(movement => !leadTimeOnlyHeaders.has(movement.documentHeaderText))
     .filter(movement => groups.has(inventoryRowKey(movement)))
     .sort((a, b) => a.postingDate.localeCompare(b.postingDate) ||
       a.materialDocument.localeCompare(b.materialDocument));

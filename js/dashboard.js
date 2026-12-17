@@ -283,7 +283,7 @@ export function initializeDashboard() {
         'Goods Issue': 'Pengeluaran Barang',
         'Movement Type': 'Jenis Pergerakan',
         'Search Transactions': 'Cari Transaksi',
-        'Search Purchase Orders': 'Cari Purchase Order',
+        'Search Purchase Requests': 'Cari Purchase Request',
         'Search Purchasing Records': 'Cari Catatan Pengadaan',
         'Search Requests': 'Cari Permintaan',
         'Search Materials': 'Cari Material',
@@ -347,12 +347,12 @@ export function initializeDashboard() {
         'Breakdown Time (min)': 'Waktu Breakdown (menit)',
         'Rows': 'Baris',
         'High': 'Tinggi',
-        'Open purchase orders remain outside inventory until a goods receipt is posted': 'Purchase order terbuka tidak menambah stok hingga penerimaan barang dicatat',
+        'Open purchase requests remain outside inventory until a goods receipt is posted': 'Purchase request terbuka tidak menambah stok hingga penerimaan barang dicatat',
         'Open Orders': 'Pesanan Terbuka',
         'Overdue': 'Terlambat',
         'Partially Received': 'Diterima Sebagian',
         'Purchasing Status': 'Status Pengadaan',
-        'Purchase Order': 'Purchase Order',
+        'Purchase Request': 'Purchase Request',
         'Type': 'Jenis',
         'Document Number': 'Nomor Dokumen',
         'Supplier / Requester': 'Pemasok / Pemohon',
@@ -410,7 +410,7 @@ export function initializeDashboard() {
         '12 weeks': '12 minggu',
         '30 days': '30 hari',
         'No matching goods movement records.': 'Tidak ada catatan pergerakan barang yang sesuai.',
-        'No purchase orders match the current filters.': 'Tidak ada purchase order yang sesuai dengan filter.',
+        'No purchase requests match the current filters.': 'Tidak ada purchase request yang sesuai dengan filter.',
         'No maintenance requests match the current filters.': 'Tidak ada permintaan maintenance yang sesuai dengan filter.',
         'No materials match the current filters.': 'Tidak ada material yang sesuai dengan filter.',
         'No stock locations match the current plant/warehouse scope.': 'Tidak ada lokasi stok yang sesuai dengan cakupan plant/gudang.',
@@ -441,10 +441,10 @@ export function initializeDashboard() {
         'Stock at reorder level': 'Stok mencapai reorder level',
         'Stock below minimum': 'Stok di bawah minimum',
         'Stock above maximum': 'Stok melebihi maksimum',
-        'Purchase order is overdue': 'Purchase order terlambat',
-        'Purchase order has not arrived': 'Purchase order belum tiba',
-        'Purchase order partially received': 'Purchase order diterima sebagian',
-        'Purchase order received': 'Purchase order telah diterima',
+        'Purchase request is overdue': 'Purchase request terlambat',
+        'Purchase request has not arrived': 'Purchase request belum tiba',
+        'Purchase request partially received': 'Purchase request diterima sebagian',
+        'Purchase request received': 'Purchase request telah diterima',
         'Maintenance material required today': 'Material dibutuhkan Maintenance hari ini',
         'Maintenance request exceeds stock': 'Permintaan Maintenance melebihi stok',
         'Required material is unavailable': 'Material yang dibutuhkan tidak tersedia',
@@ -1286,8 +1286,6 @@ export function initializeDashboard() {
           Math.round(Number(averages.reorderLevel) || 0).toLocaleString();
         document.getElementById('kpiReorderQuantity').textContent =
           Math.round(Number(averages.reorderQuantity) || 0).toLocaleString();
-        document.getElementById('kpiLeadTime').textContent =
-          `${Math.round(Number(averages.leadTimeDays) || 0)}d`;
         document.getElementById('kpiUnclassifiedNote').textContent =
           unclassifiedCount > 0
             ? `Healthy range (+${unclassifiedCount} unclassified)`
@@ -1426,54 +1424,6 @@ export function initializeDashboard() {
                 border: { display: false },
                 ticks: { color: isDark ? '#CBD5E1' : '#9CA3AF', font: { family: 'Inter', size: 10 } },
                 grid: { color: isDark ? '#374151' : '#F3F4F6', drawTicks: false }
-              }
-            },
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: '#1F2937',
-                titleFont: { family: 'Inter', size: 11, weight: '700' },
-                bodyFont: { family: 'Inter', size: 11 },
-                padding: 10,
-                cornerRadius: 8,
-                displayColors: false
-              }
-            }
-          }
-        });
-
-        const categoryEntries = (summary.byCategory || [])
-          .map(item => [item.name, item.records])
-          .slice(0, 6);
-
-        renderChart('overviewCategoryChart', {
-          type: 'bar',
-          data: {
-            labels: categoryEntries.map(([category]) => category),
-            datasets: [{
-              label: translateText('Records', state.language),
-              data: categoryEntries.map(([, count]) => count),
-              backgroundColor: isDark ? '#94A3B8' : '#374151',
-              borderRadius: 6,
-              borderSkipped: false,
-              barThickness: 12
-            }]
-          },
-          options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              x: {
-                beginAtZero: true,
-                border: { display: false },
-                grid: { color: isDark ? '#374151' : '#F3F4F6', drawTicks: false },
-                ticks: { color: isDark ? '#CBD5E1' : '#9CA3AF', font: { family: 'Inter', size: 9 } }
-              },
-              y: {
-                border: { display: false },
-                grid: { display: false },
-                ticks: { color: isDark ? '#F9FAFB' : '#374151', font: { family: 'Inter', size: 10, weight: '600' } }
               }
             },
             plugins: {
