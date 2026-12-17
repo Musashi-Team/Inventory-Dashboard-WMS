@@ -289,9 +289,7 @@ export function initializeInventorySummaryModal({
     const storageLocations = [...new Set(records.map(record => record.warehouseCode).filter(Boolean))]
       .sort((a, b) => a.localeCompare(b));
     populateOptions(element('inventorySummaryPlantFilter'), plants, 'All Plants', getPlantLabel);
-    populateOptions(element('inventorySummaryStorageFilter'), storageLocations, 'All Storage Locations', getStorageLabel);
     state.plant = element('inventorySummaryPlantFilter').value;
-    state.storage = element('inventorySummaryStorageFilter').value;
   }
 
   function filteredRecords() {
@@ -374,7 +372,6 @@ export function initializeInventorySummaryModal({
     state.returnFocus = card;
     element('inventorySummarySearch').value = '';
     element('inventorySummaryPlantFilter').value = 'ALL';
-    element('inventorySummaryStorageFilter').value = 'ALL';
     populateFilters();
     modal.classList.remove('hidden');
     modal.classList.add('flex');
@@ -436,11 +433,7 @@ export function initializeInventorySummaryModal({
     state.page = 1;
     render();
   });
-  element('inventorySummaryStorageFilter').addEventListener('change', event => {
-    state.storage = event.target.value;
-    state.page = 1;
-    render();
-  });
+  
   element('inventorySummaryPageSize').addEventListener('change', event => {
     state.pageSize = Number(event.target.value);
     state.page = 1;

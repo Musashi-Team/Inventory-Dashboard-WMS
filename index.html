@@ -18,7 +18,6 @@
   <header id="topAppHeader" class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-[#E5E7EB]">
     <div class="relative max-w-[1600px] mx-auto px-4 sm:px-6 py-3">
       <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-
         <div class="header-brand-row flex items-center justify-between gap-3">
           <div class="flex items-center gap-3.5">
 
@@ -1572,15 +1571,6 @@
                   class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] tabular-nums" />
                 <span class="text-[10px] text-[#6B7280]">Acuan stok normal</span>
               </div>
-
-              <div>
-                <label for="cfgReorderInput" class="block text-[11px] font-semibold text-[#374151] mb-1">
-                  Reorder / Critical
-                </label>
-                <input id="cfgReorderInput" type="number" min="0" step="1" placeholder="Auto (50% Min)"
-                  class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] tabular-nums" />
-                <span class="text-[10px] text-[#6B7280]">Opsional (&le; Critical)</span>
-              </div>
             </div>
 
             <div class="mt-3 p-3 rounded-lg bg-white border border-[#E5E7EB] text-[11px] text-[#374151] leading-relaxed">
@@ -1946,12 +1936,6 @@
           <span class="sr-only">Filter by Plant</span>
           <select id="inventorySummaryPlantFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2.5 text-sm text-[#1F2937]">
             <option value="ALL">All Plants</option>
-          </select>
-        </label>
-        <label>
-          <span class="sr-only">Filter by Storage Location</span>
-          <select id="inventorySummaryStorageFilter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2.5 text-sm text-[#1F2937]">
-            <option value="ALL">All Storage Locations</option>
           </select>
         </label>
       </div>

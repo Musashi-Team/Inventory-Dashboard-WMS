@@ -1555,7 +1555,7 @@ export function initializeDashboard() {
     ? `${cols.length} field data`
     : `${cols.length} data fields`;
 
-  // 1. Render Header Kolom Sesuai Urutan Persis Field API
+  
   thead.innerHTML = `
     <tr class="text-[11px] font-bold uppercase tracking-wider text-[#374151]">
       <th class="sticky-col-left py-3 px-3 text-center whitespace-nowrap text-[#9CA3AF] border-r border-[#E5E7EB]">No</th>
@@ -1596,7 +1596,6 @@ export function initializeDashboard() {
     });
   });
 
-  // 2. Render Isi Baris Sesuai Urutan Field API
   const filteredRows = getFilteredAndSortedTableRecords();
   const totalRows = filteredRows.length;
   const totalPages = Math.max(1, Math.ceil(totalRows / state.pageSize));
@@ -2384,7 +2383,6 @@ export function initializeDashboard() {
           const minValRaw = document.getElementById('cfgMinStockInput').value.trim();
           const maxValRaw = document.getElementById('cfgMaxStockInput').value.trim();
           const normValRaw = document.getElementById('cfgNormalStockInput').value.trim();
-          const ropValRaw = document.getElementById('cfgReorderInput').value.trim();
 
           if (minValRaw === '' && maxValRaw === '' && normValRaw === '' && ropValRaw === '') {
             showToast('Isi minimal salah satu nilai Minimal Stock, Max Stock, atau Normal Stock.');
@@ -2445,7 +2443,6 @@ export function initializeDashboard() {
               document.getElementById('cfgMinStockInput').value = rule.minStock ?? '';
               document.getElementById('cfgMaxStockInput').value = rule.maxStock ?? '';
               document.getElementById('cfgNormalStockInput').value = rule.normalStock ?? '';
-              document.getElementById('cfgReorderInput').value = rule.reorderLevel ?? '';
               document.querySelectorAll('.stock-category-checkbox').forEach(cb => {
                 cb.checked = (cb.value === cat);
               });
