@@ -199,11 +199,84 @@
     * {
       box-sizing: border-box;
     }
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    label[for],
+    input[type="checkbox"]:not(:disabled),
+    input[type="radio"]:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    [role="tab"]:not([aria-disabled="true"]),
+    [role="switch"]:not([aria-disabled="true"]) {
+      cursor: pointer;
+    }
+    button:disabled,
+    select:disabled,
+    input:disabled,
+    textarea:disabled,
+    [aria-disabled="true"] {
+      cursor: not-allowed;
+    }
+    a[href]:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible,
+    [tabindex]:not([tabindex="-1"]):focus-visible,
+    [role="button"]:focus-visible,
+    [role="tab"]:focus-visible,
+    [role="switch"]:focus-visible {
+      outline: 2px solid #D62828 !important;
+      outline-offset: 2px;
+    }
+    body.dark-mode a[href]:focus-visible,
+    body.dark-mode button:focus-visible,
+    body.dark-mode input:focus-visible,
+    body.dark-mode select:focus-visible,
+    body.dark-mode textarea:focus-visible,
+    body.dark-mode summary:focus-visible,
+    body.dark-mode [tabindex]:not([tabindex="-1"]):focus-visible,
+    body.dark-mode [role="button"]:focus-visible,
+    body.dark-mode [role="tab"]:focus-visible,
+    body.dark-mode [role="switch"]:focus-visible {
+      outline-color: #F87171 !important;
+    }
+    #mobileMenuBtn,
+    #mobileControlsToggle,
+    #openNotificationsBtn,
+    #themeToggleBtn,
+    #closeMobileMenuBtn,
+    #closeSettingsModalBtn,
+    #closeExportModalBtn,
+    #closeInventorySummaryModalBtn,
+    #manualSyncBtn,
+    #deleteAllNotificationsBtn,
+    #notificationPrevPageBtn,
+    #notificationNextPageBtn,
+    [data-close-modal] {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    .language-toggle {
+      min-height: 44px;
+    }
+    .language-toggle button {
+      min-height: 42px;
+      min-width: 44px;
+    }
     body {
       background-color: #F8F9FA;
       color: #1F2937;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
+    }
+    .wms-panel {
+      border-top: 2px solid #1F2937;
+    }
+    body.dark-mode .wms-panel {
+      border-top-color: #4B5563 !important;
     }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
@@ -1226,8 +1299,17 @@ thead th.sticky-col-right {
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .calendar-urgent-dot {
-        animation: none;
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .calendar-urgent-dot,
+      .inventory-summary-loading::before {
+        animation: none !important;
       }
     }
 

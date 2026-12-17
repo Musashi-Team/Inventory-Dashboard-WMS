@@ -168,7 +168,7 @@ function populateFilters() {
   });
   fillSelect('machineMasterLineFilter', state.data.machines.map(row => row.line), 'All Lines');
   document.getElementById('reliabilityDataNotice').textContent =
-    `Source: Data_dashboard.xlsx · Callsystem_Reliability · Monthly aggregate coverage: ${minMonth || '—'} to ${maxMonth || '—'}. ` +
+    `Source: Data_dashboard.xlsx · Callsystem_Reliability · Monthly aggregate coverage: ${minMonth || '-'} to ${maxMonth || '-'}. ` +
     `${state.data.monthly.length} monthly PROD records, ${state.data.machines.length} master machines, ${state.data.worstApril.length} April summary rows.`;
 }
 
@@ -240,10 +240,10 @@ function renderKpis(rows) {
     if (element) element.textContent = value;
   };
 
-  setText('reliabilityKpiBreakdowns', monthlyAvailable ? formatNumber(sum(rows, 'frequency')) : '—');
-  setText('reliabilityKpiDowntime', monthlyAvailable ? formatDuration(sum(rows, 'breakdownTimeMinutes')) : '—');
+  setText('reliabilityKpiBreakdowns', monthlyAvailable ? formatNumber(sum(rows, 'frequency')) : '-');
+  setText('reliabilityKpiDowntime', monthlyAvailable ? formatDuration(sum(rows, 'breakdownTimeMinutes')) : '-');
   setText('reliabilityKpiDowntimeDetail', monthlyAvailable ? 'Source: Breakdown_Time_min' : 'No monthly data for the current filters.');
-  setText('reliabilityKpiOperating', monthlyAvailable ? formatDuration(sum(rows, 'loadingTimeMinutes')) : '—');
+  setText('reliabilityKpiOperating', monthlyAvailable ? formatDuration(sum(rows, 'loadingTimeMinutes')) : '-');
   setText('reliabilityKpiOperatingDetail', monthlyAvailable
     ? `Monthly Loading_Time_min. Separate master dummy: ${formatNumber(dummyOperatingHours)} h.`
     : `No monthly data. Separate master dummy: ${formatNumber(dummyOperatingHours)} h.`);
@@ -573,8 +573,8 @@ function renderCallSystem() {
   const monthly = monthlyRows('callSystem');
   const worstCount = filteredWorst('callSystem').length;
   const worst = callSystemMachineRows(document.getElementById('callSystemMachineSearch').value);
-  document.getElementById('callSystemKpiFrequency').textContent = monthly.length ? formatNumber(sum(monthly, 'frequency')) : '—';
-  document.getElementById('callSystemKpiDowntime').textContent = monthly.length ? formatDuration(sum(monthly, 'breakdownTimeMinutes')) : '—';
+  document.getElementById('callSystemKpiFrequency').textContent = monthly.length ? formatNumber(sum(monthly, 'frequency')) : '-';
+  document.getElementById('callSystemKpiDowntime').textContent = monthly.length ? formatDuration(sum(monthly, 'breakdownTimeMinutes')) : '-';
   document.getElementById('callSystemKpiMachines').textContent = formatNumber(worstCount);
   document.getElementById('callSystemKpiMaster').textContent = formatNumber(filteredMachines('callSystem').length);
   renderTable('callSystemMachineTableRoot', 'callSystemMachine', worst, [
@@ -587,7 +587,7 @@ function renderCallSystem() {
     { key: 'machineType', label: 'Machine Type' },
     { key: 'downTime', label: 'Breakdown Time*' },
     { key: 'frequency', label: 'Frequency Breakdown' }
-  ], row => `<tr class="border-b border-[#E5E7EB] hover:bg-[#F8F9FA]"><td class="px-3 py-2">${escapeHtml(row.section)}</td><td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.machineId)}</td><td class="px-3 py-2">${escapeHtml(row.machineName || '—')}</td><td class="px-3 py-2">${escapeHtml(row.location || '—')}</td><td class="px-3 py-2">${escapeHtml(row.line)}</td><td class="px-3 py-2">${escapeHtml(row.maker)}</td><td class="px-3 py-2">${escapeHtml(row.machineType)}</td><td class="px-3 py-2">${formatNumber(row.downTime, 3)}${highMarker(row.downTime, row.downtimeThreshold)}</td><td class="px-3 py-2">${formatNumber(row.frequency)}${highMarker(row.frequency, row.frequencyThreshold)}</td></tr>`,
+  ], row => `<tr class="border-b border-[#E5E7EB] hover:bg-[#F8F9FA]"><td class="px-3 py-2">${escapeHtml(row.section)}</td><td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.machineId)}</td><td class="px-3 py-2">${escapeHtml(row.machineName || '-')}</td><td class="px-3 py-2">${escapeHtml(row.location || '-')}</td><td class="px-3 py-2">${escapeHtml(row.line)}</td><td class="px-3 py-2">${escapeHtml(row.maker)}</td><td class="px-3 py-2">${escapeHtml(row.machineType)}</td><td class="px-3 py-2">${formatNumber(row.downTime, 3)}${highMarker(row.downTime, row.downtimeThreshold)}</td><td class="px-3 py-2">${formatNumber(row.frequency)}${highMarker(row.frequency, row.frequencyThreshold)}</td></tr>`,
   'No April machine summaries match the current filters.');
   renderTable('callSystemMonthlyTableRoot', 'callSystemMonthly', monthly, [
     { key: 'month', label: 'Month' },

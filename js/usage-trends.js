@@ -160,7 +160,7 @@ export async function initializeUsageTrends(dataPromise = getSapDemoData()) {
     const materialSelect = document.getElementById('trendMaterialFilter');
     materialSelect.innerHTML = '<option value="ALL">All Materials</option>' +
       state.data.materialMaster
-        .map(material => `<option value="${escapeHtml(material.material)}">${escapeHtml(material.material)} — ${escapeHtml(material.materialDescription)}</option>`)
+        .map(material => `<option value="${escapeHtml(material.material)}">${escapeHtml(material.material)} - ${escapeHtml(material.materialDescription)}</option>`)
         .join('');
     const options = getSapPlantAndLocationOptions();
     setSelectOptions(document.getElementById('trendPlantFilter'), options.plants, 'All Plants');

@@ -202,7 +202,7 @@ export function initializeDashboard() {
 
       const charts = {};
       function formatTimestamp(dateObj) {
-        if (!dateObj) return '—';
+        if (!dateObj) return '-';
         const pad = n => String(n).padStart(2, '0');
         return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())} ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())} WIB`;
       }
@@ -479,7 +479,7 @@ export function initializeDashboard() {
         'Filtered Inventory Data (All Inventory Columns + Current Filters)': 'Data Inventori Terfilter (Seluruh Kolom + Filter Aktif)',
         'All Inventory Data (Complete Dataset)': 'Seluruh Data Inventori (Dataset Lengkap)',
         'Last Refresh:': 'Pembaruan Terakhir:',
-        'Next: —': 'Berikutnya: —',
+        'Next: -': 'Berikutnya: -',
         'Reload': 'Muat Ulang',
         'Scope:': 'Cakupan:',
         'Reset Filters': 'Atur Ulang Filter',
@@ -519,7 +519,7 @@ export function initializeDashboard() {
         'Inventory distribution by category': 'Distribusi inventori berdasarkan kategori',
         'Attention Required: Critical & Low Watchlist': 'Perlu Perhatian: Daftar Stok Kritis & Rendah',
         'Materials at or below Minimum Stock threshold requiring replenishment review': 'Material pada atau di bawah batas stok minimum yang perlu ditinjau untuk pengisian ulang',
-        'Full Dynamic Table →': 'Tabel Dinamis Lengkap →',
+        'Full Dynamic Table': 'Tabel Dinamis Lengkap',
         'Plant': 'Plant',
         'Warehouse': 'Gudang',
         'Material Code': 'Kode Material',
@@ -561,19 +561,19 @@ export function initializeDashboard() {
         'December': 'Desember',
         'Specific Material Code': 'Kode Material Tertentu',
         'All Materials': 'Semua Material',
-        '1. Monthly Material Usage Trend': '1. Tren Penggunaan Material Bulanan',
+        'Monthly Material Usage Trend': 'Tren Penggunaan Material Bulanan',
         'Selected year monthly consumption trajectory vs prior year': 'Perbandingan konsumsi bulanan tahun terpilih dengan tahun sebelumnya',
-        '2. Year-over-Year Usage Comparison': '2. Perbandingan Penggunaan Tahunan',
+        'Year-over-Year Usage Comparison': 'Perbandingan Penggunaan Tahunan',
         'Preserved annual totals (2024 vs 2025 vs 2026)': 'Total tahunan (2024 vs 2025 vs 2026)',
-        '3. Top 10 Most Frequently Used Materials': '3. 10 Material yang Paling Sering Digunakan',
+        'Top 10 Most Frequently Used Materials': '10 Material yang Paling Sering Digunakan',
         'Ranked by active withdrawal frequency & replenishment velocity': 'Diurutkan berdasarkan frekuensi pemakaian dan kecepatan pengisian ulang',
-        '4. Highest Material Consumption (Total Units)': '4. Konsumsi Material Tertinggi (Total Unit)',
+        'Highest Material Consumption (Total Units)': 'Konsumsi Material Tertinggi (Total Unit)',
         'Top materials ranked by cumulative unit volume consumed': 'Material teratas berdasarkan total unit yang digunakan',
-        '5. Consumption by Warehouse': '5. Konsumsi per Gudang',
+        'Consumption by Warehouse': 'Konsumsi per Gudang',
         'Share across detected warehouses': 'Distribusi di seluruh gudang',
-        '6. Consumption by Plant': '6. Konsumsi per Plant',
+        'Consumption by Plant': 'Konsumsi per Plant',
         'Share across detected plants': 'Distribusi di seluruh plant',
-        '7. Monthly Comparison Between Plants': '7. Perbandingan Bulanan Antar-Plant',
+        'Monthly Comparison Between Plants': 'Perbandingan Bulanan Antar-Plant',
         'Plant-by-plant monthly consumption curve': 'Kurva konsumsi bulanan setiap plant',
         'Inspect stock parameters, all raw JSON attributes from API, and multi-year consumption': 'Periksa parameter stok, atribut JSON dari API, dan konsumsi beberapa tahun',
         'Search Material': 'Cari Material',
@@ -585,7 +585,7 @@ export function initializeDashboard() {
         'Combined Available Stock': 'Total Stok Tersedia',
         'Multi-Year Monthly Consumption Profile (2024–2026)': 'Profil Konsumsi Bulanan Beberapa Tahun (2024–2026)',
         'Aggregated usage across visible plants & warehouses for the selected material': 'Total penggunaan material terpilih di plant dan gudang yang terlihat',
-        'STOCK RULES & CHECKLIST': 'ATURAN STOK & DAFTAR PERIKSA',
+        'Stock Rules & Checklist': 'Aturan Stok & Daftar Periksa',
         'Pengaturan Minimal, Max & Normal Stock per Jenis Barang': 'Pengaturan Stok Minimum, Maksimum & Normal per Jenis Barang',
         'Centang jenis barang (Category) yang ingin diatur, tentukan nilai Min/Max/Normal, lalu simpan untuk mengaktifkan status stok.': 'Centang kategori yang ingin diatur, tentukan nilai minimum/maksimum/normal, lalu simpan untuk mengaktifkan status stok.',
         '1. Pilih Jenis Barang (Sistem Ceklis)': '1. Pilih Jenis Barang',
@@ -715,8 +715,8 @@ export function initializeDashboard() {
           if (match) translated = `${match[1]} field data`;
           match = normalized.match(/^(\d+) Units? \((\d+) Records?\)$/);
           if (match) translated = `${match[1]} Unit (${match[2]} Catatan)`;
-          match = normalized.match(/^Local demo — (\d+) fields, (\d+) rows$/);
-          if (match) translated = `Demo lokal — ${match[1]} field, ${match[2]} baris`;
+          match = normalized.match(/^Local demo: (\d+) fields, (\d+) rows$/);
+          if (match) translated = `Demo lokal: ${match[1]} field, ${match[2]} baris`;
           match = normalized.match(/^Healthy range \(\+(\d+) unclassified\)$/);
           if (match) translated = `Rentang sehat (+${match[1]} belum diklasifikasikan)`;
           match = normalized.match(/^Urutan (\d+) kolom mengikuti persis field API(.*)$/);
@@ -744,8 +744,8 @@ export function initializeDashboard() {
           if (match) translated = `${match[1]} data fields`;
           match = normalized.match(/^(\d+) Unit \((\d+) Catatan\)$/);
           if (match) translated = `${match[1]} Units (${match[2]} Records)`;
-          match = normalized.match(/^Demo lokal — (\d+) field, (\d+) baris$/);
-          if (match) translated = `Local demo — ${match[1]} fields, ${match[2]} rows`;
+          match = normalized.match(/^Demo lokal: (\d+) field, (\d+) baris$/);
+          if (match) translated = `Local demo: ${match[1]} fields, ${match[2]} rows`;
           match = normalized.match(/^Rentang sehat \(\+(\d+) belum diklasifikasikan\)$/);
           if (match) translated = `Healthy range (+${match[1]} unclassified)`;
           match = normalized.match(/^Urutan (\d+) kolom mengikuti persis field API(.*)$/);
@@ -1006,7 +1006,7 @@ export function initializeDashboard() {
           sapDot.className = 'w-2 h-2 rounded-full bg-[#1F2937]';
           sapText.textContent = 'Demo data';
           syncStatusText.textContent =
-            `Local demo — ${state.dynamicColumns.length} fields, ${state.totalRecordCount.toLocaleString()} rows`;
+            `Local demo: ${state.dynamicColumns.length} fields, ${state.totalRecordCount.toLocaleString()} rows`;
 
           const now = new Date();
           const next = new Date(now.getTime() + state.refreshIntervalMs);
@@ -1101,7 +1101,7 @@ export function initializeDashboard() {
 
         const detailMatSelect = document.getElementById('detailMaterialSelector');
         detailMatSelect.innerHTML = uniqueMaterials
-          .map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(code)} — ${escapeHtml(name)}</option>`)
+          .map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(code)} - ${escapeHtml(name)}</option>`)
           .join('');
         if (uniqueMaterials.length > 0 && !uniqueMaterialsMap.has(state.selectedDetailMaterial)) {
           state.selectedDetailMaterial = uniqueMaterials[0][0];
@@ -1123,7 +1123,7 @@ export function initializeDashboard() {
 
         const detailMatSelect = document.getElementById('detailMaterialSelector');
         detailMatSelect.innerHTML = filtered.length
-          ? filtered.map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(code)} — ${escapeHtml(name)}</option>`).join('')
+          ? filtered.map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(code)} - ${escapeHtml(name)}</option>`).join('')
           : `<option value="">No matching material</option>`;
 
         if (filtered.length > 0) {
@@ -1203,9 +1203,9 @@ export function initializeDashboard() {
         } else {
           rulesListContainer.innerHTML = ruleKeys.map(cat => {
             const rule = state.stockRules[cat];
-            const minTxt = rule.minStock !== null && rule.minStock !== undefined ? rule.minStock : '—';
-            const maxTxt = rule.maxStock !== null && rule.maxStock !== undefined ? rule.maxStock : '—';
-            const normTxt = rule.normalStock !== null && rule.normalStock !== undefined ? rule.normalStock : '—';
+            const minTxt = rule.minStock !== null && rule.minStock !== undefined ? rule.minStock : '-';
+            const maxTxt = rule.maxStock !== null && rule.maxStock !== undefined ? rule.maxStock : '-';
+            const normTxt = rule.normalStock !== null && rule.normalStock !== undefined ? rule.normalStock : '-';
             const ropTxt = rule.reorderLevel !== null && rule.reorderLevel !== undefined ? rule.reorderLevel : 'Auto';
             return `
               <div class="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
@@ -1455,8 +1455,8 @@ export function initializeDashboard() {
               <td class="py-2.5 px-4 font-bold text-[#1F2937] tabular-nums whitespace-nowrap">${escapeHtml(item.materialCode)}</td>
               <td class="py-2.5 px-4 text-[#374151]">${escapeHtml(item.materialName)}</td>
               <td class="py-2.5 px-4 text-right font-extrabold text-[#D62828] tabular-nums">${item.currentStock.toLocaleString()}</td>
-              <td class="py-2.5 px-4 text-right text-[#6B7280] tabular-nums">${getEffectiveThresholds(item, state.stockRules).reorderLevel ?? '—'}</td>
-              <td class="py-2.5 px-4 text-right text-[#6B7280] tabular-nums">${getEffectiveThresholds(item, state.stockRules).minStock ?? '—'}</td>
+              <td class="py-2.5 px-4 text-right text-[#6B7280] tabular-nums">${getEffectiveThresholds(item, state.stockRules).reorderLevel ?? '-'}</td>
+              <td class="py-2.5 px-4 text-right text-[#6B7280] tabular-nums">${getEffectiveThresholds(item, state.stockRules).minStock ?? '-'}</td>
               <td class="py-2.5 px-4 text-right text-[#6B7280] tabular-nums">${item.leadTimeDays}d</td>
               <td class="py-2.5 px-4 whitespace-nowrap">${getStatusBadgeHTML(item.status)}</td>
             </tr>
@@ -1508,7 +1508,7 @@ export function initializeDashboard() {
   
   thead.innerHTML = `
     <tr class="text-[11px] font-bold uppercase tracking-wider text-[#374151]">
-      <th class="sticky-col-left py-3 px-3 text-center whitespace-nowrap text-[#9CA3AF] border-r border-[#E5E7EB]">No</th>
+      <th class="sticky-col-left py-3 px-3 text-center whitespace-nowrap text-[#6B7280] border-r border-[#E5E7EB]">No</th>
       ${cols.map(col => {
         const isSorted = state.sortColumn === col;
         const indicator = isSorted ? (state.sortDirection === 'asc' ? '↑' : '↓') : '↕';
@@ -1516,18 +1516,18 @@ export function initializeDashboard() {
           <th class="sortable py-3 px-3.5 whitespace-nowrap border-r border-[#F3F4F6]" data-sort="${escapeHtml(col)}" title="Inventory field: ${escapeHtml(col)}">
             <div class="flex items-center justify-between gap-2">
               <span>${escapeHtml(formatColumnTitle(col))}</span>
-              <span class="sort-indicator ${isSorted ? 'text-[#D62828]' : 'text-[#9CA3AF]'}">${indicator}</span>
+              <span class="sort-indicator ${isSorted ? 'text-[#D62828]' : 'text-[#6B7280]'}">${indicator}</span>
             </div>
-            <div class="text-[9px] font-mono font-normal lowercase text-[#9CA3AF] mt-0.5">${escapeHtml(col)}</div>
+            <div class="text-[9px] font-mono font-normal lowercase text-[#6B7280] mt-0.5">${escapeHtml(col)}</div>
           </th>
         `;
       }).join('')}
       <th class="sortable py-3 px-3.5 whitespace-nowrap" data-sort="status">
         <div class="flex items-center justify-between gap-2">
           <span>Stock Status</span>
-          <span class="sort-indicator ${state.sortColumn === 'status' ? 'text-[#D62828]' : 'text-[#9CA3AF]'}">${state.sortColumn === 'status' ? (state.sortDirection === 'asc' ? '↑' : '↓') : '↕'}</span>
+          <span class="sort-indicator ${state.sortColumn === 'status' ? 'text-[#D62828]' : 'text-[#6B7280]'}">${state.sortColumn === 'status' ? (state.sortDirection === 'asc' ? '↑' : '↓') : '↕'}</span>
         </div>
-        <div class="text-[9px] font-normal lowercase text-[#9CA3AF] mt-0.5">evaluated</div>
+        <div class="text-[9px] font-normal lowercase text-[#6B7280] mt-0.5">evaluated</div>
       </th>
       <th class="sticky-col-right py-3 px-3.5 text-center whitespace-nowrap border-l border-[#E5E7EB]">Action</th>
     </tr>
@@ -1583,14 +1583,14 @@ export function initializeDashboard() {
         const parsedNum = !isEmpty ? parseNumberSafe(val) : null;
         const isNumeric = parsedNum !== null && state.schemaRoles?.numericFields?.has(col);
         const displayVal = isEmpty
-          ? '—'
+          ? '-'
           : (isNumeric ? parsedNum.toLocaleString() : escapeHtml(String(val)));
         return `<td class="py-2.5 px-3.5 border-b border-[#E5E7EB] border-r border-[#F3F4F6] ${isNumeric ? 'text-right tabular-nums font-semibold' : ''} text-[#1F2937] whitespace-nowrap">${displayVal}</td>`;
       }).join('');
 
       return `
         <tr class="hover:bg-[#F8F9FA] ${rowBgClass}">
-          <td class="sticky-col-left py-2.5 px-3 text-center text-[#9CA3AF] tabular-nums whitespace-nowrap border-b border-[#E5E7EB] border-r border-[#E5E7EB] ${rowAccent}">${startIdx + idx + 1}</td>
+          <td class="sticky-col-left py-2.5 px-3 text-center text-[#6B7280] tabular-nums whitespace-nowrap border-b border-[#E5E7EB] border-r border-[#E5E7EB] ${rowAccent}">${startIdx + idx + 1}</td>
           ${cellsHtml}
           <td class="py-2.5 px-3.5 whitespace-nowrap border-b border-[#E5E7EB]">${getStatusBadgeHTML(r.status)}</td>
           <td class="sticky-col-right py-2.5 px-3.5 text-center whitespace-nowrap border-b border-[#E5E7EB] border-l border-[#E5E7EB]">
@@ -1863,8 +1863,8 @@ export function initializeDashboard() {
 
           const rawAttributesHtml = rawEntries.map(([k, v]) => `
             <div class="flex items-center justify-between gap-2 py-1 border-b border-[#F3F4F6] last:border-b-0 text-[11px]">
-              <span class="text-[#6B7280] font-medium">${escapeHtml(formatColumnTitle(k))} <span class="font-mono text-[10px] text-[#9CA3AF]">(${escapeHtml(k)})</span></span>
-              <span class="font-semibold text-[#1F2937] text-right">${v === null || v === undefined || v === '' ? '—' : escapeHtml(String(v))}</span>
+              <span class="text-[#6B7280] font-medium">${escapeHtml(formatColumnTitle(k))} <span class="font-mono text-[10px] text-[#6B7280]">(${escapeHtml(k)})</span></span>
+              <span class="font-semibold text-[#1F2937] text-right">${v === null || v === undefined || v === '' ? '-' : escapeHtml(String(v))}</span>
             </div>
           `).join('');
 
@@ -1881,7 +1881,7 @@ export function initializeDashboard() {
               <div class="mt-4">
                 <div class="flex flex-wrap justify-between gap-2 text-xs mb-1 tabular-nums">
                   <span class="font-semibold text-[#374151]">Current: ${rec.currentStock.toLocaleString()}</span>
-                  <span class="text-[#6B7280]">Min: ${eff.minStock !== null ? eff.minStock.toLocaleString() : '—'} • Normal: ${eff.normalStock !== null ? eff.normalStock.toLocaleString() : '—'} • Max: ${eff.maxStock !== null ? eff.maxStock.toLocaleString() : 'N/A'}</span>
+                  <span class="text-[#6B7280]">Min: ${eff.minStock !== null ? eff.minStock.toLocaleString() : '-'} • Normal: ${eff.normalStock !== null ? eff.normalStock.toLocaleString() : '-'} • Max: ${eff.maxStock !== null ? eff.maxStock.toLocaleString() : 'N/A'}</span>
                 </div>
                 <div class="w-full h-2.5 rounded-full bg-[#F3F4F6] overflow-hidden border border-[#E5E7EB]">
                   <div class="h-full ${barColor} rounded-full" style="width: ${pct}%"></div>

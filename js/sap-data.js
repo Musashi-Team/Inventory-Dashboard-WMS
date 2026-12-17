@@ -149,7 +149,7 @@ function buildNotifications(data) {
         'Inventory',
         type,
         title,
-        `${record.Material} — ${record.MaterialDescription} at ${record.PlantName} / ${record.StorageLocationName}: ${stock} ${record.BaseUnitOfMeasure}.`,
+        `${record.Material} - ${record.MaterialDescription} at ${record.PlantName} / ${record.StorageLocationName}: ${stock} ${record.BaseUnitOfMeasure}.`,
         toIsoDate(DEMO_AS_OF),
         'monitoring',
         severity
@@ -171,7 +171,7 @@ function buildNotifications(data) {
         'Purchasing',
         overdue ? 'overdue-delivery' : 'outstanding-delivery',
         overdue ? 'Purchase request is overdue' : 'Purchase request has not arrived',
-        `${order.purchaseOrder} — ${order.material} has ${order.outstandingQuantity} ${order.unitOfMeasure} outstanding; expected ${order.expectedDeliveryDate}.`,
+        `${order.purchaseOrder} - ${order.material} has ${order.outstandingQuantity} ${order.unitOfMeasure} outstanding; expected ${order.expectedDeliveryDate}.`,
         order.orderDate,
         'purchasing',
         overdue ? 'critical' : 'warning'
@@ -187,7 +187,7 @@ function buildNotifications(data) {
         'Material',
         'inactive-period',
         'Material has been inactive',
-        `${material.material} — last used ${material.lastUsageDate} (${material.daysSinceLastUsage} days ago).`,
+        `${material.material} - last used ${material.lastUsageDate} (${material.daysSinceLastUsage} days ago).`,
         material.lastUsageDate,
         'materials',
         'warning'
@@ -203,7 +203,7 @@ function buildNotifications(data) {
         'Purchasing',
         'partial-receipt',
         'Purchase request partially received',
-        `${order.purchaseOrder} — ${order.receivedQuantity} of ${order.orderedQuantity} ${order.unitOfMeasure} received.`,
+        `${order.purchaseOrder} - ${order.receivedQuantity} of ${order.orderedQuantity} ${order.unitOfMeasure} received.`,
         order.orderDate,
         'purchasing'
       );
@@ -218,7 +218,7 @@ function buildNotifications(data) {
         'Purchasing',
         'new-receipt',
         'Purchase request received',
-        `${order.purchaseOrder} — ${order.receivedQuantity} ${order.unitOfMeasure} received for ${order.material}.`,
+        `${order.purchaseOrder} - ${order.receivedQuantity} ${order.unitOfMeasure} received for ${order.material}.`,
         order.expectedDeliveryDate,
         'purchasing'
       );
@@ -232,7 +232,7 @@ function buildNotifications(data) {
       'Maintenance',
       unavailable ? 'material-unavailable' : insufficient ? 'insufficient-stock' : 'daily-requirement',
       unavailable ? 'Required material is unavailable' : insufficient ? 'Maintenance request exceeds stock' : 'Maintenance material required today',
-      `${request.requestId} — ${request.material} requests ${request.requiredQuantity}; available ${request.availableStock} ${request.unitOfMeasure}.`,
+      `${request.requestId} - ${request.material} requests ${request.requiredQuantity}; available ${request.availableStock} ${request.unitOfMeasure}.`,
       request.requiredDate,
       'maintenance',
       unavailable || insufficient ? 'critical' : 'info'
@@ -248,7 +248,7 @@ function buildNotifications(data) {
         'Material',
         'unclassified',
         'Material needs classification',
-        `${material.material} — ${material.materialDescription} has no assigned material group.`,
+        `${material.material} - ${material.materialDescription} has no assigned material group.`,
         toIsoDate(DEMO_AS_OF),
         'materials',
         'warning'
@@ -264,7 +264,7 @@ function buildNotifications(data) {
         'Material',
         'no-usage-history',
         'Material has no usage history',
-        `${material.material} — ${material.materialDescription} has no effective goods issue history.`,
+        `${material.material} - ${material.materialDescription} has no effective goods issue history.`,
         toIsoDate(DEMO_AS_OF),
         'materials',
         'info'
@@ -290,7 +290,7 @@ function buildNotifications(data) {
           'Transaction',
           movement.category,
           movement.title,
-          `${record.materialDocument} — ${record.material} ${record.quantity > 0 ? '+' : ''}${record.quantity} ${record.unitOfEntry}.`,
+          `${record.materialDocument} - ${record.material} ${record.quantity > 0 ? '+' : ''}${record.quantity} ${record.unitOfEntry}.`,
           record.postingDate,
           movement.nav,
           movement.type === '102' || movement.type === '202' ? 'warning' : 'info'

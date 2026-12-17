@@ -69,7 +69,7 @@ function renderCalendarDetails(plans) {
     const urgentOrToday = plan.status === 'Urgent' ||
       (plan.maintenanceDate === localDateKey(new Date()) && plan.status !== 'Completed');
     return `<button type="button" data-calendar-plan="${escapeHtml(plan.id)}" class="calendar-schedule-option ${selectedCalendarPlanId === plan.id ? 'is-selected' : ''}">
-      <span class="flex items-center gap-2">${urgentOrToday ? '<span class="calendar-urgent-dot" aria-label="Urgent or scheduled today"></span>' : ''}<strong>${escapeHtml(plan.machineNumber)} — ${escapeHtml(plan.title)}</strong></span>
+      <span class="flex items-center gap-2">${urgentOrToday ? '<span class="calendar-urgent-dot" aria-label="Urgent or scheduled today"></span>' : ''}<strong>${escapeHtml(plan.machineNumber)} - ${escapeHtml(plan.title)}</strong></span>
       <span class="calendar-schedule-meta">${escapeHtml(plan.machineName)} · ${escapeHtml(plan.assigneeName)} · ${escapeHtml(plan.status)}</span>
     </button>`;
   }).join('');
@@ -85,8 +85,8 @@ function renderCalendarDetails(plans) {
       <div><strong>Technician</strong><span>${escapeHtml(plan.assigneeName)}</span></div>
       <div><strong>Status</strong><span>${escapeHtml(plan.status)}</span></div>
       <div><strong>Priority</strong><span>${plan.status === 'Urgent' || plan.machineStatus === 'Urgent' ? 'Urgent' : 'Normal'}</span></div>
-      <div class="calendar-detail-description"><strong>Description</strong><span>${escapeHtml(plan.description || '—')}</span></div>
-      <div class="calendar-detail-description"><strong>Required Materials</strong><span>${plan.materials?.length ? plan.materials.map(item => `${escapeHtml(item.material)} — ${escapeHtml(item.description)} (${escapeHtml(item.quantity)} ${escapeHtml(item.uom)})`).join('<br>') : 'No materials listed'}</span></div>
+      <div class="calendar-detail-description"><strong>Description</strong><span>${escapeHtml(plan.description || '-')}</span></div>
+      <div class="calendar-detail-description"><strong>Required Materials</strong><span>${plan.materials?.length ? plan.materials.map(item => `${escapeHtml(item.material)} - ${escapeHtml(item.description)} (${escapeHtml(item.quantity)} ${escapeHtml(item.uom)})`).join('<br>') : 'No materials listed'}</span></div>
     </div>
   </article>`;
 }
@@ -272,10 +272,10 @@ function updatePlanPreparationSummary() {
   const insufficient = materials.filter(item => item.shortage > 0);
   if (insufficient.length) {
     summary.className = 'mt-3 text-xs font-semibold text-[#991B1B]';
-    summary.textContent = `Insufficient Stock — ${insufficient.reduce((sum, item) => sum + item.shortage, 0).toLocaleString()} unit(s) short across ${insufficient.length} material(s).`;
+    summary.textContent = `Insufficient Stock: ${insufficient.reduce((sum, item) => sum + item.shortage, 0).toLocaleString()} unit(s) short across ${insufficient.length} material(s).`;
   } else {
     summary.className = 'mt-3 text-xs font-semibold text-[#166534]';
-    summary.textContent = `Ready — all materials can be reserved.`;
+    summary.textContent = `Ready: all materials can be reserved.`;
   }
 }
 
@@ -576,7 +576,7 @@ export async function initializeFeatureOperations(dataPromise) {
     renderPlans();
     reservationEditId = '';
     closeModal('addPlanModal');
-    toast(`Maintenance Plan saved — ${preparationStatus}.`);
+    toast(`Maintenance Plan saved (${preparationStatus}).`);
   });
 
   ['planFactoryFilter', 'planStatusFilter', 'planDateFilter', 'planEmployeeFilter', 'planPreparationFilter'].forEach(id =>

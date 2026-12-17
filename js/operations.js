@@ -157,23 +157,23 @@ function renderMovementRow(record) {
   const quantityClass = record.quantity < 0 ? 'text-[#D62828]' : 'text-[#166534]';
   const reversal = record.reversalOf
     ? `<span class="font-mono text-[10px]">${escapeHtml(record.reversalOf)}</span>`
-    : '—';
+    : '-';
   const qtyField = record.qtyInUnitOfEntry ?? record.qtyInUnit ?? 0;
   return `<tr class="border-b border-[#E5E7EB] hover:bg-[#F8F9FA]">
     <td class="px-3 py-2 font-bold text-[#1F2937] whitespace-nowrap">${escapeHtml(record.material)}</td>
     <td class="px-3 py-2 text-[#374151]">${escapeHtml(record.materialDescription)}</td>
-    <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(record.plant)} — ${escapeHtml(record.plantName)}</td>
+    <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(record.plant)} - ${escapeHtml(record.plantName)}</td>
     <td class="px-3 py-2">${badge(record.movementType)}</td>
-    <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(record.storageLocation)} — ${escapeHtml(record.storageLocationName)}</td>
-    <td class="px-3 py-2">${record.specialStock ? escapeHtml(record.specialStock) : '—'}</td>
+    <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(record.storageLocation)} - ${escapeHtml(record.storageLocationName)}</td>
+    <td class="px-3 py-2">${record.specialStock ? escapeHtml(record.specialStock) : '-'}</td>
     <td class="px-3 py-2 font-mono whitespace-nowrap">${escapeHtml(record.reference)}</td>
     <td class="px-3 py-2 font-mono font-semibold whitespace-nowrap">${escapeHtml(record.materialDocument)}</td>
     <td class="px-3 py-2 tabular-nums">${escapeHtml(record.materialDocItem)}</td>
     <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(record.postingDate)}</td>
-    <td class="px-3 py-2">${record.supplier ? escapeHtml(record.supplier) : '—'}</td>
+    <td class="px-3 py-2">${record.supplier ? escapeHtml(record.supplier) : '-'}</td>
     <td class="px-3 py-2 text-right tabular-nums">${formatNumber(qtyField)}</td>
     <td class="px-3 py-2">${escapeHtml(record.unitOfEntry)}</td>
-    <td class="px-3 py-2 font-mono">${record.purchaseOrder ? escapeHtml(record.purchaseOrder) : '—'}</td>
+    <td class="px-3 py-2 font-mono">${record.purchaseOrder ? escapeHtml(record.purchaseOrder) : '-'}</td>
     <td class="px-3 py-2 text-right font-bold tabular-nums ${quantityClass}">${record.quantity > 0 ? '+' : ''}${formatNumber(record.quantity)}</td>
     <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(record.documentHeaderText)}</td>
     <td class="px-3 py-2">${escapeHtml(record.username)}</td>
@@ -242,7 +242,7 @@ function renderPurchasingRow(order) {
       <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(order.requestDate)}</td>
       <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(order.requiredDate)}</td>
       <td class="px-3 py-2 text-right tabular-nums">${formatNumber(order.quantity)} ${escapeHtml(order.uom)}</td>
-      <td class="px-3 py-2 text-right">—</td>
+      <td class="px-3 py-2 text-right">-</td>
       <td class="px-3 py-2 text-right font-bold tabular-nums">${formatNumber(order.quantity)} ${escapeHtml(order.uom)}</td>
       <td class="px-3 py-2">${badge(order.status)}</td>
     </tr>`;
@@ -254,8 +254,8 @@ function renderPurchasingRow(order) {
     <td class="px-3 py-2 font-bold whitespace-nowrap">${escapeHtml(order.material)}</td>
     <td class="px-3 py-2">${escapeHtml(order.materialDescription)}</td>
     <td class="px-3 py-2">${escapeHtml(order.supplier)}</td>
-    <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(order.plant)} — ${escapeHtml(order.plantName)}</td>
-    <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(order.storageLocation)} — ${escapeHtml(order.storageLocationName)}</td>
+    <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(order.plant)} - ${escapeHtml(order.plantName)}</td>
+    <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(order.storageLocation)} - ${escapeHtml(order.storageLocationName)}</td>
     <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(order.orderDate)}</td>
     <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(order.expectedDeliveryDate)}${overdue ? `<span class="ml-1">${badge('Overdue')}</span>` : ''}</td>
     <td class="px-3 py-2 text-right tabular-nums">${formatNumber(order.orderedQuantity)} ${escapeHtml(order.unitOfMeasure)}</td>
@@ -340,11 +340,11 @@ function renderMaterialRow(material) {
     <td class="px-3 py-2 font-bold whitespace-nowrap">${escapeHtml(material.material)}</td>
     <td class="px-3 py-2">${escapeHtml(material.materialDescription)}</td>
     <td class="px-3 py-2">${groupButton}</td>
-    <td class="px-3 py-2 font-mono">${material.mainMaterial ? escapeHtml(material.mainMaterial) : '—'}</td>
+    <td class="px-3 py-2 font-mono">${material.mainMaterial ? escapeHtml(material.mainMaterial) : '-'}</td>
     <td class="px-3 py-2">${material.subPart ? 'Yes' : 'No'}</td>
     <td class="px-3 py-2">${badge(material.classificationStatus)}</td>
     <td class="px-3 py-2">${badge(material.lifecycleStatus)}</td>
-    <td class="px-3 py-2 whitespace-nowrap">${material.lastUsageDate ? escapeHtml(material.lastUsageDate) : '—'}</td>
+    <td class="px-3 py-2 whitespace-nowrap">${material.lastUsageDate ? escapeHtml(material.lastUsageDate) : '-'}</td>
     <td class="px-3 py-2 whitespace-nowrap">${inactiveDuration}</td>
     <td class="px-3 py-2 text-right font-semibold tabular-nums">${getStockTotals(material.material)}</td>
   </tr>`;
@@ -356,7 +356,7 @@ function renderMaterialGroupDetails(material) {
     : [material];
   const groupLabel = material.materialGroup || 'No assigned material group';
   document.getElementById('materialGroupDetailsTitle').textContent =
-    material.materialGroup ? `${material.materialGroup} — Main: ${material.mainMaterial}` : `${material.material} — ${groupLabel}`;
+    material.materialGroup ? `${material.materialGroup} - Main: ${material.mainMaterial}` : `${material.material} - ${groupLabel}`;
   const locationRows = groupMembers.flatMap(member =>
     (state.stockByMaterial.get(member.material) || [])
       .filter(matchesGlobalScope)
@@ -365,8 +365,8 @@ function renderMaterialGroupDetails(material) {
           <td class="px-3 py-2 font-mono font-semibold">${escapeHtml(member.material)}</td>
           <td class="px-3 py-2">${escapeHtml(member.materialDescription)}</td>
           <td class="px-3 py-2">${member.material === material.mainMaterial ? 'Main Material' : member.materialGroup ? 'Sub-Part' : 'Unclassified'}</td>
-          <td class="px-3 py-2">${escapeHtml(stock.Plant)} — ${escapeHtml(stock.PlantName)}</td>
-          <td class="px-3 py-2">${escapeHtml(stock.StorageLocation)} — ${escapeHtml(stock.StorageLocationName)}</td>
+          <td class="px-3 py-2">${escapeHtml(stock.Plant)} - ${escapeHtml(stock.PlantName)}</td>
+          <td class="px-3 py-2">${escapeHtml(stock.StorageLocation)} - ${escapeHtml(stock.StorageLocationName)}</td>
           <td class="px-3 py-2 text-right font-semibold tabular-nums">${formatNumber(stock.Unrestricted)} ${escapeHtml(stock.BaseUnitOfMeasure)}</td>
         </tr>
       `)

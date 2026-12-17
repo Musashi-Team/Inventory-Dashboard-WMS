@@ -185,7 +185,7 @@ function renderMovementTrend() {
       status.textContent = 'No movement history matches these filters; historical stock cannot be calculated.';
     }
     ['movementKpiGoodsReceipt', 'movementKpiGoodsIssue', 'movementKpiNet', 'movementKpiCurrentStock']
-      .forEach(id => { document.getElementById(id).textContent = '—'; });
+      .forEach(id => { document.getElementById(id).textContent = '-'; });
     setChartVisibility('inventoryMovementTrendChart', false);
     if (movementTrendChart) movementTrendChart.destroy();
     movementTrendChart = null;
@@ -308,7 +308,7 @@ export async function initializeInventoryAnalytics(dataPromise = getSapDemoData(
     document.getElementById('movementTrendMaterialFilter').innerHTML =
       '<option value="ALL">All Materials</option>' +
       options.materials.map(material =>
-        `<option value="${escapeHtml(material.code)}">${escapeHtml(material.code)} — ${escapeHtml(material.name)}</option>`
+        `<option value="${escapeHtml(material.code)}">${escapeHtml(material.code)} - ${escapeHtml(material.name)}</option>`
       ).join('');
     renderAll();
   } catch (error) {

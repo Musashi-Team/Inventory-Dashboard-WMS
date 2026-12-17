@@ -359,9 +359,9 @@ function renderRunningRows(running) {
             : 'bg-[#F3F4F6] text-[#374151]';
         const estimatedDate = dateOnly(row.procurementStartDate);
         if (estimatedDate) estimatedDate.setDate(estimatedDate.getDate() + Number(row.estimatedLeadTime || row.targetLeadTime || DEFAULT_TARGET_DAYS));
-        const estimatedText = estimatedDate ? estimatedDate.toISOString().slice(0, 10) : '—';
+        const estimatedText = estimatedDate ? estimatedDate.toISOString().slice(0, 10) : '-';
         return `<tr class="hover:bg-[#F8F9FA]">
-          <td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.prNumber || '—')}<span class="block font-normal text-[#6B7280]">${escapeHtml(row.prItem || '')}</span></td>
+          <td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.prNumber || '-')}<span class="block font-normal text-[#6B7280]">${escapeHtml(row.prItem || '')}</span></td>
           <td class="px-3 py-2"><span class="font-bold">${escapeHtml(row.material)}</span><span class="block text-[#6B7280]">${escapeHtml(row.materialDescription)}</span></td>
           <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(row.procurementStartDate)}<span class="block text-[10px] text-[#6B7280]">${escapeHtml(row.startDateSource)}</span></td>
           <td class="px-3 py-2 text-right font-bold tabular-nums">${row.runningLeadTime}</td>
@@ -419,8 +419,8 @@ function renderMaterialAnalysis(actual, classifications) {
         <td class="px-3 py-2">${escapeHtml(row.description)}</td>
         <td class="px-3 py-2">${escapeHtml(row.classification)}</td>
         <td class="px-3 py-2 text-right tabular-nums">${row.completed}</td>
-        <td class="px-3 py-2 text-right tabular-nums">${row.average === null ? '—' : `${row.average.toFixed(1)}d`}</td>
-        <td class="px-3 py-2 text-right tabular-nums">${row.median === null ? '—' : `${row.median.toFixed(1)}d`}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.average === null ? '-' : `${row.average.toFixed(1)}d`}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.median === null ? '-' : `${row.median.toFixed(1)}d`}</td>
         <td class="px-3 py-2 text-right tabular-nums">${row.estimated}d</td>
         <td class="px-3 py-2 text-right tabular-nums">${row.target}d</td>
         <td class="px-3 py-2">${row.longLead ? '<span class="text-[#D62828] font-bold">Long Lead</span>' : '<span class="text-[#166534] font-bold">Normal</span>'}</td>
@@ -496,7 +496,7 @@ function renderSuddenUsageAndReplenishment() {
         stockQty,
         reorderLevel,
         isSpike,
-        latestDate: latest?.postingDate || '—',
+        latestDate: latest?.postingDate || '-',
         latestQty,
         threshold: spikeThreshold,
         severity: stockQty <= 0 || stockQty <= reorderLevel ? 'critical' : 'warning'
@@ -616,7 +616,7 @@ function populateFilters(data) {
   document.getElementById('leadTimeMaterialFilter').innerHTML =
     '<option value="ALL">All Materials</option>' +
     (data.materialMaster || []).map(material =>
-      `<option value="${escapeHtml(material.material)}">${escapeHtml(material.material)} — ${escapeHtml(material.materialDescription)}</option>`).join('');
+      `<option value="${escapeHtml(material.material)}">${escapeHtml(material.material)} - ${escapeHtml(material.materialDescription)}</option>`).join('');
   const suppliers = [...new Set((data.purchasingOrders || []).map(order => order.supplier).filter(Boolean))].sort();
   document.getElementById('leadTimeSupplierFilter').innerHTML =
     '<option value="ALL">All Suppliers</option>' +

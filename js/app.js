@@ -16,3 +16,37 @@ initializeInventoryAnalytics(sapDataPromise);
 initializeFeatureOperations(sapDataPromise);
 initializeMachineReliability();
 initializeLeadTimeAnalytics(sapDataPromise);
+
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+
+  const closeTargets = [
+    ['stockSettingsModal', '#closeSettingsModalBtn'],
+    ['exportModal', '#closeExportModalBtn'],
+    ['addPrModal', '[data-close-modal="addPrModal"]'],
+    ['addPlanModal', '[data-close-modal="addPlanModal"]'],
+    ['planDetailModal', '[data-close-modal="planDetailModal"]'],
+    ['employeeModal', '[data-close-modal="employeeModal"]'],
+    ['maintenanceCalendarDetailModal', '[data-close-modal="maintenanceCalendarDetailModal"]']
+  ];
+  for (const [modalId, closeSelector] of closeTargets) {
+    const modal = document.getElementById(modalId);
+    if (modal && !modal.classList.contains('hidden')) {
+      document.querySelector(closeSelector)?.click();
+      return;
+    }
+  }
+
+  const notificationsPanel = document.getElementById('notificationsPanel');
+  if (notificationsPanel && !notificationsPanel.classList.contains('hidden')) {
+    notificationsPanel.classList.add('hidden');
+    document.getElementById('openNotificationsBtn')?.setAttribute('aria-expanded', 'false');
+    document.getElementById('openNotificationsBtn')?.focus();
+    return;
+  }
+
+  const sidebarDrawer = document.getElementById('sidebarDrawer');
+  if (sidebarDrawer && !sidebarDrawer.classList.contains('-translate-x-full') && window.innerWidth < 1440) {
+    document.getElementById('closeMobileMenuBtn')?.click();
+  }
+});
