@@ -773,8 +773,7 @@
 
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1" aria-label="Chart type">
-                  <button type="button" class="lead-chart-type rounded-lg border border-[#D62828] bg-[#FEF2F2] px-2.5 py-1.5 text-[11px] font-bold text-[#991B1B]" data-chart-type="candlestick">Candlestick</button>
-                  <button type="button" class="lead-chart-type rounded-lg border border-[#E5E7EB] px-2.5 py-1.5 text-[11px] font-semibold text-[#374151]" data-chart-type="line">Line</button>
+                  <button type="button" class="lead-chart-type rounded-lg border border-[#D62828] bg-[#FEF2F2] px-2.5 py-1.5 text-[11px] font-bold text-[#991B1B]" data-chart-type="line">Line</button>
                   <button type="button" class="lead-chart-type rounded-lg border border-[#E5E7EB] px-2.5 py-1.5 text-[11px] font-semibold text-[#374151]" data-chart-type="area">Area</button>
                 </div>
                 <div class="flex flex-wrap items-center gap-1" aria-label="Timeframe">
@@ -801,7 +800,8 @@
               <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <div class="flex items-center gap-4">
                   <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#D62828]"></span>Actual Lead Time</span>
-                  <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#6B7280]"></span>Running Lead Time</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#2563EB]"></span>Estimated Lead Time</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#166534]"></span>Target Lead Time</span>
                 </div>
                 <span id="leadTimeChartDetail" class="text-[#6B7280]">Select a point to inspect purchase items.</span>
               </div>
@@ -822,9 +822,10 @@
                       <tr>
                         <th class="px-3 py-2">PR Number</th>
                         <th class="px-3 py-2">Material</th>
-                        <th class="px-3 py-2">Supplier</th>
-                        <th class="px-3 py-2 text-right">Outstanding</th>
+                        <th class="px-3 py-2">PR / Start Date</th>
                         <th class="px-3 py-2 text-right">Running Days</th>
+                        <th class="px-3 py-2 text-right">Estimated</th>
+                        <th class="px-3 py-2">Estimated GR</th>
                         <th class="px-3 py-2">Status</th>
                       </tr>
                     </thead>
@@ -849,6 +850,80 @@
                   <canvas id="leadTimeMatrixChart"></canvas>
                 </div>
                 <div id="leadTimeMatrixDetail" class="text-[11px] text-[#6B7280]">Select a matrix group to inspect materials.</div>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-[#E5E7EB] p-4">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-bold text-[#1F2937]">Target Achievement & Demo Data Status</h4>
+                  <p id="leadTimeTargetAchievement" class="mt-1 text-xs text-[#6B7280]">No completed procurement cycles in the current filters</p>
+                </div>
+                <span class="rounded-full bg-[#FEF2F2] px-2 py-1 text-[10px] font-bold text-[#991B1B]">DEMO / LOCAL DATA</span>
+              </div>
+              <p class="mt-3 text-[11px] leading-5 text-[#6B7280]">Target Lead Time uses a material-specific configured value or the existing material lead-time default, falling back to 14 days. Completed history uses valid GR quantity only. If PR date is unavailable, the demo PO order date is explicitly shown as a proxy.</p>
+            </div>
+
+            <div class="rounded-xl border border-[#E5E7EB] overflow-hidden">
+              <div class="px-4 py-3 border-b border-[#E5E7EB]">
+                <h4 class="text-sm font-bold text-[#1F2937]">Material Lead Time Analysis</h4>
+                <p class="text-[11px] text-[#6B7280]">Target, actual, median, estimate, and history confidence</p>
+              </div>
+              <div class="lead-time-table-scroll table-scroll-wrapper max-h-96 overflow-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-[#F8F9FA] text-[10px] uppercase text-[#6B7280]"><tr>
+                    <th class="px-3 py-2">Material</th><th class="px-3 py-2">Description</th><th class="px-3 py-2">Class</th>
+                    <th class="px-3 py-2 text-right">Completed</th><th class="px-3 py-2 text-right">Avg</th><th class="px-3 py-2 text-right">Median</th>
+                    <th class="px-3 py-2 text-right">Est.</th><th class="px-3 py-2 text-right">Target</th><th class="px-3 py-2">Long Lead</th><th class="px-3 py-2">History</th>
+                  </tr></thead>
+                  <tbody id="leadTimeMaterialBody" class="divide-y divide-[#E5E7EB]"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              <div class="rounded-xl border border-[#E5E7EB] overflow-hidden">
+                <div class="px-4 py-3 border-b border-[#E5E7EB]">
+                  <h4 class="text-sm font-bold text-[#1F2937]">Rare Usage Monitoring</h4>
+                  <p class="text-[11px] text-[#6B7280]">GI rarity is informational; it does not imply material is unnecessary.</p>
+                </div>
+                <div class="lead-time-table-scroll table-scroll-wrapper max-h-80 overflow-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-[#F8F9FA] text-[10px] uppercase text-[#6B7280]"><tr>
+                      <th class="px-3 py-2">Material</th><th class="px-3 py-2">Description</th><th class="px-3 py-2 text-right">GI Count</th><th class="px-3 py-2">Last GI</th><th class="px-3 py-2 text-right">Days</th><th class="px-3 py-2">Prediction</th>
+                    </tr></thead>
+                    <tbody id="leadTimeRareBody" class="divide-y divide-[#E5E7EB]"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="rounded-xl border border-[#E5E7EB] overflow-hidden">
+                <div class="px-4 py-3 border-b border-[#E5E7EB]">
+                  <h4 class="text-sm font-bold text-[#1F2937]">Sudden Usage Alerts</h4>
+                  <p class="text-[11px] text-[#6B7280]">Spike threshold: configurable 2x mean for materials with 3+ GI events.</p>
+                </div>
+                <div class="lead-time-table-scroll table-scroll-wrapper max-h-80 overflow-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-[#F8F9FA] text-[10px] uppercase text-[#6B7280]"><tr>
+                      <th class="px-3 py-2">Material</th><th class="px-3 py-2">Description</th><th class="px-3 py-2">Plant</th><th class="px-3 py-2 text-right">Stock</th><th class="px-3 py-2 text-right">ROP</th><th class="px-3 py-2">Trigger</th><th class="px-3 py-2">Severity</th>
+                    </tr></thead>
+                    <tbody id="leadTimeAlertBody" class="divide-y divide-[#E5E7EB]"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-[#E5E7EB] overflow-hidden">
+              <div class="px-4 py-3 border-b border-[#E5E7EB]">
+                <h4 class="text-sm font-bold text-[#1F2937]">Predictive Replenishment</h4>
+                <p class="text-[11px] text-[#6B7280]">Recommendation only: staff manually creates PR through Add PR.</p>
+              </div>
+              <div class="lead-time-table-scroll table-scroll-wrapper max-h-96 overflow-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-[#F8F9FA] text-[10px] uppercase text-[#6B7280]"><tr>
+                    <th class="px-3 py-2">Material</th><th class="px-3 py-2">Description</th><th class="px-3 py-2 text-right">Stock</th><th class="px-3 py-2 text-right">Position</th><th class="px-3 py-2 text-right">ROP</th><th class="px-3 py-2 text-right">Max</th><th class="px-3 py-2 text-right">Est / Target</th><th class="px-3 py-2 text-right">Recommended</th><th class="px-3 py-2">Reason</th><th class="px-3 py-2">Action</th>
+                  </tr></thead>
+                  <tbody id="leadTimeReplenishmentBody" class="divide-y divide-[#E5E7EB]"></tbody>
+                </table>
               </div>
             </div>
           </div>

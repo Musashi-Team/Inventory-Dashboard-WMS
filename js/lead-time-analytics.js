@@ -1,15 +1,17 @@
 import { getSapDemoData } from './api.js?v=warehouse-maintenance-1';
 
+const PR_KEY = 'inventory_demo_purchase_requisitions_v1';
+const PR_TARGET_KEY = 'inventory_demo_lead_time_targets_v1';
+const DEFAULT_TARGET_DAYS = 14;
+
 const state = {
   data: null,
-  chartType: 'candlestick',
+  chartType: 'line',
   timeframe: '1M',
   zoom: 1,
   runningSearch: '',
-  candles: [],
-  runningRows: [],
-  matrixChart: null,
-  leadChart: null
+  leadChart: null,
+  matrixChart: null
 };
 
 function escapeHtml(value) {
@@ -34,12 +36,53 @@ function diffDays(start, end) {
   return Math.max(0, Math.round((b - a) / 86400000));
 }
 
+function average(values) {
+  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
+}
+
+function median(values) {
+  if (!values.length) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
 function validReceiptRows(data) {
   return (data.goodsReceipts || []).filter(receipt =>
     Number(receipt.movementType) === 101 &&
     !receipt.isReversal &&
-    !receipt.reversedBy
+    !receipt.reversedBy &&
+    !receipt.reversalOf
   );
+}
+
+function getStoredPurchaseRequisitions() {
+  try {
+    const records = JSON.parse(localStorage.getItem(PR_KEY) || '[]');
+    return Array.isArray(records) ? records : [];
+  } catch (error) {
+    console.error('Unable to load locally stored purchase requisitions.', error);
+    return [];
+  }
+}
+
+function getTargetOverrides() {
+  try {
+    const value = JSON.parse(localStorage.getItem(PR_TARGET_KEY) || '{}');
+    return value && typeof value === 'object' ? value : {};
+  } catch (error) {
+    console.error('Unable to load lead-time targets.', error);
+    return {};
+  }
+}
+
+function getTargetLeadTime(material, data) {
+  const overrides = getTargetOverrides();
+  const overridden = Number(overrides[material]);
+  if (Number.isFinite(overridden) && overridden > 0) return overridden;
+  const row = (data.mb52Snapshot || []).find(item => item.Material === material);
+  const existing = Number(row?.leadTimeDays);
+  return existing > 0 ? existing : DEFAULT_TARGET_DAYS;
 }
 
 function calculateProcurement(data) {
@@ -56,86 +99,106 @@ function calculateProcurement(data) {
   });
 
   (data.purchasingOrders || []).forEach(order => {
-    const receipts = receiptsByPo.get(order.purchaseOrder) || [];
-    const validReceived = receipts.reduce((sum, receipt) => sum + Math.abs(Number(receipt.qtyInUnit || receipt.quantity || 0)), 0);
+    const receipts = (receiptsByPo.get(order.purchaseOrder) || [])
+      .sort((a, b) => a.postingDate.localeCompare(b.postingDate));
+    let accumulated = 0;
+    let finalReceiptDate = '';
     const ordered = Number(order.orderedQuantity || 0);
-    const outstanding = Math.max(0, ordered - validReceived);
-
-    if (outstanding <= 0 && ordered > 0 && validReceived >= ordered) {
-      const finalReceipt = receipts
-        .map(receipt => receipt.postingDate)
-        .filter(Boolean)
-        .sort()
-        .at(-1);
-      if (finalReceipt) {
-        actual.push({
-          ...order,
-          poItem: '0001',
-          finalReceiptDate: finalReceipt,
-          leadTime: diffDays(order.orderDate, finalReceipt),
-          validReceived
-        });
+    for (const receipt of receipts) {
+      accumulated += Math.abs(Number(receipt.qtyInUnit || receipt.quantity || 0));
+      if (ordered > 0 && accumulated >= ordered) {
+        finalReceiptDate = receipt.postingDate;
+        break;
       }
+    }
+
+    if (finalReceiptDate && ordered > 0) {
+      actual.push({
+        ...order,
+        poItem: '0001',
+        prNumber: order.purchaseRequisition || '',
+        prItem: order.purchaseRequisitionItem || '',
+        procurementStartDate: order.purchaseRequisitionDate || order.orderDate,
+        startDateSource: order.purchaseRequisitionDate ? 'Purchase Requisition' : 'PO Order Date (Demo proxy)',
+        finalReceiptDate,
+        leadTime: diffDays(order.purchaseRequisitionDate || order.orderDate, finalReceiptDate),
+        validReceived: accumulated
+      });
       return;
     }
 
-    if (order.purchasingStatus === 'Cancelled') {
-      running.push({
-        ...order,
-        poItem: '0001',
-        outstandingQuantity: outstanding,
-        receivedQuantity: validReceived,
-        runningLeadTime: diffDays(order.orderDate, asOf),
-        status: 'Cancelled / Closed'
-      });
-    } else if (outstanding > 0) {
-      const days = diffDays(order.orderDate, asOf);
-      const due = dateOnly(order.expectedDeliveryDate);
-      const today = dateOnly(asOf);
-      let status = 'On Track';
-      if (due && today) {
-        const remaining = Math.round((due - today) / 86400000);
-        if (remaining < 0) status = 'Overdue';
-        else if (remaining <= 7) status = 'Approaching Due';
-      }
-      if (validReceived > 0) status = status === 'Overdue' ? 'Overdue' : 'Partially Received';
-      running.push({
-        ...order,
-        poItem: '0001',
-        outstandingQuantity: outstanding,
-        receivedQuantity: validReceived,
-        runningLeadTime: days,
-        status
-      });
+    if (order.purchasingStatus === 'Cancelled') return;
+    const outstanding = Math.max(0, ordered - accumulated);
+    if (outstanding <= 0) return;
+
+    const due = dateOnly(order.expectedDeliveryDate);
+    const today = dateOnly(asOf);
+    let status = 'On Track';
+    if (due && today) {
+      const remaining = Math.round((due - today) / 86400000);
+      if (remaining < 0) status = 'Overdue';
+      else if (remaining <= 7) status = 'Approaching Due';
     }
+    if (accumulated > 0) status = status === 'Overdue' ? 'Overdue' : 'Partially Received';
+    running.push({
+      ...order,
+      poItem: '0001',
+      prNumber: order.purchaseRequisition || '',
+      prItem: order.purchaseRequisitionItem || '',
+      procurementStartDate: order.purchaseRequisitionDate || order.orderDate,
+      startDateSource: order.purchaseRequisitionDate ? 'Purchase Requisition' : 'PO Order Date (Demo proxy)',
+      outstandingQuantity: outstanding,
+      receivedQuantity: accumulated,
+      runningLeadTime: diffDays(order.purchaseRequisitionDate || order.orderDate, asOf),
+      estimatedLeadTime: getEstimatedLeadTime(order.material, data),
+      targetLeadTime: getTargetLeadTime(order.material, data),
+      status,
+      documentType: 'PO'
+    });
   });
+
+  getStoredPurchaseRequisitions()
+    .filter(pr => !['Cancelled', 'Closed', 'Completed', 'Received'].includes(pr.status))
+    .forEach(pr => {
+      const target = getTargetLeadTime(pr.material, data);
+      const runningLeadTime = diffDays(pr.requestDate, asOf);
+      running.push({
+        purchaseOrder: pr.number,
+        poItem: '0001',
+        prNumber: pr.number,
+        prItem: '0001',
+        procurementStartDate: pr.requestDate,
+        startDateSource: 'Purchase Requisition',
+        material: pr.material,
+        materialDescription: pr.description,
+        supplier: 'Not assigned',
+        plant: pr.plant,
+        storageLocation: pr.storage,
+        outstandingQuantity: Number(pr.quantity || 0),
+        receivedQuantity: 0,
+        runningLeadTime,
+        estimatedLeadTime: getEstimatedLeadTime(pr.material, data),
+        targetLeadTime: target,
+        status: pr.status === 'Urgent' ? 'Overdue' : pr.status || 'Waiting Approval',
+        documentType: 'PR'
+      });
+    });
 
   return { actual, running, asOf };
 }
 
-function getFilteredProcurement(data, actual, running) {
-  const plant = document.getElementById('leadTimePlantFilter')?.value || 'ALL';
-  const material = document.getElementById('leadTimeMaterialFilter')?.value || 'ALL';
-  const supplier = document.getElementById('leadTimeSupplierFilter')?.value || 'ALL';
-  const startDate = document.getElementById('leadTimeStartDate')?.value || '';
-  const endDate = document.getElementById('leadTimeEndDate')?.value || '';
-
-  const matches = record => {
-    if (plant !== 'ALL' && String(record.plant) !== plant) return false;
-    if (material !== 'ALL' && record.material !== material) return false;
-    if (supplier !== 'ALL' && record.supplier !== supplier) return false;
-    return true;
-  };
-
-  const actualFiltered = actual.filter(record => {
-    if (!matches(record)) return false;
-    if (startDate && record.finalReceiptDate < startDate) return false;
-    if (endDate && record.finalReceiptDate > endDate) return false;
-    return true;
-  });
-  const runningFiltered = running.filter(matches);
-  return { actual: actualFiltered, running: runningFiltered };
+function getEstimatedLeadTime(material, data) {
+  const rows = (calculateProcurementFromActualCache?.length
+    ? calculateProcurementFromActualCache
+    : (data.__procurementActualCache || []))
+    .filter(row => row.material === material)
+    .map(row => row.leadTime);
+  if (!rows.length) return getTargetLeadTime(material, data);
+  const recent = rows.slice(-5);
+  return Math.round(median(recent));
 }
+
+let calculateProcurementFromActualCache = null;
 
 function calculateUsageClassification(data) {
   const asOf = dateOnly(data.asOfDate) || new Date();
@@ -147,10 +210,9 @@ function calculateUsageClassification(data) {
   (data.materialMaster || []).forEach(material => {
     map.set(material.material, { usageDates: [], quantity: 0 });
   });
-
   (data.goodsIssues || []).forEach(issue => {
     if (issue.postingDate < startText) return;
-    if (issue.isReversal || Number(issue.movementType) !== 201 || issue.reversedBy) return;
+    if (issue.isReversal || Number(issue.movementType) !== 201 || issue.reversedBy || issue.reversalOf) return;
     const entry = map.get(issue.material) || { usageDates: [], quantity: 0 };
     entry.usageDates.push(issue.postingDate);
     entry.quantity += Math.abs(Number(issue.qtyInUnit || issue.quantity || 0));
@@ -162,11 +224,11 @@ function calculateUsageClassification(data) {
     const dates = [...new Set(entry.usageDates)].sort();
     const intervals = dates.slice(1).map((date, index) => diffDays(dates[index], date));
     const avgInterval = intervals.length
-      ? intervals.reduce((sum, value) => sum + value, 0) / intervals.length
+      ? average(intervals)
       : 180;
     const frequency = dates.length;
     const consistency = intervals.length
-      ? 1 - Math.min(1, (Math.sqrt(intervals.reduce((sum, value) => sum + ((value - avgInterval) ** 2), 0) / intervals.length) / Math.max(avgInterval, 1)))
+      ? 1 - Math.min(1, average(intervals.map(value => Math.abs(value - avgInterval))) / Math.max(avgInterval, 1))
       : 0;
     const standard = frequency >= 6 && avgInterval <= 45 && consistency >= 0.35;
     classifications.set(material, {
@@ -174,10 +236,31 @@ function calculateUsageClassification(data) {
       frequency,
       quantity: entry.quantity,
       avgInterval,
-      consistency
+      consistency,
+      dates
     });
   });
   return classifications;
+}
+
+function getFilteredProcurement(data, actual, running) {
+  const plant = document.getElementById('leadTimePlantFilter')?.value || 'ALL';
+  const material = document.getElementById('leadTimeMaterialFilter')?.value || 'ALL';
+  const supplier = document.getElementById('leadTimeSupplierFilter')?.value || 'ALL';
+  const startDate = document.getElementById('leadTimeStartDate')?.value || '';
+  const endDate = document.getElementById('leadTimeEndDate')?.value || '';
+  const matches = record => {
+    if (plant !== 'ALL' && String(record.plant) !== plant) return false;
+    if (material !== 'ALL' && record.material !== material) return false;
+    if (supplier !== 'ALL' && record.supplier !== supplier) return false;
+    return true;
+  };
+  return {
+    actual: actual.filter(record => matches(record) &&
+      (!startDate || record.finalReceiptDate >= startDate) &&
+      (!endDate || record.finalReceiptDate <= endDate)),
+    running: running.filter(matches)
+  };
 }
 
 function getTimeframeRange(timeframe, asOf) {
@@ -192,165 +275,61 @@ function getTimeframeRange(timeframe, asOf) {
   return start.toISOString().slice(0, 10);
 }
 
-function bucketKey(date, timeframe) {
+function bucketKey(date) {
+  const timeframe = state.timeframe;
   if (!date) return '';
-  if (timeframe === '1D') return date;
-  if (timeframe === '1W') {
+  if (timeframe === '1D' || timeframe === '1W') {
+    if (timeframe === '1D') return date;
     const d = dateOnly(date);
     d.setDate(d.getDate() - d.getDay());
     return d.toISOString().slice(0, 10);
   }
-  return timeframe === '1Y' || timeframe === 'ALL'
-    ? date.slice(0, 4)
-    : date.slice(0, 7);
+  return timeframe === '1Y' || timeframe === 'ALL' ? date.slice(0, 4) : date.slice(0, 7);
 }
 
-function buildCandles(actual) {
-  const timeframe = state.timeframe;
-  const rangeStart = getTimeframeRange(timeframe, state.data.asOfDate);
+function buildTrend(actual) {
+  const rangeStart = getTimeframeRange(state.timeframe, state.data.asOfDate);
   const rows = actual.filter(row => !rangeStart || row.finalReceiptDate >= rangeStart);
   const buckets = new Map();
   rows.forEach(row => {
-    const key = bucketKey(row.finalReceiptDate, timeframe);
+    const key = bucketKey(row.finalReceiptDate);
     const values = buckets.get(key) || [];
     values.push(row);
     buckets.set(key, values);
   });
-  const candles = [...buckets.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([key, values]) => {
-      values.sort((a, b) => a.finalReceiptDate.localeCompare(b.finalReceiptDate));
-      const leadTimes = values.map(value => value.leadTime);
-      return {
-        period: key,
-        open: leadTimes[0],
-        high: Math.max(...leadTimes),
-        low: Math.min(...leadTimes),
-        close: leadTimes.at(-1),
-        volume: values.length,
-        rows: values
-      };
-    });
-  if (state.zoom === 1 || candles.length <= 2) return candles;
-  const visibleCount = Math.max(2, Math.ceil(candles.length / state.zoom));
-  return candles.slice(-visibleCount);
+  return [...buckets.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([period, values]) => {
+    const actualLead = average(values.map(row => row.leadTime));
+    const estimatedLead = average(values.map(row => getEstimatedLeadTime(row.material, state.data)));
+    const targetLead = average(values.map(row => getTargetLeadTime(row.material, state.data)));
+    return { period, actualLead, estimatedLead, targetLead, count: values.length };
+  });
 }
 
 function getThemeColors() {
   const dark = document.body.classList.contains('dark-mode');
-  return {
-    text: dark ? '#F9FAFB' : '#374151',
-    muted: dark ? '#CBD5E1' : '#6B7280',
-    grid: dark ? '#374151' : '#E5E7EB'
-  };
+  return { text: dark ? '#F9FAFB' : '#374151', muted: dark ? '#CBD5E1' : '#6B7280', grid: dark ? '#374151' : '#E5E7EB' };
 }
 
-function drawCandlestick() {
+function renderChart(filtered) {
   const canvas = document.getElementById('leadTimeChart');
   const empty = document.getElementById('leadTimeChartEmpty');
-  if (!canvas) return;
-  const candles = state.candles;
-  empty.classList.toggle('hidden', candles.length > 0);
-  if (!candles.length) return;
-
-  const rect = canvas.getBoundingClientRect();
-  if (rect.width < 10 || rect.height < 10) return;
-  const ratio = window.devicePixelRatio || 1;
-  canvas.width = Math.max(1, Math.round(rect.width * ratio));
-  canvas.height = Math.max(1, Math.round(rect.height * ratio));
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  const width = rect.width;
-  const height = rect.height;
-  ctx.clearRect(0, 0, width, height);
-
-  const padding = { left: 48, right: 18, top: 18, bottom: 42 };
-  const chartWidth = width - padding.left - padding.right;
-  const chartHeight = height - padding.top - padding.bottom;
-  const allValues = candles.flatMap(candle => [candle.low, candle.high]);
-  const min = Math.max(0, Math.min(...allValues) - 2);
-  const max = Math.max(...allValues) + 2;
-  const scale = chartHeight / Math.max(1, max - min);
-  const colors = getThemeColors();
-
-  ctx.strokeStyle = colors.grid;
-  ctx.lineWidth = 1;
-  ctx.fillStyle = colors.muted;
-  ctx.font = '10px Inter';
-  ctx.textAlign = 'right';
-  for (let i = 0; i <= 4; i++) {
-    const y = padding.top + (chartHeight * i / 4);
-    const value = Math.round(max - ((max - min) * i / 4));
-    ctx.beginPath();
-    ctx.moveTo(padding.left, y);
-    ctx.lineTo(width - padding.right, y);
-    ctx.stroke();
-    ctx.fillText(`${value}d`, padding.left - 7, y + 3);
-  }
-
-  const slot = chartWidth / Math.max(candles.length, 1);
-  const bodyWidth = Math.max(4, Math.min(18, slot * 0.45));
-  state.candleRects = [];
-  candles.forEach((candle, index) => {
-    const center = padding.left + slot * (index + 0.5);
-    const openY = padding.top + (max - candle.open) * scale;
-    const closeY = padding.top + (max - candle.close) * scale;
-    const highY = padding.top + (max - candle.high) * scale;
-    const lowY = padding.top + (max - candle.low) * scale;
-    const rising = candle.close >= candle.open;
-    ctx.strokeStyle = rising ? '#166534' : '#D62828';
-    ctx.fillStyle = rising ? '#DCFCE7' : '#FEE2E2';
-    ctx.beginPath();
-    ctx.moveTo(center, highY);
-    ctx.lineTo(center, lowY);
-    ctx.stroke();
-    ctx.fillRect(center - bodyWidth / 2, Math.min(openY, closeY), bodyWidth, Math.max(2, Math.abs(closeY - openY)));
-    ctx.strokeRect(center - bodyWidth / 2, Math.min(openY, closeY), bodyWidth, Math.max(2, Math.abs(closeY - openY)));
-    state.candleRects.push({ x: center - slot / 2, y: padding.top, width: slot, height: chartHeight, candle });
-    ctx.fillStyle = colors.muted;
-    ctx.textAlign = 'center';
-    ctx.fillText(candle.period, center, height - 17);
-  });
-}
-
-function renderLeadLineChart(actual, running) {
-  const canvas = document.getElementById('leadTimeChart');
-  const empty = document.getElementById('leadTimeChartEmpty');
-  const candles = state.candles;
-  empty.classList.toggle('hidden', candles.length > 0);
-  if (!candles.length) {
+  const trend = buildTrend(filtered.actual);
+  empty.classList.toggle('hidden', trend.length > 0);
+  if (!trend.length) {
     if (state.leadChart) state.leadChart.destroy();
     state.leadChart = null;
     return;
   }
   const colors = getThemeColors();
   const area = state.chartType === 'area';
-  const runningAverage = running.length
-    ? running.reduce((sum, row) => sum + row.runningLeadTime, 0) / running.length
-    : 0;
   const config = {
     type: 'line',
     data: {
-      labels: candles.map(candle => candle.period),
+      labels: trend.map(row => row.period),
       datasets: [
-        {
-          label: 'Actual Lead Time',
-          data: candles.map(candle => candle.close),
-          borderColor: '#D62828',
-          backgroundColor: area ? 'rgba(214,40,40,0.12)' : 'transparent',
-          fill: area,
-          tension: 0.25,
-          pointRadius: 3
-        },
-        {
-          label: 'Running Lead Time',
-          data: candles.map(() => Math.round(runningAverage)),
-          borderColor: '#6B7280',
-          backgroundColor: 'transparent',
-          borderDash: [5, 4],
-          tension: 0.25,
-          pointRadius: 2
-        }
+        { label: 'Actual Lead Time', data: trend.map(row => Number(row.actualLead.toFixed(1))), borderColor: '#D62828', backgroundColor: area ? 'rgba(214,40,40,0.12)' : 'transparent', fill: area, tension: 0.25, pointRadius: 3 },
+        { label: 'Estimated Lead Time', data: trend.map(row => Number(row.estimatedLead.toFixed(1))), borderColor: '#2563EB', backgroundColor: 'transparent', borderDash: [5, 4], tension: 0.25, pointRadius: 2 },
+        { label: 'Target Lead Time', data: trend.map(row => Number(row.targetLead.toFixed(1))), borderColor: '#166534', backgroundColor: 'transparent', borderDash: [2, 3], tension: 0, pointRadius: 2 }
       ]
     },
     options: {
@@ -358,189 +337,298 @@ function renderLeadLineChart(actual, running) {
       maintainAspectRatio: false,
       animation: false,
       interaction: { mode: 'index', intersect: false },
-      scales: {
-        x: { grid: { display: false }, ticks: { color: colors.muted } },
-        y: { beginAtZero: true, ticks: { color: colors.muted }, grid: { color: colors.grid } }
-      },
-      plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: { afterBody: items => `Volume: ${candles[items[0]?.dataIndex]?.volume || 0}` } }
-      }
+      scales: { x: { grid: { display: false }, ticks: { color: colors.muted } }, y: { beginAtZero: true, ticks: { callback: value => `${value}d`, color: colors.muted }, grid: { color: colors.grid } } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { afterBody: items => `Completed PR: ${trend[items[0]?.dataIndex]?.count || 0}` } } }
     }
   };
   if (state.leadChart) state.leadChart.destroy();
   state.leadChart = new Chart(canvas.getContext('2d'), config);
 }
 
-function renderChart(filtered) {
-  state.candles = buildCandles(filtered.actual);
-  if (state.chartType === 'candlestick') {
-    if (state.leadChart) {
-      state.leadChart.destroy();
-      state.leadChart = null;
-    }
-    requestAnimationFrame(drawCandlestick);
-  } else {
-    renderLeadLineChart(filtered.actual, filtered.running);
-  }
-}
-
 function renderRunningRows(running) {
   const query = state.runningSearch.toLowerCase();
   const rows = running
-    .filter(row => !query || `${row.purchaseOrder} ${row.material} ${row.materialDescription} ${row.supplier}`.toLowerCase().includes(query))
-    .slice(0, 30);
+    .filter(row => !query || `${row.purchaseOrder} ${row.prNumber} ${row.material} ${row.materialDescription} ${row.supplier}`.toLowerCase().includes(query))
+    .slice(0, 50);
   document.getElementById('leadTimeRunningBody').innerHTML = rows.length
     ? rows.map(row => {
         const statusClass = row.status === 'Overdue'
           ? 'bg-[#FEE2E2] text-[#991B1B]'
-          : row.status === 'Approaching Due'
+          : row.status === 'Approaching Due' || row.status === 'Partially Received'
             ? 'bg-[#FEF3C7] text-[#92400E]'
             : 'bg-[#F3F4F6] text-[#374151]';
+        const estimatedDate = dateOnly(row.procurementStartDate);
+        if (estimatedDate) estimatedDate.setDate(estimatedDate.getDate() + Number(row.estimatedLeadTime || row.targetLeadTime || DEFAULT_TARGET_DAYS));
+        const estimatedText = estimatedDate ? estimatedDate.toISOString().slice(0, 10) : '—';
         return `<tr class="hover:bg-[#F8F9FA]">
-          <td class="px-3 py-2 font-mono font-bold text-[#1F2937]">${escapeHtml(row.purchaseOrder)}<span class="block font-normal text-[#6B7280]">${escapeHtml(row.poItem)}</span></td>
+          <td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.prNumber || '—')}<span class="block font-normal text-[#6B7280]">${escapeHtml(row.prItem || '')}</span></td>
           <td class="px-3 py-2"><span class="font-bold">${escapeHtml(row.material)}</span><span class="block text-[#6B7280]">${escapeHtml(row.materialDescription)}</span></td>
-          <td class="px-3 py-2">${escapeHtml(row.supplier)}</td>
-          <td class="px-3 py-2 text-right font-bold tabular-nums">${Number(row.outstandingQuantity).toLocaleString()}</td>
-          <td class="px-3 py-2 text-right tabular-nums">${row.runningLeadTime}</td>
+          <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(row.procurementStartDate)}<span class="block text-[10px] text-[#6B7280]">${escapeHtml(row.startDateSource)}</span></td>
+          <td class="px-3 py-2 text-right font-bold tabular-nums">${row.runningLeadTime}</td>
+          <td class="px-3 py-2 text-right tabular-nums">${row.estimatedLeadTime}</td>
+          <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(estimatedText)}</td>
           <td class="px-3 py-2"><span class="inline-flex rounded-full px-2 py-1 text-[10px] font-bold ${statusClass}">${escapeHtml(row.status)}</span></td>
         </tr>`;
       }).join('')
-    : '<tr><td colspan="6" class="px-3 py-8 text-center text-[#6B7280]">No outstanding purchase requests match the filters.</td></tr>';
+    : '<tr><td colspan="7" class="px-3 py-8 text-center text-[#6B7280]">No outstanding purchase requests match the filters.</td></tr>';
 }
 
-function renderMatrix(classifications, actual, running) {
-  const leadByMaterial = new Map();
+function buildMaterialAnalysis(actual, classifications) {
+  const byMaterial = new Map();
   actual.forEach(row => {
-    const values = leadByMaterial.get(row.material) || [];
+    const values = byMaterial.get(row.material) || [];
     values.push(row.leadTime);
-    leadByMaterial.set(row.material, values);
+    byMaterial.set(row.material, values);
   });
-  const allActualLeadTimes = actual.map(row => row.leadTime);
-  const globalAverage = allActualLeadTimes.length
-    ? allActualLeadTimes.reduce((sum, value) => sum + value, 0) / allActualLeadTimes.length
-    : 30;
-  const globalStd = allActualLeadTimes.length > 1
-    ? Math.sqrt(allActualLeadTimes.reduce((sum, value) => sum + ((value - globalAverage) ** 2), 0) / allActualLeadTimes.length)
-    : 0;
-  const dynamicThreshold = globalStd > 0
-    ? globalAverage + (0.75 * globalStd)
-    : 30;
-  const groups = new Map([
-    ['Standard / Short', 0],
-    ['Standard / Long', 0],
-    ['Special / Short', 0],
-    ['Special / Long', 0]
-  ]);
-  const materials = new Map();
-
-  classifications.forEach((entry, material) => {
-    const leadValues = leadByMaterial.get(material) || [];
-    const average = leadValues.length
-      ? leadValues.reduce((sum, value) => sum + value, 0) / leadValues.length
-      : null;
-    let procurement = leadValues.length < 2
-      ? (average !== null && average > 30 ? 'Long' : 'Short')
-      : (average > dynamicThreshold ? 'Long' : 'Short');
-    const key = `${entry.classification} / ${procurement}`;
-    groups.set(key, (groups.get(key) || 0) + 1);
-    const list = materials.get(key) || [];
-    list.push(material);
-    materials.set(key, list);
+  const rows = [];
+  (state.data.materialMaster || []).forEach(material => {
+    const leadValues = byMaterial.get(material.material) || [];
+    const classification = classifications.get(material.material);
+    const target = getTargetLeadTime(material.material, state.data);
+    const estimated = leadValues.length ? Math.round(median(leadValues.slice(-5))) : target;
+    const actualAverage = leadValues.length ? average(leadValues) : null;
+    rows.push({
+      material: material.material,
+      description: material.materialDescription,
+      classification: classification?.classification || 'Special',
+      completed: leadValues.length,
+      average: actualAverage,
+      median: leadValues.length ? median(leadValues) : null,
+      estimated,
+      target,
+      longLead: actualAverage !== null ? actualAverage > target : leadValues.length === 0 && target >= 30,
+      limited: leadValues.length < 3
+    });
   });
-
-  document.getElementById('leadTimeStandardCount').textContent =
-    [...classifications.values()].filter(entry => entry.classification === 'Standard').length.toLocaleString();
-  document.getElementById('leadTimeSpecialCount').textContent =
-    [...classifications.values()].filter(entry => entry.classification === 'Special').length.toLocaleString();
-
-  const canvas = document.getElementById('leadTimeMatrixChart');
-  if (state.matrixChart) state.matrixChart.destroy();
-  state.matrixChart = new Chart(canvas.getContext('2d'), {
-    type: 'doughnut',
-    data: {
-      labels: [...groups.keys()],
-      datasets: [{
-        data: [...groups.values()],
-        backgroundColor: ['#166534', '#D62828', '#9CA3AF', '#F59E0B'],
-        borderWidth: 2,
-        borderColor: document.body.classList.contains('dark-mode') ? '#111827' : '#FFFFFF'
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: false,
-      cutout: '58%',
-      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
-      onClick: (_, elements) => {
-        if (!elements.length) return;
-        const key = [...groups.keys()][elements[0].index];
-        const list = materials.get(key) || [];
-        document.getElementById('leadTimeMatrixDetail').innerHTML =
-          `<strong>${escapeHtml(key)}</strong>: ${list.length} material(s)${list.length ? ` — ${list.slice(0, 6).map(escapeHtml).join(', ')}` : ''}`;
-      }
-    }
-  });
+  return rows;
 }
 
-function renderKpis(actual, running) {
-  const avgActual = actual.length
-    ? actual.reduce((sum, row) => sum + row.leadTime, 0) / actual.length
-    : 0;
-  const avgRunning = running.length
-    ? running.reduce((sum, row) => sum + row.runningLeadTime, 0) / running.length
-    : 0;
-  const delayed = running.filter(row => row.status === 'Overdue').length;
-  const allLeadTimes = actual.map(row => row.leadTime);
-  const mean = allLeadTimes.length
-    ? allLeadTimes.reduce((sum, value) => sum + value, 0) / allLeadTimes.length
-    : 0;
-  const longMaterials = new Set(actual
-    .filter(row => allLeadTimes.length >= 2 && row.leadTime > mean * 1.25)
-    .map(row => row.material)).size;
-
-  const kpis = [
-    ['Average Actual', `${avgActual.toFixed(1)} days`, 'actual'],
-    ['Average Running', `${avgRunning.toFixed(1)} days`, 'running'],
-    ['Completed PR', actual.length.toLocaleString(), 'completed'],
-    ['Outstanding PR', running.length.toLocaleString(), 'outstanding'],
-    ['Long Lead Materials', longMaterials.toLocaleString(), 'long'],
-    ['Delayed PR', delayed.toLocaleString(), 'delayed']
-  ];
-  document.getElementById('leadTimeKpis').innerHTML = kpis.map(([label, value, key]) =>
-    `<button type="button" data-lead-kpi="${escapeHtml(key)}" class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3 text-left hover:border-[#FECACA] transition-colors">
-      <span class="block text-[10px] font-bold uppercase text-[#6B7280]">${escapeHtml(label)}</span>
-      <span class="mt-1 block text-xl font-extrabold text-[#1F2937] tabular-nums">${escapeHtml(value)}</span>
-    </button>`
-  ).join('');
-
-  document.querySelectorAll('[data-lead-kpi]').forEach(button => {
+function renderMaterialAnalysis(actual, classifications) {
+  const rows = buildMaterialAnalysis(actual, classifications)
+    .filter(row => {
+      const material = document.getElementById('leadTimeMaterialFilter')?.value || 'ALL';
+      const classification = document.getElementById('leadTimeClassificationFilter')?.value || 'ALL';
+      return (material === 'ALL' || row.material === material) &&
+        (classification === 'ALL' || row.classification === classification);
+    })
+    .sort((a, b) => b.completed - a.completed)
+    .slice(0, 30);
+  document.getElementById('leadTimeMaterialBody').innerHTML = rows.length
+    ? rows.map(row => `<tr class="hover:bg-[#F8F9FA]">
+        <td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.material)}</td>
+        <td class="px-3 py-2">${escapeHtml(row.description)}</td>
+        <td class="px-3 py-2">${escapeHtml(row.classification)}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.completed}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.average === null ? '—' : `${row.average.toFixed(1)}d`}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.median === null ? '—' : `${row.median.toFixed(1)}d`}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.estimated}d</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.target}d</td>
+        <td class="px-3 py-2">${row.longLead ? '<span class="text-[#D62828] font-bold">Long Lead</span>' : '<span class="text-[#166534] font-bold">Normal</span>'}</td>
+        <td class="px-3 py-2 whitespace-nowrap">${row.limited ? 'Limited history' : 'Historical data'}<button type="button" data-target-material="${escapeHtml(row.material)}" data-target-value="${row.target}" class="ml-2 rounded border border-[#D1D5DB] px-1.5 py-0.5 text-[10px]">Set target</button></td>
+      </tr>`).join('')
+    : '<tr><td colspan="10" class="px-3 py-8 text-center text-[#6B7280]">No material analysis data matches the filters.</td></tr>';
+  document.querySelectorAll('[data-target-material]').forEach(button => {
     button.addEventListener('click', () => {
-      document.getElementById('leadTimeChartDetail').textContent =
-        `${button.querySelector('span:first-child').textContent}: ${button.querySelector('span:last-child').textContent}`;
-      if (button.dataset.leadKpi === 'running' || button.dataset.leadKpi === 'delayed' || button.dataset.leadKpi === 'outstanding') {
-        document.querySelector('#lead-time-trend .table-scroll-wrapper')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+      const next = window.prompt(
+        `Target Lead Time for ${button.dataset.targetMaterial} (days)`,
+        button.dataset.targetValue
+      );
+      const days = Number(next);
+      if (!Number.isFinite(days) || days <= 0) return;
+      const overrides = getTargetOverrides();
+      overrides[button.dataset.targetMaterial] = days;
+      localStorage.setItem(PR_TARGET_KEY, JSON.stringify(overrides));
+      renderAll();
     });
   });
 }
 
+function renderRareUsage(classifications) {
+  const asOf = dateOnly(state.data.asOfDate) || new Date();
+  const rows = [...classifications.entries()].map(([material, entry]) => {
+    const master = (state.data.materialMaster || []).find(item => item.material === material);
+    const lastIssue = entry.dates.length ? entry.dates.at(-1) : null;
+    const daysSince = lastIssue ? diffDays(lastIssue, state.data.asOfDate) : 365;
+    return { material, description: master?.materialDescription || '', entry, lastIssue, daysSince };
+  }).filter(row => row.entry.classification === 'Special')
+    .sort((a, b) => b.daysSince - a.daysSince)
+    .slice(0, 20);
+  document.getElementById('leadTimeRareBody').innerHTML = rows.length
+    ? rows.map(row => `<tr>
+        <td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.material)}</td>
+        <td class="px-3 py-2">${escapeHtml(row.description)}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.entry.frequency}</td>
+        <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(row.lastIssue || 'No GI recorded')}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.daysSince}</td>
+        <td class="px-3 py-2 text-[#92400E]">Limited prediction confidence</td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" class="px-3 py-8 text-center text-[#6B7280]">No rare-usage material identified.</td></tr>';
+}
+
+function renderSuddenUsageAndReplenishment() {
+  const asOf = state.data.asOfDate;
+  const issueRows = (state.data.goodsIssues || []).filter(issue =>
+    !issue.isReversal && !issue.reversedBy && !issue.reversalOf &&
+    Number(issue.movementType) === 201);
+  const alerts = [];
+  const replenish = [];
+
+  (state.data.mb52Snapshot || []).forEach(stock => {
+    if (!['ALL', stock.Plant].includes(document.getElementById('leadTimePlantFilter')?.value || 'ALL')) return;
+    const materialFilter = document.getElementById('leadTimeMaterialFilter')?.value || 'ALL';
+    if (materialFilter !== 'ALL' && stock.Material !== materialFilter) return;
+    const issues = issueRows.filter(issue => issue.material === stock.Material && issue.plant === stock.Plant);
+    const quantities = issues.map(issue => Math.abs(Number(issue.qtyInUnit || issue.quantity || 0)));
+    const mean = average(quantities);
+    const latest = issues.slice().sort((a, b) => b.postingDate.localeCompare(a.postingDate))[0];
+    const latestQty = latest ? Math.abs(Number(latest.qtyInUnit || latest.quantity || 0)) : 0;
+    const spikeThreshold = Math.max(2, mean * 2);
+    const stockQty = Number(stock.Unrestricted || 0);
+    const reorderLevel = Number(stock.reorderLevel || 0);
+    const minimumStock = Number(stock.minimumStock || 0);
+    const maximumStock = Number(stock.maximumStock || 0);
+    const isSpike = quantities.length >= 3 && latestQty >= spikeThreshold;
+    if (isSpike || stockQty <= reorderLevel || stockQty < minimumStock) {
+      alerts.push({
+        material: stock.Material,
+        description: stock.MaterialDescription,
+        plant: stock.Plant,
+        stockQty,
+        reorderLevel,
+        isSpike,
+        latestDate: latest?.postingDate || '—',
+        latestQty,
+        threshold: spikeThreshold,
+        severity: stockQty <= 0 || stockQty <= reorderLevel ? 'critical' : 'warning'
+      });
+    }
+
+    if (stockQty <= reorderLevel) {
+      const outstanding = (state.data.purchasingOrders || [])
+        .filter(order => order.material === stock.Material && order.plant === stock.Plant &&
+          order.purchasingStatus !== 'Cancelled')
+        .reduce((sum, order) => sum + Math.max(0, Number(order.outstandingQuantity || 0)), 0);
+      const inventoryPosition = stockQty + outstanding;
+      const target = getTargetLeadTime(stock.Material, state.data);
+      const estimated = getEstimatedLeadTime(stock.Material, state.data);
+      const recommended = Math.max(0, maximumStock - inventoryPosition);
+      replenish.push({
+        material: stock.Material,
+        description: stock.MaterialDescription,
+        plant: stock.Plant,
+        stockQty,
+        inventoryPosition,
+        minimumStock,
+        reorderLevel,
+        maximumStock,
+        estimated,
+        target,
+        safetyStock: minimumStock,
+        recommended,
+        reason: `Stock is at/below reorder level (${reorderLevel}); outstanding PO is ${outstanding}.`
+      });
+    }
+  });
+
+  document.getElementById('leadTimeAlertBody').innerHTML = alerts.length
+    ? alerts.slice(0, 30).map(row => `<tr>
+        <td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.material)}</td>
+        <td class="px-3 py-2">${escapeHtml(row.description)}</td>
+        <td class="px-3 py-2">${escapeHtml(row.plant)}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.stockQty}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.reorderLevel}</td>
+        <td class="px-3 py-2">${row.isSpike ? `Spike: ${row.latestQty} on ${escapeHtml(row.latestDate)} (threshold ${row.threshold.toFixed(1)})` : 'Stock risk'}</td>
+        <td class="px-3 py-2"><span class="${row.severity === 'critical' ? 'text-[#991B1B]' : 'text-[#92400E]'} font-bold">${row.severity === 'critical' ? 'Critical' : 'Warning'}</span></td>
+      </tr>`).join('')
+    : '<tr><td colspan="7" class="px-3 py-8 text-center text-[#6B7280]">No sudden usage or stock-risk alerts.</td></tr>';
+
+  document.getElementById('leadTimeReplenishmentBody').innerHTML = replenish.length
+    ? replenish.slice(0, 30).map(row => `<tr>
+        <td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.material)}</td>
+        <td class="px-3 py-2">${escapeHtml(row.description)}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.stockQty}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.inventoryPosition}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.reorderLevel}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.maximumStock}</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.estimated}d / ${row.target}d</td>
+        <td class="px-3 py-2 text-right font-bold tabular-nums">${row.recommended}</td>
+        <td class="px-3 py-2">${escapeHtml(row.reason)}</td>
+        <td class="px-3 py-2"><button type="button" data-add-pr-material="${escapeHtml(row.material)}" data-add-pr-plant="${escapeHtml(row.plant)}" data-add-pr-quantity="${row.recommended}" class="rounded-lg border border-[#D62828] px-2 py-1 text-[10px] font-bold text-[#991B1B]">Open Add PR</button></td>
+      </tr>`).join('')
+    : '<tr><td colspan="10" class="px-3 py-8 text-center text-[#6B7280]">No replenishment recommendations at this time.</td></tr>';
+
+  document.querySelectorAll('[data-add-pr-material]').forEach(button => {
+    button.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('lead-time-open-add-pr', {
+        detail: {
+          material: button.dataset.addPrMaterial,
+          plant: button.dataset.addPrPlant,
+          quantity: Number(button.dataset.addPrQuantity || 0),
+          recommendation: true
+        }
+      }));
+    });
+  });
+}
+
+function renderMatrix(classifications) {
+  const groups = new Map([
+    ['Standard', 0],
+    ['Special', 0]
+  ]);
+  classifications.forEach(entry => groups.set(entry.classification, (groups.get(entry.classification) || 0) + 1));
+  const canvas = document.getElementById('leadTimeMatrixChart');
+  if (state.matrixChart) state.matrixChart.destroy();
+  state.matrixChart = new Chart(canvas.getContext('2d'), {
+    type: 'doughnut',
+    data: { labels: [...groups.keys()], datasets: [{ data: [...groups.values()], backgroundColor: ['#166534', '#D62828'], borderWidth: 2, borderColor: document.body.classList.contains('dark-mode') ? '#111827' : '#FFFFFF' }] },
+    options: { responsive: true, maintainAspectRatio: false, animation: false, cutout: '58%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
+  });
+  document.getElementById('leadTimeStandardCount').textContent = String(groups.get('Standard') || 0);
+  document.getElementById('leadTimeSpecialCount').textContent = String(groups.get('Special') || 0);
+}
+
+function renderKpis(actual, running) {
+  const estimated = running.length
+    ? average(running.map(row => row.estimatedLeadTime))
+    : average(actual.map(row => getEstimatedLeadTime(row.material, state.data)));
+  const achieved = actual.filter(row => row.leadTime <= getTargetLeadTime(row.material, state.data)).length;
+  const achievement = actual.length ? (achieved / actual.length) * 100 : 0;
+  const averageActual = actual.length ? average(actual.map(row => row.leadTime)) : 0;
+  const kpis = [
+    ['Average Actual', `${averageActual.toFixed(1)} days`],
+    ['Average Estimated', `${estimated.toFixed(1)} days`],
+    ['Completed PR', actual.length.toLocaleString()],
+    ['Running PR', running.length.toLocaleString()],
+    ['Target Achievement', `${achievement.toFixed(1)}%`],
+    ['Demo Long Lead', String(new Set(actual.filter(row => row.leadTime > getTargetLeadTime(row.material, state.data)).map(row => row.material)).size)]
+  ];
+  document.getElementById('leadTimeKpis').innerHTML = kpis.map(([label, value]) =>
+    `<div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
+      <span class="block text-[10px] font-bold uppercase text-[#6B7280]">${escapeHtml(label)}</span>
+      <span class="mt-1 block text-xl font-extrabold text-[#1F2937] tabular-nums">${escapeHtml(value)}</span>
+    </div>`).join('');
+  document.getElementById('leadTimeTargetAchievement').textContent =
+    actual.length ? `${achieved}/${actual.length} completed procurement cycles met material targets` : 'No completed procurement cycles in the current filters';
+}
+
 function populateFilters(data) {
-  const materialSelect = document.getElementById('leadTimeMaterialFilter');
-  materialSelect.innerHTML = '<option value="ALL">All Materials</option>' +
+  document.getElementById('leadTimeMaterialFilter').innerHTML =
+    '<option value="ALL">All Materials</option>' +
     (data.materialMaster || []).map(material =>
-      `<option value="${escapeHtml(material.material)}">${escapeHtml(material.material)} — ${escapeHtml(material.materialDescription)}</option>`
-    ).join('');
-  const supplierSelect = document.getElementById('leadTimeSupplierFilter');
+      `<option value="${escapeHtml(material.material)}">${escapeHtml(material.material)} — ${escapeHtml(material.materialDescription)}</option>`).join('');
   const suppliers = [...new Set((data.purchasingOrders || []).map(order => order.supplier).filter(Boolean))].sort();
-  supplierSelect.innerHTML = '<option value="ALL">All Suppliers</option>' +
+  document.getElementById('leadTimeSupplierFilter').innerHTML =
+    '<option value="ALL">All Suppliers</option>' +
     suppliers.map(supplier => `<option value="${escapeHtml(supplier)}">${escapeHtml(supplier)}</option>`).join('');
 }
 
 function renderAll() {
   if (!state.data) return;
-  const procurement = calculateProcurement(state.data);
+  let procurement = calculateProcurement(state.data);
+  calculateProcurementFromActualCache = procurement.actual;
+  state.data.__procurementActualCache = procurement.actual;
+  procurement = calculateProcurement(state.data);
   const classifications = calculateUsageClassification(state.data);
   const classificationFilter = document.getElementById('leadTimeClassificationFilter')?.value || 'ALL';
   let actual = procurement.actual;
@@ -550,110 +638,64 @@ function renderAll() {
     running = running.filter(row => classifications.get(row.material)?.classification === classificationFilter);
   }
   const filtered = getFilteredProcurement(state.data, actual, running);
-
   renderKpis(filtered.actual, filtered.running);
   renderChart(filtered);
   renderRunningRows(filtered.running);
-  renderMatrix(classifications, filtered.actual, filtered.running);
+  renderMatrix(classifications);
+  renderMaterialAnalysis(filtered.actual, classifications);
+  renderRareUsage(classifications);
+  renderSuddenUsageAndReplenishment();
   document.getElementById('leadTimeLastUpdated').textContent =
-    `Last updated: ${new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`;
+    `Last updated: ${new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })} · DEMO`;
 }
 
 export async function initializeLeadTimeAnalytics(dataPromise = getSapDemoData()) {
   try {
     state.data = await dataPromise;
     populateFilters(state.data);
-
     ['leadTimePlantFilter', 'leadTimeMaterialFilter', 'leadTimeClassificationFilter', 'leadTimeSupplierFilter', 'leadTimeStartDate', 'leadTimeEndDate']
-      .forEach(id => document.getElementById(id).addEventListener('change', renderAll));
-
+      .forEach(id => document.getElementById(id)?.addEventListener('change', renderAll));
     document.querySelectorAll('.lead-chart-type').forEach(button => {
       button.addEventListener('click', () => {
         state.chartType = button.dataset.chartType;
-        document.querySelectorAll('.lead-chart-type').forEach(item => {
-          item.className = 'lead-chart-type rounded-lg border border-[#E5E7EB] px-2.5 py-1.5 text-[11px] font-semibold text-[#374151]';
-        });
+        document.querySelectorAll('.lead-chart-type').forEach(item => item.className = 'lead-chart-type rounded-lg border border-[#E5E7EB] px-2.5 py-1.5 text-[11px] font-semibold text-[#374151]');
         button.className = 'lead-chart-type rounded-lg border border-[#D62828] bg-[#FEF2F2] px-2.5 py-1.5 text-[11px] font-bold text-[#991B1B]';
         renderAll();
       });
     });
-
     document.querySelectorAll('.lead-timeframe').forEach(button => {
       button.addEventListener('click', () => {
         state.timeframe = button.dataset.timeframe;
-        document.querySelectorAll('.lead-timeframe').forEach(item => {
-          item.className = 'lead-timeframe rounded-lg border border-[#E5E7EB] px-2 py-1 text-[11px] font-semibold';
-        });
+        document.querySelectorAll('.lead-timeframe').forEach(item => item.className = 'lead-timeframe rounded-lg border border-[#E5E7EB] px-2 py-1 text-[11px] font-semibold');
         button.className = 'lead-timeframe rounded-lg border border-[#D62828] bg-[#FEF2F2] px-2 py-1 text-[11px] font-bold text-[#991B1B]';
         renderAll();
       });
     });
-
-    document.getElementById('leadTimeRunningSearch').addEventListener('input', event => {
+    document.getElementById('leadTimeRunningSearch')?.addEventListener('input', event => {
       state.runningSearch = event.target.value;
       const procurement = calculateProcurement(state.data);
       const filtered = getFilteredProcurement(state.data, procurement.actual, procurement.running);
       renderRunningRows(filtered.running);
     });
-
-    document.getElementById('leadChartZoomIn').addEventListener('click', () => {
-      state.zoom = Math.min(3, state.zoom * 1.25);
-      renderAll();
-    });
-    document.getElementById('leadChartZoomOut').addEventListener('click', () => {
-      state.zoom = Math.max(0.5, state.zoom / 1.25);
-      renderAll();
-    });
-    document.getElementById('leadChartResetZoom').addEventListener('click', () => {
-      state.zoom = 1;
-      renderAll();
-    });
-    document.getElementById('leadTimeRefreshBtn').addEventListener('click', renderAll);
-
-    document.getElementById('leadTimeChart').addEventListener('mousemove', event => {
-      if (state.chartType !== 'candlestick' || !state.candleRects) return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const hit = state.candleRects.find(item => x >= item.x && x <= item.x + item.width);
-      if (!hit) return;
-      const candle = hit.candle;
-      document.getElementById('leadTimeChartDetail').textContent =
-        `${candle.period} — O ${candle.open}d / H ${candle.high}d / L ${candle.low}d / C ${candle.close}d / Volume ${candle.volume}`;
-    });
-    document.getElementById('leadTimeChart').addEventListener('click', event => {
-      if (state.chartType !== 'candlestick' || !state.candleRects) return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const hit = state.candleRects.find(item => x >= item.x && x <= item.x + item.width);
-      if (!hit) return;
-      const rowNumbers = hit.candle.rows.map(row => row.purchaseOrder).join(', ');
-      document.getElementById('leadTimeChartDetail').textContent =
-        `PR items: ${rowNumbers || 'None'} — Volume ${hit.candle.volume}`;
-    });
-
+    document.getElementById('leadTimeRefreshBtn')?.addEventListener('click', renderAll);
+    document.getElementById('leadChartZoomOut')?.addEventListener('click', () => { state.zoom = Math.max(0.5, state.zoom / 1.25); renderAll(); });
+    document.getElementById('leadChartZoomIn')?.addEventListener('click', () => { state.zoom = Math.min(3, state.zoom * 1.25); renderAll(); });
+    document.getElementById('leadChartResetZoom')?.addEventListener('click', () => { state.zoom = 1; renderAll(); });
     window.addEventListener('themechange', renderAll);
-    document.getElementById('themeToggleBtn').addEventListener('click', () => requestAnimationFrame(renderAll));
-    document.getElementById('languageToggleBtn').addEventListener('click', () => requestAnimationFrame(renderAll));
-
+    window.addEventListener('purchase-requisitions-updated', renderAll);
+    document.getElementById('themeToggleBtn')?.addEventListener('click', () => requestAnimationFrame(renderAll));
+    document.getElementById('languageToggleBtn')?.addEventListener('click', () => requestAnimationFrame(renderAll));
     const chartCanvas = document.getElementById('leadTimeChart');
     if (chartCanvas && typeof ResizeObserver !== 'undefined') {
       let lastWidth = 0;
-      let lastHeight = 0;
       const observer = new ResizeObserver(entries => {
-        const entry = entries[0];
-        if (!entry) return;
-        const { width, height } = entry.contentRect;
-        if (width < 10 || height < 10) return;
-        if (Math.abs(width - lastWidth) < 2 && Math.abs(height - lastHeight) < 2) return;
+        const width = entries[0]?.contentRect.width || 0;
+        if (width < 10 || Math.abs(width - lastWidth) < 2) return;
         lastWidth = width;
-        lastHeight = height;
-        if (state.chartType === 'candlestick') {
-          requestAnimationFrame(drawCandlestick);
-        }
+        requestAnimationFrame(renderAll);
       });
       observer.observe(chartCanvas.parentElement || chartCanvas);
     }
-
     renderAll();
     window.setInterval(renderAll, 15 * 60 * 1000);
   } catch (error) {
