@@ -464,9 +464,10 @@ function getFilteredNotifications() {
 
 function formatNotificationDate(dateText) {
   const date = new Date(`${dateText}T12:00:00`);
+  const locale = document.documentElement.lang === 'id' ? 'id-ID' : 'en-US';
   return Number.isNaN(date.getTime())
     ? dateText
-    : date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    : date.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 function renderNotifications() {
@@ -797,6 +798,7 @@ function initializeEventListeners() {
   });
 
   document.getElementById('globalPlantFilter').addEventListener('change', renderAllOperations);
+  document.getElementById('languageToggleBtn').addEventListener('click', renderNotifications);
 }
 
 export async function initializeOperations(dataPromise = getSapDemoData()) {

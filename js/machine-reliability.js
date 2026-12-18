@@ -167,7 +167,20 @@ function populateFilters() {
     ], 'All Makers');
   });
   fillSelect('machineMasterLineFilter', state.data.machines.map(row => row.line), 'All Lines');
-  document.getElementById('reliabilityDataNotice').textContent =
+  updateReliabilityDataNotice(minMonth, maxMonth);
+}
+
+function updateReliabilityDataNotice(minMonth, maxMonth) {
+  const notice = document.getElementById('reliabilityDataNotice');
+  if (!state.data || !notice) return;
+  const language = document.documentElement.lang;
+  if (language === 'id') {
+    notice.textContent =
+      `Sumber: Data_dashboard.xlsx · Callsystem_Reliability · Cakupan agregat bulanan: ${minMonth || '-'} sampai ${maxMonth || '-'}. ` +
+      `${state.data.monthly.length} catatan PROD bulanan, ${state.data.machines.length} mesin master, ${state.data.worstApril.length} baris ringkasan April.`;
+    return;
+  }
+  notice.textContent =
     `Source: Data_dashboard.xlsx · Callsystem_Reliability · Monthly aggregate coverage: ${minMonth || '-'} to ${maxMonth || '-'}. ` +
     `${state.data.monthly.length} monthly PROD records, ${state.data.machines.length} master machines, ${state.data.worstApril.length} April summary rows.`;
 }
@@ -263,6 +276,18 @@ function chartTheme() {
   };
 }
 
+function chartLabel(value) {
+  if (document.documentElement.lang !== 'id') return value;
+  const translations = {
+    'Loading time share': 'Porsi waktu loading',
+    'Breakdown time share': 'Porsi waktu breakdown',
+    'Breakdown Time (min)': 'Waktu Breakdown (menit)',
+    'Loading Time (min)': 'Waktu Loading (menit)',
+    'Frequency Breakdown': 'Frekuensi Breakdown'
+  };
+  return translations[value] || value;
+}
+
 function chartBaseOptions() {
   const theme = chartTheme();
   return {
@@ -315,7 +340,7 @@ function renderGauge(rows) {
   const chart = new Chart(document.getElementById('reliabilityGaugeChart').getContext('2d'), {
     type: 'doughnut',
     data: {
-      labels: ['Loading time share', 'Breakdown time share'],
+      labels: ['Loading time share', 'Breakdown time share'].map(chartLabel),
       datasets: [{
         data: [share, Math.max(0, 100 - share)],
         backgroundColor: ['#D62828', dark ? '#374151' : '#E5E7EB'],
@@ -352,9 +377,10 @@ function renderReliabilityCharts(rows) {
   if (empty) return;
 
   const monthKeys = [...new Set(rows.map(row => row.month))].sort();
+  const locale = document.documentElement.lang === 'id' ? 'id-ID' : 'en-US';
   const monthLabels = monthKeys.map(month => {
     const [year, value] = month.split('-');
-    return new Date(Number(year), Number(value) - 1, 1).toLocaleDateString(undefined, { month: 'short', year: '2-digit' });
+    return new Date(Number(year), Number(value) - 1, 1).toLocaleDateString(locale, { month: 'short', year: '2-digit' });
   });
   const prods = [...new Set(rows.map(row => row.prod))].sort();
   const selectedProd = selectedValue('reliabilityProdFilter');
@@ -394,7 +420,7 @@ function renderReliabilityCharts(rows) {
     type: 'bar',
     data: {
       labels: prodTotals.map(row => row.prod),
-      datasets: [{ label: 'Breakdown Time (min)', data: prodTotals.map(row => row.downtime), backgroundColor: prodBarColors, borderRadius: 4 }]
+      datasets: [{ label: chartLabel('Breakdown Time (min)'), data: prodTotals.map(row => row.downtime), backgroundColor: prodBarColors, borderRadius: 4 }]
     },
     options: downtimeOptions
   }));
@@ -411,8 +437,8 @@ function renderReliabilityCharts(rows) {
     data: {
       labels: monthLabels,
       datasets: [
-        { label: 'Loading Time (min)', data: monthlyTotals.map(row => row.loading), backgroundColor: '#374151', borderRadius: 3 },
-        { label: 'Breakdown Time (min)', data: monthlyTotals.map(row => row.breakdown), backgroundColor: '#D62828', borderRadius: 3 }
+        { label: chartLabel('Loading Time (min)'), data: monthlyTotals.map(row => row.loading), backgroundColor: '#374151', borderRadius: 3 },
+        { label: chartLabel('Breakdown Time (min)'), data: monthlyTotals.map(row => row.breakdown), backgroundColor: '#D62828', borderRadius: 3 }
       ]
     },
     options: chartBaseOptions()
@@ -424,7 +450,7 @@ function renderReliabilityCharts(rows) {
     type: 'bar',
     data: {
       labels: prodTotals.map(row => row.prod),
-      datasets: [{ label: 'Frequency Breakdown', data: prodTotals.map(row => row.frequency), backgroundColor: prodBarColors, borderRadius: 4 }]
+      datasets: [{ label: chartLabel('Frequency Breakdown'), data: prodTotals.map(row => row.frequency), backgroundColor: prodBarColors, borderRadius: 4 }]
     },
     options: frequencyOptions
   }));
@@ -604,6 +630,11 @@ function renderAll() {
   renderCallSystem();
 }
 
+function updateReliabilityDataNoticeForLanguage() {
+  const months = [...new Set(state.data?.monthly.map(row => row.month) || [])].sort();
+  updateReliabilityDataNotice(months[0] || '', months[months.length - 1] || '');
+}
+
 function resetFilters(prefix) {
   ['FromMonth', 'ToMonth'].forEach(suffix => { document.getElementById(`${prefix}${suffix}`).value = ''; });
   ['ProdFilter', 'SectionFilter', 'LocationFilter', 'MakerFilter'].forEach(suffix => {
@@ -686,6 +717,10 @@ export function initializeMachineReliability() {
   document.getElementById('resetCallSystemFiltersBtn').addEventListener('click', () => resetFilters('callSystem'));
   document.getElementById('reloadReliabilityDataBtn').addEventListener('click', reloadData);
   document.getElementById('reloadCallSystemDataBtn').addEventListener('click', reloadData);
+  document.getElementById('languageToggleBtn').addEventListener('click', () => {
+    updateReliabilityDataNoticeForLanguage();
+    requestAnimationFrame(renderAll);
+  });
   window.addEventListener('machine-reliability-view-shown', renderReliability);
   window.addEventListener('themechange', renderReliability);
   reloadData();

@@ -38,6 +38,7 @@ export function initializeDashboard() {
         return String(key)
           .replace(/\./g, ' › ')
           .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+          .replace(/([a-zA-Z])(\d)/g, '$1 $2')
           .replace(/[_-]+/g, ' ')
           .replace(/\s+/g, ' ')
           .trim()
@@ -260,20 +261,20 @@ export function initializeDashboard() {
         'All Availability': 'Semua Ketersediaan',
         'All Movement Types': 'Semua Jenis Pergerakan',
         'All PROD': 'Semua PROD',
-        'All Sections': 'Semua Section',
+        'All Sections': 'Semua Bagian',
         'All Locations': 'Semua Lokasi',
         'All Makers': 'Semua Maker',
         'Month from': 'Bulan dari',
         'Month to': 'Bulan sampai',
         'Machine Location': 'Lokasi Mesin',
-        'Machine Line': 'Line Mesin',
-        'Machine Maker': 'Maker Mesin',
+        'Machine Line': 'Lini Mesin',
+        'Machine Maker': 'Produsen Mesin',
         'Machine ID': 'ID Mesin',
         'Machine Name': 'Nama Mesin',
         'Machine No': 'Nomor Mesin',
-        'Section': 'Section',
-        'Line': 'Line',
-        'Maker': 'Maker',
+        'Section': 'Bagian',
+        'Line': 'Lini',
+        'Maker': 'Produsen',
         'PROD': 'PROD',
         'Month': 'Bulan',
         'Reset filters': 'Reset Filter',
@@ -323,7 +324,7 @@ export function initializeDashboard() {
         'Type Machine': 'Jenis Mesin',
         'Machine Name / Type': 'Nama / Jenis Mesin',
         'Machine ID / Description': 'ID / Deskripsi Mesin',
-        'All Lines': 'Semua Line',
+        'All Lines': 'Semua Lini',
         'Search Machine ID or name...': 'Cari ID atau nama mesin...',
         'Search Machine No or Type Machine...': 'Cari Nomor atau Jenis Mesin...',
         'Search Machine ID or Type Machine...': 'Cari ID atau Jenis Mesin...',
@@ -647,7 +648,358 @@ export function initializeDashboard() {
         'Current year monthly consumption trajectory vs prior year': 'Perbandingan konsumsi bulanan tahun ini dengan tahun sebelumnya',
         'Enter a keyword to search all fields...': 'Masukkan kata kunci untuk mencari semua field...',
         'Searching...': 'Mencari...',
-        'Units': 'Unit'
+        'Units': 'Unit',
+        'Actions': 'Tindakan',
+        'Actual and running procurement lead-time monitoring': 'Pemantauan lead time aktual dan pengadaan yang sedang berjalan',
+        'Actual Lead Time': 'Lead Time Aktual',
+        'Add Maintenance Plan': 'Tambah Rencana Maintenance',
+        'Add Material': 'Tambah Material',
+        'Add Plan': 'Tambah Rencana',
+        'Add PR': 'Tambah PR',
+        'Add Purchase Requisition': 'Tambah Purchase Requisition',
+        'All': 'Semua',
+        'All Employees': 'Semua Karyawan',
+        'All Factories': 'Semua Pabrik',
+        'All Preparation Statuses': 'Semua Status Persiapan',
+        'All Suppliers': 'Semua Pemasok',
+        'Analytics': 'Analisis',
+        '1 Day Before': '1 Hari Sebelumnya',
+        '3 Days Before': '3 Hari Sebelumnya',
+        '7 Days Before': '7 Hari Sebelumnya',
+        'Assigned Employee': 'Karyawan yang Ditugaskan',
+        'Assigned Maintenance Employee': 'Karyawan Maintenance yang Ditugaskan',
+        'Attention Required: Critical & Low Stock Watchlist': 'Perlu Perhatian: Daftar Stok Kritis & Rendah',
+        'Avg': 'Rata-rata',
+        'Breakdown_Time_min': 'Waktu Breakdown (menit)',
+        'Calendar': 'Kalender',
+        'Choose a schedule to view its details.': 'Pilih jadwal untuk melihat detailnya.',
+        'Class': 'Kelas',
+        'Close': 'Tutup',
+        'Close Add Maintenance Plan dialog': 'Tutup dialog Tambah Rencana Maintenance',
+        'Close Add Purchase Requisition dialog': 'Tutup dialog Tambah Purchase Requisition',
+        'Close export dialog': 'Tutup dialog ekspor',
+        'Close inventory details': 'Tutup detail inventori',
+        'Close Maintenance Plan Detail dialog': 'Tutup dialog Detail Rencana Maintenance',
+        'Close Master Data Employee dialog': 'Tutup dialog Data Induk Karyawan',
+        'Close navigation menu': 'Tutup menu navigasi',
+        'Close schedule details': 'Tutup detail jadwal',
+        'Close stock settings': 'Tutup pengaturan stok',
+        'Create a material request without creating a purchase request.': 'Buat permintaan material tanpa membuat purchase request.',
+        'Current Stock > Minimal Stock': 'Stok Saat Ini > Stok Minimum',
+        'Current Stock ≤ Minimal Stock': 'Stok Saat Ini ≤ Stok Minimum',
+        'Current Stock ≤ Reorder/Critical': 'Stok Saat Ini ≤ Batas Pemesanan Ulang/Kritis',
+        'Current Stock': 'Stok Saat Ini',
+        'Minimum Stock': 'Stok Minimum',
+        'Maximum Stock': 'Stok Maksimum',
+        'Reorder Level': 'Level Pemesanan Ulang',
+        'Reorder Quantity': 'Jumlah Pemesanan Ulang',
+        'Lead Time Days': 'Lead Time (hari)',
+        'Storage Location Name': 'Nama Lokasi Penyimpanan',
+        'Base Unit Of Measure': 'Satuan Dasar Pengukuran',
+        'Unrestricted': 'Stok Bebas Pakai',
+        'Subpart': 'Sub-Part',
+        'Days Since Last Usage': 'Hari Sejak Penggunaan Terakhir',
+        'Usage 2024': 'Penggunaan 2024',
+        'Usage 2025': 'Penggunaan 2025',
+        'Usage 2026': 'Penggunaan 2026',
+        'No': 'Nomor',
+        'Usage Frequency': 'Frekuensi Penggunaan',
+        'Material Type': 'Jenis Material',
+        'Opening Stock': 'Stok Awal',
+        'Initial Stock': 'Saldo Awal',
+        'Classification Status': 'Status Klasifikasi',
+        'Minimum Stock (minimumStock)': 'Stok Minimum (minimumStock)',
+        'Maximum Stock (maximumStock)': 'Stok Maksimum (maximumStock)',
+        'Usage Frequency (usageFrequency)': 'Frekuensi Penggunaan (usageFrequency)',
+        'Material Type (MaterialType)': 'Jenis Material (MaterialType)',
+        'Opening Stock (openingStock)': 'Stok Awal (openingStock)',
+        'Initial Stock (initialStock)': 'Saldo Awal (initialStock)',
+        'Completed PR': 'PR Selesai',
+        'Demo Long Lead': 'Demo Lead Time Panjang',
+        'Usage Frequency Score': 'Skor Frekuensi Penggunaan',
+        '2024 Total Usage': 'Total Penggunaan 2024',
+        '2025 Total Usage': 'Total Penggunaan 2025',
+        '2026 YTD Usage': 'Penggunaan 2026 (Berjalan)',
+        'Custom': 'Kustom',
+        'Custom Days Before': 'Jumlah Hari Sebelumnya',
+        'Date': 'Tanggal',
+        'Days': 'Hari',
+        'Delete all': 'Hapus semua',
+        'Delete selected': 'Hapus pilihan',
+        'Demo / Local Data': 'Demo / Data Lokal',
+        'Demo data': 'Data demo',
+        'Demo: Simulated SAP data': 'Demo: Data SAP simulasi',
+        'Department': 'Departemen',
+        'Description': 'Deskripsi',
+        'Derived loading-time share gauge': 'Gauge porsi waktu loading turunan',
+        'Dynamic Classification': 'Klasifikasi Dinamis',
+        'Employee Email': 'Email Karyawan',
+        'Employee Name': 'Nama Karyawan',
+        'Employees': 'Karyawan',
+        'End Date': 'Tanggal Selesai',
+        'Estimated': 'Perkiraan',
+        'Estimated GR': 'Penerimaan Barang Perkiraan (GR)',
+        'Estimated Lead Time': 'Lead Time Perkiraan',
+        'Export Filtered (.xlsx)': 'Ekspor Data Terfilter (.xlsx)',
+        'Factory': 'Pabrik',
+        'Factory 1': 'Pabrik 1',
+        'Factory 2': 'Pabrik 2',
+        'Factory 3': 'Pabrik 3',
+        'Factory Number': 'Nomor Pabrik',
+        'Filter by Plant': 'Filter berdasarkan Plant',
+        'Filter Machine Master by line': 'Filter Master Mesin berdasarkan line',
+        'Filters': 'Filter',
+        'Frequency breakdown by month and PROD.': 'Frekuensi gangguan per bulan dan PROD.',
+        'Fri': 'Jum',
+        'GI Count': 'Jumlah GI',
+        'GI rarity is informational; it does not imply material is unnecessary.': 'Kelangkaan GI hanya sebagai informasi; bukan berarti material tidak diperlukan.',
+        'Goods movement and historical stock balance trend': 'Tren pergerakan barang dan saldo stok historis',
+        'History': 'Riwayat',
+        'Inventory aging bar chart': 'Grafik batang umur inventori',
+        'Inventory Dashboard': 'Dasbor Inventori',
+        'Inventory Details': 'Detail Inventori',
+        'Inventory Monitoring Dashboard': 'Dasbor Monitoring Inventori',
+        'Movement history or opening/current stock is incomplete or does not reconcile; historical balances are unavailable.': 'Riwayat pergerakan atau stok awal/saat ini tidak lengkap atau tidak sesuai; saldo historis tidak tersedia.',
+        'Last GI': 'GI Terakhir',
+        'Last updated: -': 'Terakhir diperbarui: -',
+        'Lead Time Trend': 'Tren Lead Time',
+        'Loading demo data...': 'Memuat data demo...',
+        'Loading demo movement history…': 'Memuat riwayat pergerakan demo…',
+        'Loading demo receipt and movement history…': 'Memuat riwayat penerimaan dan pergerakan demo…',
+        'Loading inventory details...': 'Memuat detail inventori...',
+        'Loading the local inventory demo dataset.': 'Memuat dataset demo inventori lokal.',
+        'Loading_Time_min monthly total': 'Total bulanan Loading_Time_min',
+        'Long Lead': 'Lead Time Panjang',
+        'Machine': 'Mesin',
+        'Machine breakdown monitoring from the Call System reliability workbook.': 'Pemantauan breakdown mesin dari workbook keandalan Call System.',
+        'Machine Number': 'Nomor Mesin',
+        'Machine Type': 'Jenis Mesin',
+        'Maintenance Calendar': 'Kalender Maintenance',
+        'Maintenance Date': 'Tanggal Maintenance',
+        'Maintenance Plan Detail': 'Detail Rencana Maintenance',
+        'Maintenance Schedules': 'Jadwal Maintenance',
+        'Maintenance Title': 'Judul Maintenance',
+        'Maintenance views': 'Tampilan maintenance',
+        'Mark all unread': 'Tandai semua belum dibaca',
+        'Master Data Employee': 'Data Induk Karyawan',
+        'Material (optional)': 'Material (opsional)',
+        'Material Lead Time Analysis': 'Analisis Lead Time Material',
+        'Material Number / Description': 'Nomor Material / Deskripsi',
+        'Material Preparation': 'Persiapan Material',
+        'Material movement classification bar chart': 'Grafik batang klasifikasi pergerakan material',
+        'Max': 'Maksimum',
+        'Median': 'Median',
+        'Mon': 'Sen',
+        'Month and PROD filter monthly KPI/charts. Section, location, and maker filter machine tables where source fields exist; these datasets are not joined to monthly PROD totals.': 'Filter bulan dan PROD memengaruhi KPI/grafik bulanan. Filter bagian, lokasi, dan maker memengaruhi tabel mesin jika kolom tersedia; data tersebut tidak digabung dengan total PROD bulanan.',
+        'Monthly maintenance calendar': 'Kalender maintenance bulanan',
+        'Monthly recap aggregate': 'Agregat rekap bulanan',
+        'Monthly totals in minutes.': 'Total bulanan dalam menit.',
+        'Name': 'Nama',
+        'Navigation': 'Navigasi',
+        'Next month': 'Bulan berikutnya',
+        'No completed procurement cycles in the current filters': 'Tidak ada siklus pengadaan selesai pada filter ini.',
+        'No completed purchase items in this period.': 'Tidak ada item pembelian yang selesai pada periode ini.',
+        'No machine master records match the current filters.': 'Tidak ada data master mesin yang sesuai dengan filter saat ini.',
+        'No April machine summaries match the current filters.': 'Tidak ada ringkasan mesin bulan April yang sesuai dengan filter saat ini.',
+        'No monthly breakdown aggregates match the current filters.': 'Tidak ada agregat breakdown bulanan yang sesuai dengan filter saat ini.',
+        'No maintenance plans match the filters.': 'Tidak ada rencana maintenance yang sesuai dengan filter.',
+        'No maintenance scheduled on this date.': 'Tidak ada maintenance terjadwal pada tanggal ini.',
+        'No employees found.': 'Tidak ada karyawan yang ditemukan.',
+        'No materials listed': 'Tidak ada material yang dicantumkan',
+        'Edit Maintenance Plan': 'Ubah Rencana Maintenance',
+        'Select Storage Location': 'Pilih Lokasi Penyimpanan',
+        'Select employee': 'Pilih karyawan',
+        'Select notification': 'Pilih notifikasi',
+        'Restore notifications': 'Pulihkan notifikasi',
+        'Mark as unread': 'Tandai belum dibaca',
+        'Mark as read': 'Tandai sudah dibaca',
+        'Delete notification': 'Hapus notifikasi',
+        'Technician': 'Teknisi',
+        'Priority': 'Prioritas',
+        'Edit': 'Ubah',
+        'Activate': 'Aktifkan',
+        'Deactivate': 'Nonaktifkan',
+        'Remove': 'Hapus',
+        'Qty': 'Jumlah',
+        'UOM': 'Satuan',
+        'Storage': 'Penyimpanan',
+        'Shortage': 'Kekurangan',
+        'Available stock:': 'Stok tersedia:',
+        'Stock is sufficient for this request.': 'Stok mencukupi untuk permintaan ini.',
+        'Add at least one material.': 'Tambahkan minimal satu material.',
+        'Ready: all materials can be reserved.': 'Siap: semua material dapat dipesan.',
+        'Cancel this maintenance plan and release any reserved material?': 'Batalkan rencana maintenance ini dan lepaskan material yang telah dipesan?',
+        'Delete this maintenance plan?': 'Hapus rencana maintenance ini?',
+        'Plan cancelled and reservations released.': 'Rencana dibatalkan dan reservasi material dilepaskan.',
+        'Plan cannot be completed while material preparation is insufficient.': 'Rencana tidak dapat diselesaikan karena persiapan material belum mencukupi.',
+        'Cancelled plans cannot be completed.': 'Rencana yang dibatalkan tidak dapat diselesaikan.',
+        'Plan completed; material usage recorded in frontend demo inventory.': 'Rencana selesai; penggunaan material dicatat pada inventori demo frontend.',
+        'Maintenance Plan deleted.': 'Rencana Maintenance dihapus.',
+        'Enter a valid employee email address.': 'Masukkan alamat email karyawan yang valid.',
+        'Employee data saved.': 'Data karyawan berhasil disimpan.',
+        'Delete this notification?': 'Hapus notifikasi ini?',
+        'Notifications could not be loaded.': 'Notifikasi tidak dapat dimuat.',
+        'No assigned material group': 'Tidak ada grup material yang ditetapkan',
+        'All notifications': 'Semua notifikasi',
+        'View': 'Lihat',
+        'View detail': 'Lihat detail',
+        'Edit plan': 'Ubah rencana',
+        'Mark as completed': 'Tandai selesai',
+        'Cancel plan': 'Batalkan rencana',
+        'Delete plan': 'Hapus rencana',
+        'Complete': 'Selesaikan',
+        'Delete': 'Hapus',
+        'Maintenance plan actions': 'Tindakan rencana maintenance',
+        'Pending': 'Tertunda',
+        'Sent': 'Terkirim',
+        'Frontend simulation': 'Simulasi frontend',
+        'Reserved': 'Dipesan',
+        'Released': 'Dilepaskan',
+        'Used': 'Digunakan',
+        'Maintenance Technician': 'Teknisi Maintenance',
+        'Maintenance Supervisor': 'Supervisor Maintenance',
+        'Production': 'Produksi',
+        'Select a valid material from inventory master data.': 'Pilih material yang valid dari data master inventori.',
+        'Quantity must be greater than zero.': 'Jumlah harus lebih besar dari nol.',
+        'Required Date cannot be earlier than Request Date.': 'Tanggal Dibutuhkan tidak boleh lebih awal dari Tanggal Permintaan.',
+        'Purchase Requisition created.': 'Purchase Requisition berhasil dibuat.',
+        'Select an active Maintenance employee.': 'Pilih karyawan Maintenance yang aktif.',
+        'Complete every material row.': 'Lengkapi setiap baris material.',
+        'Maintenance Date cannot be in the past.': 'Tanggal Maintenance tidak boleh berada di masa lalu.',
+        'Read status could not be loaded from browser storage.': 'Status baca tidak dapat dimuat dari penyimpanan browser.',
+        'Read status could not be saved to browser storage.': 'Status baca tidak dapat disimpan ke penyimpanan browser.',
+        'Deleted notifications could not be loaded from browser storage.': 'Notifikasi yang dihapus tidak dapat dimuat dari penyimpanan browser.',
+        'Deleted notifications could not be saved to browser storage.': 'Notifikasi yang dihapus tidak dapat disimpan ke penyimpanan browser.',
+        'Unable to load demo records. See the browser console for details.': 'Data demo tidak dapat dimuat. Lihat konsol browser untuk detailnya.',
+        'No inventory receipt or movement records match these filters.': 'Tidak ada catatan penerimaan atau pergerakan inventori yang sesuai dengan filter ini.',
+        'Receipt history or opening/current stock is incomplete or does not reconcile; reliable aging is unavailable.': 'Riwayat penerimaan atau stok awal/saat ini tidak lengkap atau tidak sesuai; analisis umur stok yang andal tidak tersedia.',
+        'No movement history matches these filters; historical stock cannot be calculated.': 'Tidak ada riwayat pergerakan yang sesuai dengan filter ini; stok historis tidak dapat dihitung.',
+        'Unable to load receipt and movement history.': 'Riwayat penerimaan dan pergerakan tidak dapat dimuat.',
+        'Unable to load inventory movement history.': 'Riwayat pergerakan inventori tidak dapat dimuat.',
+        'Materials with remaining receipt quantity': 'Material dengan sisa kuantitas penerimaan',
+        'Materials': 'Material',
+        'Limited history': 'Riwayat terbatas',
+        'Historical data': 'Data historis',
+        'Set target': 'Atur target',
+        'No material analysis data matches the filters.': 'Tidak ada data analisis material yang sesuai dengan filter.',
+        'No GI recorded': 'Tidak ada GI yang tercatat',
+        'Limited prediction confidence': 'Tingkat keyakinan prediksi terbatas',
+        'No rare-usage material identified.': 'Tidak ada material dengan penggunaan jarang yang ditemukan.',
+        'No sudden usage or stock-risk alerts.': 'Tidak ada peringatan penggunaan mendadak atau risiko stok.',
+        'No replenishment recommendations at this time.': 'Belum ada rekomendasi pengisian ulang.',
+        'Open Add PR': 'Buka Tambah PR',
+        'Stock risk': 'Risiko stok',
+        'Trend data unavailable': 'Data tren tidak tersedia',
+        'Could not load usage history.': 'Riwayat penggunaan tidak dapat dimuat.',
+        'Period:': 'Periode:',
+        'Notification': 'Notifikasi',
+        'Notification category': 'Kategori notifikasi',
+        'Only active Maintenance employees can be assigned.': 'Hanya karyawan Maintenance yang aktif yang dapat ditugaskan.',
+        'Open Navigation': 'Buka navigasi',
+        'Outstanding purchase requests': 'Purchase request yang masih terbuka',
+        'Pending Preparation': 'Persiapan Tertunda',
+        'Position': 'Jabatan',
+        'PR / Start Date': 'PR / Tanggal Mulai',
+        'PR Number': 'Nomor PR',
+        'Prediction': 'Prediksi',
+        'Predictive Replenishment': 'Perkiraan Pengisian Ulang',
+        'Preparation': 'Persiapan',
+        'Quantities remain separated by unit; historical stock is calculated from opening stock and signed movements. Reversal pairs offset their original transaction.': 'Kuantitas tetap dipisahkan berdasarkan satuan; stok historis dihitung dari stok awal dan pergerakan bertanda. Pasangan pembatalan mengimbangi transaksi asalnya.',
+        'Rare Usage Monitoring': 'Pemantauan Penggunaan Jarang',
+        'Read status': 'Status baca',
+        'Ready': 'Siap',
+        'Reason': 'Alasan',
+        'Reason / Keterangan': 'Alasan / Keterangan',
+        'Reference records': 'Catatan referensi',
+        'Refresh': 'Segarkan',
+        'Reminder': 'Pengingat',
+        'Request Date': 'Tanggal Permintaan',
+        'Required Materials': 'Material yang Dibutuhkan',
+        'Reserve materials only when the plan is ready.': 'Reservasikan material hanya ketika rencana siap.',
+        'Reset': 'Atur Ulang',
+        'Rows per page': 'Baris per halaman',
+        'Running Days': 'Hari Berjalan',
+        'Running PR Monitor': 'Pemantauan PR Berjalan',
+        'Sat': 'Sab',
+        'Save': 'Simpan',
+        'Save Plan': 'Simpan Rencana',
+        'Save PR': 'Simpan PR',
+        'Scheduled': 'Terjadwal',
+        'Scheduled Maintenance': 'Maintenance Terjadwal',
+        'Search Material ID or Description': 'Cari ID atau deskripsi material',
+        'Search Request': 'Cari permintaan',
+        'Select a date to view its maintenance schedules and details.': 'Pilih tanggal untuk melihat jadwal dan detail maintenance.',
+        'Select a matrix group to inspect materials.': 'Pilih grup matriks untuk memeriksa material.',
+        'Select a point to inspect purchase items.': 'Pilih titik untuk memeriksa item pembelian.',
+        'Select Plant': 'Pilih Plant',
+        'Select visible': 'Pilih yang terlihat',
+        'Severity': 'Tingkat Keparahan',
+        'Sidebar Navigation': 'Navigasi Bilah Sisi',
+        'Special': 'Khusus',
+        'Spike threshold: configurable 2x mean for materials with 3+ GI events.': 'Ambang lonjakan: dapat diatur sebesar 2x rata-rata untuk material dengan minimal 3 kejadian GI.',
+        'Standard': 'Standar',
+        'Start Date': 'Tanggal Mulai',
+        'Stock': 'Stok',
+        'Sub-parts retain their original material codes and stock balances.': 'Sub-part mempertahankan kode material dan saldo stok asal.',
+        'Sudden Usage Alerts': 'Peringatan Penggunaan Mendadak',
+        'Switch language to Indonesian': 'Ganti bahasa ke Indonesia',
+        'Target Achievement & Demo Data Status': 'Pencapaian Target & Status Data Demo',
+        'Target Lead Time': 'Target Lead Time',
+        'Target Lead Time uses a material-specific configured value or the existing material lead-time default, falling back to 14 days. Completed history uses valid GR quantity only. If PR date is unavailable, the demo PO order date is explicitly shown as a proxy.': 'Target Lead Time menggunakan nilai konfigurasi khusus material atau nilai default lead time material yang tersedia, dengan nilai cadangan 14 hari. Riwayat yang selesai hanya menggunakan kuantitas GR yang valid. Jika tanggal PR tidak tersedia, tanggal pemesanan PO demo ditampilkan sebagai pengganti.',
+        'Target, actual, median, estimate, and history confidence': 'Target, aktual, median, perkiraan, dan tingkat keyakinan riwayat',
+        'Toggle dark mode': 'Beralih ke mode gelap',
+        'Toggle dashboard controls': 'Buka atau tutup filter dashboard',
+        'Total breakdown time (minutes).': 'Total waktu breakdown (menit).',
+        'Total frequency of trouble events.': 'Total frekuensi kejadian gangguan.',
+        'Trigger': 'Pemicu',
+        'Tue': 'Sel',
+        'Unit of Measurement': 'Satuan Ukur',
+        'Urgent': 'Mendesak',
+        'Urgent or scheduled today': 'Mendesak atau dijadwalkan hari ini',
+        'View Critical Stock details': 'Lihat detail stok kritis',
+        'View Inventory Records details': 'Lihat detail catatan inventori',
+        'View Lead Time details': 'Lihat detail lead time',
+        'View Low Items details': 'Lihat detail stok rendah',
+        'View Normal Stock details': 'Lihat detail stok normal',
+        'View Reorder Level details': 'Lihat detail level pemesanan ulang',
+        'View Reorder Quantity details': 'Lihat detail jumlah pemesanan ulang',
+        'Warehouse / Storage Location': 'Gudang / Lokasi Penyimpanan',
+        'Warehouse Code': 'Kode Gudang',
+        'Warehouse Name': 'Nama Gudang',
+        'Warehouse Maintenance': 'Gudang Maintenance',
+        'Wed': 'Rab',
+        'Worst_Mc_Apr source rows': 'Baris sumber Worst_Mc_Apr',
+        'Plant Code': 'Kode Plant',
+        'Plant Name': 'Nama Plant',
+        'No usage history': 'Tidak ada riwayat penggunaan',
+        'Email Address': 'Alamat Email',
+        'Employee ID': 'ID Karyawan',
+        'Machine, material, maintenance title...': 'Mesin, material, judul maintenance...',
+        'Material, description...': 'Material, deskripsi...',
+        'Material, document, supplier, PR...': 'Material, dokumen, pemasok, PR...',
+        'PR, material, supplier, requester...': 'PR, material, pemasok, pemohon...',
+        'Search employee...': 'Cari karyawan...',
+        'Search material...': 'Cari material...',
+        'Search PR, material, supplier...': 'Cari PR, material, pemasok...',
+        'Chart type': 'Jenis grafik',
+        'Company Logo': 'Logo Perusahaan',
+        'Previous month': 'Bulan sebelumnya',
+        'ALL': 'Semua',
+        'Average Actual': 'Rata-rata Aktual',
+        'Average Estimated': 'Rata-rata Perkiraan',
+        'Est / Target': 'Perkiraan / Target',
+        'Est.': 'Perkiraan',
+        'PR Status': 'Status PR',
+        'Recommendation only: staff manually creates PR through Add PR.': 'Hanya rekomendasi: staf membuat PR secara manual melalui Tambah PR.',
+        'Recommended': 'Direkomendasikan',
+        'Running PR': 'PR Berjalan',
+        'Sun': 'Min',
+        'Target Achievement': 'Pencapaian Target',
+        'Timeframe': 'Rentang Waktu',
+        'Thu': 'Kam',
+        'Month ↓': 'Bulan ↓',
+        'Breakdown Time* ↓': 'Waktu Breakdown* ↓',
+        'Machine Type ↓': 'Jenis Mesin ↓'
       };
 
       const INDONESIAN_SOURCE_TO_ENGLISH = {
@@ -684,7 +1036,17 @@ export function initializeDashboard() {
         'Memuat data inventaris demo...': 'Loading inventory demo data...',
         'Data inventory belum tersedia.': 'Inventory demo data is unavailable.',
         'Demo data unavailable': 'Data demo tidak tersedia',
-        'Unable to load local demo data': 'Tidak dapat memuat data demo lokal'
+        'Unable to load local demo data': 'Tidak dapat memuat data demo lokal',
+        'Contoh: 100': 'Example: 100',
+        'Contoh: 20': 'Example: 20',
+        'Contoh: 60': 'Example: 60',
+        'Contoh: EA, KG...': 'Example: EA, KG...',
+        'Jika': 'If',
+        '; jika': '; if',
+        'dengan target referensi': 'with target reference',
+        '& batas atas': '& upper limit',
+        'Rule Aktif Tersimpan (': 'Saved Active Rules (',
+        'Reason / Keterangan': 'Reason / Details'
       };
 
       let languageObserver = null;
@@ -692,17 +1054,83 @@ export function initializeDashboard() {
       function translateText(value, language) {
         const normalized = value.trim();
         let translated = normalized;
+        const sortedLabel = normalized.match(/^(.*?)\s+([↑↓])$/);
 
         if (language === 'id') {
           translated = INDONESIAN_TRANSLATIONS[normalized] || normalized;
-          let match = normalized.match(/^Showing (\d+) to (\d+) of (\d+) records$/);
+          if (sortedLabel && INDONESIAN_TRANSLATIONS[sortedLabel[1]]) {
+            translated = `${INDONESIAN_TRANSLATIONS[sortedLabel[1]]} ${sortedLabel[2]}`;
+          }
+          let match = normalized.match(/^FACTORY ([A-Z0-9 -]+)$/i);
+          if (match) translated = `${normalized === normalized.toUpperCase() ? 'PABRIK' : 'Pabrik'} ${match[1]}`;
+          match = normalized.match(/^Showing (\d+) to (\d+) of (\d+) records$/);
           if (match) translated = `Menampilkan ${match[1]} sampai ${match[2]} dari ${match[3]} catatan`;
+          match = normalized.match(/^Showing (\d+) to (\d+) of (\d+) entries$/);
+          if (match) translated = `Menampilkan ${match[1]} sampai ${match[2]} dari ${match[3]} entri`;
           match = normalized.match(/^(\d+)–(\d+) of (\d+)$/);
           if (match) translated = `${match[1]}–${match[2]} dari ${match[3]}`;
           match = normalized.match(/^([\d,]+) records$/);
           if (match) translated = `${match[1]} catatan`;
+          match = normalized.match(/^([\d,]+) notifications$/);
+          if (match) translated = `${match[1]} notifikasi`;
+          match = normalized.match(/^([\d,]+) unread$/);
+          if (match) translated = `${match[1]} belum dibaca`;
+          match = normalized.match(/^([\d,]+) Units?$/i);
+          if (match) translated = `${match[1]} Unit`;
+          match = normalized.match(/^([\d,]+) Fields Detected$/i);
+          if (match) translated = `${match[1]} Field Terdeteksi`;
+          match = normalized.match(/^All Inventory Fields \(([\d,]+) Fields\)$/i);
+          if (match) translated = `Seluruh Field Inventori (${match[1]} Field)`;
+          match = normalized.match(/^Current: (.+)$/);
+          if (match) translated = `Saat Ini: ${match[1]}`;
+          match = normalized.match(/^Min: (.+) • Normal: (.+) • Max: (.+)$/);
+          if (match) translated = `Minimum: ${match[1]} • Normal: ${match[2]} • Maksimum: ${match[3]}`;
+          match = normalized.match(/^([\d,.]+) days?$/);
+          if (match) translated = `${match[1]} hari`;
+          match = normalized.match(/^([\d,]+)\/([\d,]+) completed procurement cycles met material targets$/);
+          if (match) translated = `${match[1]} dari ${match[2]} siklus pengadaan memenuhi target lead time material`;
+          match = normalized.match(/^Completed PR: ([\d,]+)$/);
+          if (match) translated = `PR Selesai: ${match[1]}`;
+          match = normalized.match(/^Stock is at\/below reorder level \(([^)]+)\); outstanding PO is ([\d,.]+)\.$/);
+          if (match) translated = `Stok berada di/di bawah level pemesanan ulang (${match[1]}); PO terbuka berjumlah ${match[2]}.`;
+          match = normalized.match(/^Spike: ([\d,.]+) on (.+) \(threshold ([\d,.]+)\)$/);
+          if (match) translated = `Lonjakan: ${match[1]} pada ${match[2]} (ambang ${match[3]})`;
+          match = normalized.match(/^([\d,.]+) days ago$/);
+          if (match) translated = `${match[1]} hari yang lalu`;
+          match = normalized.match(/^(.*?) - last used (.+) \(([\d,]+) days ago\)\.$/);
+          if (match) translated = `${match[1]} - terakhir digunakan ${match[2]} (${match[3]} hari yang lalu).`;
           match = normalized.match(/^([\d,]+) unread • ([\d,]+) total$/);
           if (match) translated = `${match[1]} belum dibaca • ${match[2]} total`;
+          match = normalized.match(/^Delete all ([\d,]+) notification\(s\)\?$/);
+          if (match) translated = `Hapus semua ${match[1]} notifikasi?`;
+          match = normalized.match(/^Delete ([\d,]+) selected notification\(s\)\?$/);
+          if (match) translated = `Hapus ${match[1]} notifikasi yang dipilih?`;
+          match = normalized.match(/^Insufficient Stock: ([\d,.]+) unit\(s\) short across ([\d,]+) material\(s\)\.$/);
+          if (match) translated = `Stok tidak mencukupi: kurang ${match[1]} unit pada ${match[2]} material.`;
+          match = normalized.match(/^(\d+) Days Before$/);
+          if (match) translated = `${match[1]} Hari Sebelumnya`;
+          match = normalized.match(/^Maintenance Plan saved \((.+)\)\.$/);
+          if (match) translated = `Rencana Maintenance disimpan (${INDONESIAN_TRANSLATIONS[match[1]] || match[1]}).`;
+          match = normalized.match(/^Maintenance reminder: (.+)$/);
+          if (match) translated = `Pengingat maintenance: ${match[1]}`;
+          match = normalized.match(/^(.+) \(([^)]+)\) - (\d{4}-\d{2}-\d{2})\. Material status: (.+)\.$/);
+          if (match) translated = `${match[1]} (${match[2]}) - ${match[3]}. Status material: ${INDONESIAN_TRANSLATIONS[match[4]] || match[4]}.`;
+          match = normalized.match(/^(.+) - (.+) at (.+) \/ (.+): ([\d,.]+) (.+)\.$/);
+          if (match) translated = `${match[1]} - ${match[2]} di ${match[3]} / ${match[4]}: ${match[5]} ${match[6]}.`;
+          match = normalized.match(/^(.+) - (.+) has ([\d,.]+) (.+) outstanding; expected (\d{4}-\d{2}-\d{2})\.$/);
+          if (match) translated = `${match[1]} - ${match[2]}: ${match[3]} ${match[4]} masih terbuka; perkiraan tiba ${match[5]}.`;
+          match = normalized.match(/^(.+) - ([\d,.]+) of ([\d,.]+) (.+) received\.$/);
+          if (match) translated = `${match[1]} - ${match[2]} dari ${match[3]} ${match[4]} telah diterima.`;
+          match = normalized.match(/^(.+) - ([\d,.]+) (.+) received for (.+)\.$/);
+          if (match) translated = `${match[1]} - ${match[2]} ${match[3]} diterima untuk ${match[4]}.`;
+          match = normalized.match(/^(.+) - (.+) requests ([\d,.]+); available ([\d,.]+) (.+)\.$/);
+          if (match) translated = `${match[1]} - ${match[2]}: diminta ${match[3]}; tersedia ${match[4]} ${match[5]}.`;
+          match = normalized.match(/^(.+) - (.+) has no assigned material group\.$/);
+          if (match) translated = `${match[1]} - ${match[2]} tidak memiliki grup material.`;
+          match = normalized.match(/^(.+) - (.+) has no effective goods issue history\.$/);
+          if (match) translated = `${match[1]} - ${match[2]} tidak memiliki riwayat goods issue yang valid.`;
+          match = normalized.match(/^(.+) - (.+) ([+-][\d,.]+) (.+)\.$/);
+          if (match) translated = `${match[1]} - ${match[2]}: pergerakan ${match[3]} ${match[4]}.`;
           match = normalized.match(/^([\d,]+) requests today • ([\d,]+) insufficient stock • ([\d,]+) out of stock\. Remaining quantity is projected; it does not change MB52 stock\.$/);
           if (match) translated = `${match[1]} permintaan hari ini • ${match[2]} stok tidak mencukupi • ${match[3]} stok habis. Sisa stok merupakan proyeksi; tidak mengubah stok MB52.`;
           match = normalized.match(/^([+-]?[\d,]+) \(([^)]+)\) vs previous period$/);
@@ -724,12 +1152,84 @@ export function initializeDashboard() {
         } else {
           const english = Object.entries(INDONESIAN_TRANSLATIONS).find(([, id]) => id === normalized);
           translated = english ? english[0] : (INDONESIAN_SOURCE_TO_ENGLISH[normalized] || normalized);
-          let match = normalized.match(/^Menampilkan (\d+) sampai (\d+) dari (\d+) catatan$/);
+          if (sortedLabel) {
+            const englishBase = Object.entries(INDONESIAN_TRANSLATIONS).find(([, id]) => id === sortedLabel[1]);
+            if (englishBase) translated = `${englishBase[0]} ${sortedLabel[2]}`;
+          }
+          let match = normalized.match(/^PABRIK ([A-Z0-9 -]+)$/i);
+          if (match) translated = `FACTORY ${match[1]}`;
+          match = normalized.match(/^Menampilkan (\d+) sampai (\d+) dari (\d+) catatan$/);
           if (match) translated = `Showing ${match[1]} to ${match[2]} of ${match[3]} records`;
+          match = normalized.match(/^Menampilkan (\d+) sampai (\d+) dari (\d+) entri$/);
+          if (match) translated = `Showing ${match[1]} to ${match[2]} of ${match[3]} entries`;
           match = normalized.match(/^(\d+)–(\d+) dari (\d+)$/);
           if (match) translated = `${match[1]}–${match[2]} of ${match[3]}`;
           match = normalized.match(/^([\d,]+) catatan$/);
           if (match) translated = `${match[1]} records`;
+          match = normalized.match(/^([\d,]+) notifikasi$/);
+          if (match) translated = `${match[1]} notifications`;
+          match = normalized.match(/^([\d,]+) belum dibaca$/);
+          if (match) translated = `${match[1]} unread`;
+          match = normalized.match(/^Hapus semua ([\d,]+) notifikasi\?$/);
+          if (match) translated = `Delete all ${match[1]} notification(s)?`;
+          match = normalized.match(/^Hapus ([\d,]+) notifikasi yang dipilih\?$/);
+          if (match) translated = `Delete ${match[1]} selected notification(s)?`;
+          match = normalized.match(/^Stok tidak mencukupi: kurang ([\d,.]+) unit pada ([\d,]+) material\.$/);
+          if (match) translated = `Insufficient Stock: ${match[1]} unit(s) short across ${match[2]} material(s).`;
+          match = normalized.match(/^(\d+) Hari Sebelumnya$/);
+          if (match) translated = `${match[1]} Days Before`;
+          match = normalized.match(/^Rencana Maintenance disimpan \((.+)\)\.$/);
+          if (match) {
+            const englishStatus = Object.entries(INDONESIAN_TRANSLATIONS).find(([, id]) => id === match[1]);
+            translated = `Maintenance Plan saved (${englishStatus ? englishStatus[0] : match[1]}).`;
+          }
+          match = normalized.match(/^Pengingat maintenance: (.+)$/);
+          if (match) translated = `Maintenance reminder: ${match[1]}`;
+          match = normalized.match(/^(.+) \(([^)]+)\) - (\d{4}-\d{2}-\d{2})\. Status material: (.+)\.$/);
+          if (match) {
+            const englishStatus = Object.entries(INDONESIAN_TRANSLATIONS).find(([, id]) => id === match[4]);
+            translated = `${match[1]} (${match[2]}) - ${match[3]}. Material status: ${englishStatus ? englishStatus[0] : match[4]}.`;
+          }
+          match = normalized.match(/^(.+) - (.+) di (.+) \/ (.+): ([\d,.]+) (.+)\.$/);
+          if (match) translated = `${match[1]} - ${match[2]} at ${match[3]} / ${match[4]}: ${match[5]} ${match[6]}.`;
+          match = normalized.match(/^(.+) - (.+): ([\d,.]+) (.+) masih terbuka; perkiraan tiba (\d{4}-\d{2}-\d{2})\.$/);
+          if (match) translated = `${match[1]} - ${match[2]} has ${match[3]} ${match[4]} outstanding; expected ${match[5]}.`;
+          match = normalized.match(/^(.+) - ([\d,.]+) dari ([\d,.]+) (.+) telah diterima\.$/);
+          if (match) translated = `${match[1]} - ${match[2]} of ${match[3]} ${match[4]} received.`;
+          match = normalized.match(/^(.+) - ([\d,.]+) (.+) diterima untuk (.+)\.$/);
+          if (match) translated = `${match[1]} - ${match[2]} ${match[3]} received for ${match[4]}.`;
+          match = normalized.match(/^(.+) - (.+): diminta ([\d,.]+); tersedia ([\d,.]+) (.+)\.$/);
+          if (match) translated = `${match[1]} - ${match[2]} requests ${match[3]}; available ${match[4]} ${match[5]}.`;
+          match = normalized.match(/^(.+) - (.+) tidak memiliki grup material\.$/);
+          if (match) translated = `${match[1]} - ${match[2]} has no assigned material group.`;
+          match = normalized.match(/^(.+) - (.+) tidak memiliki riwayat goods issue yang valid\.$/);
+          if (match) translated = `${match[1]} - ${match[2]} has no effective goods issue history.`;
+          match = normalized.match(/^(.+) - (.+): pergerakan ([+-][\d,.]+) (.+)\.$/);
+          if (match) translated = `${match[1]} - ${match[2]} ${match[3]} ${match[4]}.`;
+          match = normalized.match(/^([\d,]+) Unit$/);
+          if (match) translated = `${match[1]} ${match[1] === '1' ? 'Unit' : 'Units'}`;
+          match = normalized.match(/^([\d,]+) Field Terdeteksi$/);
+          if (match) translated = `${match[1]} Fields Detected`;
+          match = normalized.match(/^Seluruh Field Inventori \(([\d,]+) Field\)$/);
+          if (match) translated = `All Inventory Fields (${match[1]} Fields)`;
+          match = normalized.match(/^Saat Ini: (.+)$/);
+          if (match) translated = `Current: ${match[1]}`;
+          match = normalized.match(/^Minimum: (.+) • Normal: (.+) • Maksimum: (.+)$/);
+          if (match) translated = `Min: ${match[1]} • Normal: ${match[2]} • Max: ${match[3]}`;
+          match = normalized.match(/^([\d,.]+) hari$/);
+          if (match) translated = `${match[1]} ${match[1] === '1' ? 'day' : 'days'}`;
+          match = normalized.match(/^([\d,]+) dari ([\d,]+) siklus pengadaan memenuhi target lead time material$/);
+          if (match) translated = `${match[1]}/${match[2]} completed procurement cycles met material targets`;
+          match = normalized.match(/^PR Selesai: ([\d,]+)$/);
+          if (match) translated = `Completed PR: ${match[1]}`;
+          match = normalized.match(/^Stok berada di\/di bawah level pemesanan ulang \(([^)]+)\); PO terbuka berjumlah ([\d,.]+)\.$/);
+          if (match) translated = `Stock is at/below reorder level (${match[1]}); outstanding PO is ${match[2]}.`;
+          match = normalized.match(/^Lonjakan: ([\d,.]+) pada (.+) \(ambang ([\d,.]+)\)$/);
+          if (match) translated = `Spike: ${match[1]} on ${match[2]} (threshold ${match[3]})`;
+          match = normalized.match(/^([\d,.]+) hari yang lalu$/);
+          if (match) translated = `${match[1]} days ago`;
+          match = normalized.match(/^(.*?) - terakhir digunakan (.+) \(([\d,]+) hari yang lalu\)\.$/);
+          if (match) translated = `${match[1]} - last used ${match[2]} (${match[3]} days ago).`;
           match = normalized.match(/^([\d,]+) belum dibaca • ([\d,]+) total$/);
           if (match) translated = `${match[1]} unread • ${match[2]} total`;
           match = normalized.match(/^([\d,]+) permintaan hari ini • ([\d,]+) stok tidak mencukupi • ([\d,]+) stok habis\. Sisa stok merupakan proyeksi; tidak mengubah stok MB52\.$/);

@@ -322,13 +322,14 @@ function renderChart(filtered) {
   }
   const colors = getThemeColors();
   const area = state.chartType === 'area';
+  const isIndonesian = document.documentElement.lang === 'id';
   const config = {
     type: 'line',
     data: {
       labels: trend.map(row => row.period),
       datasets: [
-        { label: 'Actual Lead Time', data: trend.map(row => Number(row.actualLead.toFixed(1))), borderColor: '#D62828', backgroundColor: area ? 'rgba(214,40,40,0.12)' : 'transparent', fill: area, tension: 0.25, pointRadius: 3 },
-        { label: 'Estimated Lead Time', data: trend.map(row => Number(row.estimatedLead.toFixed(1))), borderColor: '#2563EB', backgroundColor: 'transparent', borderDash: [5, 4], tension: 0.25, pointRadius: 2 },
+        { label: isIndonesian ? 'Lead Time Aktual' : 'Actual Lead Time', data: trend.map(row => Number(row.actualLead.toFixed(1))), borderColor: '#D62828', backgroundColor: area ? 'rgba(214,40,40,0.12)' : 'transparent', fill: area, tension: 0.25, pointRadius: 3 },
+        { label: isIndonesian ? 'Lead Time Perkiraan' : 'Estimated Lead Time', data: trend.map(row => Number(row.estimatedLead.toFixed(1))), borderColor: '#2563EB', backgroundColor: 'transparent', borderDash: [5, 4], tension: 0.25, pointRadius: 2 },
         { label: 'Target Lead Time', data: trend.map(row => Number(row.targetLead.toFixed(1))), borderColor: '#166534', backgroundColor: 'transparent', borderDash: [2, 3], tension: 0, pointRadius: 2 }
       ]
     },
@@ -337,8 +338,8 @@ function renderChart(filtered) {
       maintainAspectRatio: false,
       animation: false,
       interaction: { mode: 'index', intersect: false },
-      scales: { x: { grid: { display: false }, ticks: { color: colors.muted } }, y: { beginAtZero: true, ticks: { callback: value => `${value}d`, color: colors.muted }, grid: { color: colors.grid } } },
-      plugins: { legend: { display: false }, tooltip: { callbacks: { afterBody: items => `Completed PR: ${trend[items[0]?.dataIndex]?.count || 0}` } } }
+      scales: { x: { grid: { display: false }, ticks: { color: colors.muted } }, y: { beginAtZero: true, ticks: { callback: value => `${value}${isIndonesian ? ' hari' : 'd'}`, color: colors.muted }, grid: { color: colors.grid } } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { afterBody: items => `${isIndonesian ? 'PR Selesai' : 'Completed PR'}: ${trend[items[0]?.dataIndex]?.count || 0}` } } }
     }
   };
   if (state.leadChart) state.leadChart.destroy();
@@ -430,7 +431,9 @@ function renderMaterialAnalysis(actual, classifications) {
   document.querySelectorAll('[data-target-material]').forEach(button => {
     button.addEventListener('click', () => {
       const next = window.prompt(
-        `Target Lead Time for ${button.dataset.targetMaterial} (days)`,
+        document.documentElement.lang === 'id'
+          ? `Target Lead Time untuk ${button.dataset.targetMaterial} (hari)`
+          : `Target Lead Time for ${button.dataset.targetMaterial} (days)`,
         button.dataset.targetValue
       );
       const days = Number(next);
@@ -579,9 +582,10 @@ function renderMatrix(classifications) {
   classifications.forEach(entry => groups.set(entry.classification, (groups.get(entry.classification) || 0) + 1));
   const canvas = document.getElementById('leadTimeMatrixChart');
   if (state.matrixChart) state.matrixChart.destroy();
+  const isIndonesian = document.documentElement.lang === 'id';
   state.matrixChart = new Chart(canvas.getContext('2d'), {
     type: 'doughnut',
-    data: { labels: [...groups.keys()], datasets: [{ data: [...groups.values()], backgroundColor: ['#166534', '#D62828'], borderWidth: 2, borderColor: document.body.classList.contains('dark-mode') ? '#111827' : '#FFFFFF' }] },
+    data: { labels: [...groups.keys()].map(label => isIndonesian ? ({ Standard: 'Standar', Special: 'Khusus' }[label] || label) : label), datasets: [{ data: [...groups.values()], backgroundColor: ['#166534', '#D62828'], borderWidth: 2, borderColor: document.body.classList.contains('dark-mode') ? '#111827' : '#FFFFFF' }] },
     options: { responsive: true, maintainAspectRatio: false, animation: false, cutout: '58%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
   });
   document.getElementById('leadTimeStandardCount').textContent = String(groups.get('Standard') || 0);

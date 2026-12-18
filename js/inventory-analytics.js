@@ -46,6 +46,23 @@ function getThemeColors() {
   };
 }
 
+function chartLabel(value) {
+  if (document.documentElement.lang !== 'id') return value;
+  const translations = {
+    'Materials with remaining receipt quantity': 'Material dengan sisa kuantitas penerimaan',
+    'Materials': 'Material',
+    'Slow moving': 'Pergerakan lambat',
+    'Non-moving': 'Tidak bergerak',
+    '0–30 days': '0–30 hari',
+    '31–90 days': '31–90 hari',
+    '91–180 days (3–6 months)': '91–180 hari (3–6 bulan)',
+    '6–12 months': '6–12 bulan',
+    '12–24 months': '12–24 bulan',
+    'Above 24 months': 'Lebih dari 24 bulan'
+  };
+  return translations[value] || value;
+}
+
 function formatQuantity(quantity) {
   return Number(quantity).toLocaleString(undefined, { maximumFractionDigits: 2 });
 }
@@ -101,12 +118,13 @@ function renderAging() {
   const ageQuantityDescriptions = result.buckets.map(bucket =>
     bucket.quantityByUnit.map(item => `${formatQuantity(item.quantity)} ${item.unit}`).join(' · ') || '0'
   );
+  const isIndonesian = document.documentElement.lang === 'id';
   agingChart = new Chart(document.getElementById('inventoryAgingChart').getContext('2d'), {
     type: 'bar',
     data: {
-      labels: result.buckets.map(bucket => bucket.label),
+      labels: result.buckets.map(bucket => chartLabel(bucket.label)),
       datasets: [{
-        label: 'Materials with remaining receipt quantity',
+        label: chartLabel('Materials with remaining receipt quantity'),
         data: result.buckets.map(bucket => bucket.materialCount),
         backgroundColor: ['#D62828', '#EF4444', '#F87171', '#6B7280', '#4B5563', '#374151'],
         borderRadius: 5,
@@ -134,7 +152,7 @@ function renderAging() {
         tooltip: {
           callbacks: {
             label: context =>
-              `${context.parsed.x} materials · remaining receipt qty: ${ageQuantityDescriptions[context.dataIndex]}`
+              `${context.parsed.x} ${isIndonesian ? 'material' : 'materials'} · ${isIndonesian ? 'sisa kuantitas penerimaan' : 'remaining receipt qty'}: ${ageQuantityDescriptions[context.dataIndex]}`
           }
         }
       }
@@ -143,9 +161,9 @@ function renderAging() {
   movementClassChart = new Chart(document.getElementById('inventoryMovementClassChart').getContext('2d'), {
     type: 'bar',
     data: {
-      labels: result.movementClassifications.map(item => item.label),
+      labels: result.movementClassifications.map(item => chartLabel(item.label)),
       datasets: [{
-        label: 'Materials',
+        label: chartLabel('Materials'),
         data: result.movementClassifications.map(item => item.count),
         backgroundColor: ['#D62828', '#6B7280', '#9CA3AF'],
         borderRadius: 5,
@@ -162,7 +180,7 @@ function renderAging() {
       },
       plugins: {
         legend: { display: false },
-        tooltip: { callbacks: { label: context => `${context.parsed.y} materials` } }
+        tooltip: { callbacks: { label: context => `${context.parsed.y} ${isIndonesian ? 'material' : 'materials'}` } }
       }
     }
   });
@@ -191,8 +209,10 @@ function renderMovementTrend() {
     movementTrendChart = null;
     return;
   }
-  status.textContent =
-    `DEMO snapshot ${state.data.asOfDate}. Reversal quantities are signed against their original movement; stock balance uses opening stock plus all preceding movement history.`;
+  const isIndonesian = document.documentElement.lang === 'id';
+  status.textContent = isIndonesian
+    ? `Snapshot DEMO ${state.data.asOfDate}. Kuantitas pembatalan mengimbangi pergerakan asal; saldo stok menggunakan stok awal ditambah seluruh riwayat pergerakan sebelumnya.`
+    : `DEMO snapshot ${state.data.asOfDate}. Reversal quantities are signed against their original movement; stock balance uses opening stock plus all preceding movement history.`;
   document.getElementById('movementKpiGoodsReceipt').textContent =
     formatUnitTotals(result.units, 'periodGoodsReceipt');
   document.getElementById('movementKpiGoodsIssue').textContent =
@@ -229,7 +249,7 @@ function renderMovementTrend() {
     });
     datasets.push({
       type: 'line',
-      label: `Stock balance (${unit.unit})`,
+      label: `${isIndonesian ? 'Saldo stok' : 'Stock balance'} (${unit.unit})`,
       data: unit.periods.map(row => row.stockBalance),
       borderColor: palette.balance,
       backgroundColor: 'transparent',
@@ -260,7 +280,7 @@ function renderMovementTrend() {
         },
         tooltip: {
           callbacks: {
-            title: items => `Period: ${items[0]?.label || ''}`,
+            title: items => `${isIndonesian ? 'Periode' : 'Period'}: ${items[0]?.label || ''}`,
             label: context => `${context.dataset.label}: ${formatQuantity(context.parsed.y)}`
           }
         }

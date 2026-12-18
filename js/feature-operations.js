@@ -53,8 +53,9 @@ function getVisibleCalendarPlans() {
 function renderCalendarDetails(plans) {
   const list = document.getElementById('maintenanceCalendarSchedules');
   const detail = document.getElementById('maintenanceCalendarDetail');
+  const locale = document.documentElement.lang === 'id' ? 'id-ID' : 'en-US';
   document.getElementById('maintenanceCalendarSelectedDate').textContent =
-    new Date(`${selectedCalendarDate}T12:00:00`).toLocaleDateString(undefined, {
+    new Date(`${selectedCalendarDate}T12:00:00`).toLocaleDateString(locale, {
       weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
     });
   list.innerHTML = '';
@@ -98,7 +99,9 @@ function renderMaintenanceCalendar() {
   const plans = getVisibleCalendarPlans();
   const year = calendarMonth.getFullYear();
   const month = calendarMonth.getMonth();
-  monthLabel.textContent = calendarMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const isIndonesian = document.documentElement.lang === 'id';
+  const locale = isIndonesian ? 'id-ID' : 'en-US';
+  monthLabel.textContent = calendarMonth.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
   const firstDay = new Date(year, month, 1);
   const gridStart = new Date(year, month, 1 - firstDay.getDay());
   const plansByDate = new Map();
@@ -118,10 +121,15 @@ function renderMaintenanceCalendar() {
       const urgentOrToday = plan.status === 'Urgent' || (today && plan.status !== 'Completed');
       return `<span class="calendar-day-plan">${urgentOrToday ? '<span class="calendar-urgent-dot"></span>' : ''}${escapeHtml(plan.machineNumber)} · ${escapeHtml(plan.title)}</span>`;
     }).join('');
-    const more = dayPlans.length > 2 ? `<span class="calendar-day-more">+${dayPlans.length - 2} more</span>` : '';
-    return `<button type="button" data-calendar-date="${dateKey}" class="calendar-day ${inMonth ? '' : 'is-outside-month'} ${today ? 'is-today' : ''} ${selectedCalendarDate === dateKey ? 'is-selected' : ''}" aria-label="${date.toLocaleDateString()}${dayPlans.length ? `, ${dayPlans.length} maintenance schedule${dayPlans.length === 1 ? '' : 's'}` : ''}">
+    const scheduleCount = dayPlans.length
+      ? `, ${dayPlans.length} ${isIndonesian ? 'jadwal maintenance' : `maintenance schedule${dayPlans.length === 1 ? '' : 's'}`}`
+      : '';
+    const more = dayPlans.length > 2
+      ? `<span class="calendar-day-more">+${dayPlans.length - 2} ${isIndonesian ? 'lainnya' : 'more'}</span>`
+      : '';
+    return `<button type="button" data-calendar-date="${dateKey}" class="calendar-day ${inMonth ? '' : 'is-outside-month'} ${today ? 'is-today' : ''} ${selectedCalendarDate === dateKey ? 'is-selected' : ''}" aria-label="${date.toLocaleDateString(locale)}${scheduleCount}">
       <span class="calendar-day-number">${date.getDate()}</span>
-      ${dayPlans.length ? `<span class="calendar-day-count">${dayPlans.length} ${dayPlans.length === 1 ? 'schedule' : 'schedules'}</span>${planIndicators}${more}` : ''}
+      ${dayPlans.length ? `<span class="calendar-day-count">${dayPlans.length} ${isIndonesian ? 'jadwal' : `schedule${dayPlans.length === 1 ? '' : 's'}`}</span>${planIndicators}${more}` : ''}
     </button>`;
   }).join('');
 }
@@ -421,6 +429,7 @@ function renderEmployees() {
 
 export async function initializeFeatureOperations(dataPromise) {
   demoData = await dataPromise;
+  document.getElementById('languageToggleBtn').addEventListener('click', renderMaintenanceCalendar);
   populatePrMaterials();
   populateEmployees();
   renderPlans();

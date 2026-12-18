@@ -13,7 +13,7 @@
   <script defer src="./js/vendor/lucide.min.js"></script> 
   <script type="module" src="./js/app.js"></script>
 </head>
-<body class="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1F2937]">
+<body class="min-h-screen flex flex-col bg-[#F3F4F6] text-[#1F2937]">
 
   <header id="topAppHeader" class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-[#E5E7EB]">
     <div class="relative max-w-[1600px] mx-auto px-4 sm:px-6 py-3">
@@ -382,21 +382,21 @@
               <p class="text-xs text-[#6B7280] mt-1">Inventory records</p>
             </button>
 
-            <button type="button" class="summary-interactive-card text-left w-full bg-white rounded-lg border border-[#E5E7EB] border-l-4 border-l-[#D62828] p-3.5 sm:p-4"
+            <button type="button" class="summary-interactive-card text-left w-full bg-white rounded-lg border border-[#E5E7EB] p-3.5 sm:p-4"
               data-summary-card="critical" aria-haspopup="dialog" aria-controls="inventorySummaryModal" aria-label="View Critical Stock details">
               <span class="block text-[11px] font-semibold uppercase tracking-wide text-[#D62828]">Critical Stock</span>
               <div id="kpiCriticalCount" class="text-2xl sm:text-3xl font-extrabold text-[#D62828] mt-2 tabular-nums">0</div>
               <p class="text-xs text-[#991B1B] mt-1">&le; Reorder Level</p>
             </button>
 
-            <button type="button" class="summary-interactive-card text-left w-full bg-[#F3F4F6] rounded-lg border border-[#E5E7EB] border-l-4 border-l-[#F59E0B] p-3.5 sm:p-4"
+            <button type="button" class="summary-interactive-card text-left w-full bg-[#F3F4F6] rounded-lg border border-[#E5E7EB] p-3.5 sm:p-4"
               data-summary-card="low" aria-haspopup="dialog" aria-controls="inventorySummaryModal" aria-label="View Low Items details">
               <span class="block text-[11px] font-semibold uppercase tracking-wide text-[#92400E]">Low Items</span>
               <div id="kpiLowCount" class="text-2xl sm:text-3xl font-extrabold text-[#92400E] mt-2 tabular-nums">0</div>
               <p class="text-xs text-[#6B7280] mt-1">Approaching Min Stock</p>
             </button>
 
-            <button type="button" class="summary-interactive-card text-left w-full bg-white rounded-lg border border-[#E5E7EB] border-l-4 border-l-[#166534] p-3.5 sm:p-4"
+            <button type="button" class="summary-interactive-card text-left w-full bg-white rounded-lg border border-[#E5E7EB] p-3.5 sm:p-4"
               data-summary-card="normal" aria-haspopup="dialog" aria-controls="inventorySummaryModal" aria-label="View Normal Stock details">
               <span class="block text-[11px] font-semibold uppercase tracking-wide text-[#166534]">Normal Stock</span>
               <div id="kpiNormalCount" class="text-2xl sm:text-3xl font-extrabold text-[#166534] mt-2 tabular-nums">0</div>
@@ -2116,13 +2116,6 @@
       </div>
     </div>
   </div>
-
-  <footer class="border-t border-[#E5E7EB] bg-white px-4 sm:px-6 py-3 text-xs text-[#6B7280]">
-    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-      <span>Inventory Monitoring Warehouse (WMS)</span>
-      <span>Local Demo Workspace</span>
-    </div>
-  </footer>
 
   <div id="toastBanner"
     class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-[#1F2937] text-white px-4 py-3 rounded-xl shadow-lg border border-[#374151] text-xs sm:text-sm flex items-center gap-2.5">

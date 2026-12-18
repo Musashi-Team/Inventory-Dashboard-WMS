@@ -48,13 +48,18 @@ function renderTrend() {
   const percentage = previousTotal === 0
     ? (currentTotal === 0 ? 0 : null)
     : (difference / previousTotal) * 100;
+  const isIndonesian = document.documentElement.lang === 'id';
   document.getElementById('trendTotalUsage').textContent = currentTotal.toLocaleString();
   document.getElementById('trendPreviousUsage').textContent = previousTotal.toLocaleString();
   document.getElementById('trendWindowLabel').textContent = result.periodLabel;
 
   const comparison = document.getElementById('trendComparison');
-  const percentageText = percentage === null ? 'new usage' : `${percentage > 0 ? '+' : ''}${percentage.toFixed(1)}%`;
-  comparison.textContent = `${difference > 0 ? '+' : ''}${difference.toLocaleString()} (${percentageText}) vs previous period`;
+  const percentageText = percentage === null
+    ? (isIndonesian ? 'penggunaan baru' : 'new usage')
+    : `${percentage > 0 ? '+' : ''}${percentage.toFixed(1)}%`;
+  comparison.textContent = isIndonesian
+    ? `${difference > 0 ? '+' : ''}${difference.toLocaleString()} (${percentageText}) dibanding periode sebelumnya`
+    : `${difference > 0 ? '+' : ''}${difference.toLocaleString()} (${percentageText}) vs previous period`;
   comparison.classList.toggle('text-[#D62828]', difference > 0);
   comparison.classList.toggle('text-[#166534]', difference < 0);
   comparison.classList.toggle('text-[#374151]', difference === 0);
@@ -65,7 +70,6 @@ function renderTrend() {
   }
   const colors = getThemeColors();
   const yearly = state.period === 'yearly';
-  const isIndonesian = document.documentElement.lang === 'id';
   const config = {
     type: yearly ? 'bar' : 'line',
     data: {

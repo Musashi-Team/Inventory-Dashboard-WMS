@@ -267,16 +267,10 @@
       min-width: 44px;
     }
     body {
-      background-color: #F8F9FA;
+      background-color: #F3F4F6;
       color: #1F2937;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
-    }
-    .wms-panel {
-      border-top: 2px solid #1F2937;
-    }
-    body.dark-mode .wms-panel {
-      border-top-color: #4B5563 !important;
     }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
