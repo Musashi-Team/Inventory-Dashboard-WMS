@@ -90,10 +90,8 @@ function badge(status, extraClass = '') {
 
 function matchesGlobalScope(record) {
   const plantFilter = document.getElementById('globalPlantFilter')?.value || 'ALL';
-  const warehouseFilter = document.getElementById('globalWarehouseFilter')?.value || 'ALL';
   const recordPlant = record.plantCodeInternal || record.plantCode || '';
-  return (plantFilter === 'ALL' || recordPlant === plantFilter) &&
-    (warehouseFilter === 'ALL' || record.warehouseCode === warehouseFilter);
+  return plantFilter === 'ALL' || recordPlant === plantFilter;
 }
 
 function paginatedTable({

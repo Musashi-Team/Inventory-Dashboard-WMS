@@ -1557,12 +1557,7 @@ export function initializeDashboard() {
         const pLabel = state.plantFilter === 'ALL'
           ? 'All Plants'
           : (state.plantOptionsMap.get(state.plantFilter) || state.plantFilter);
-        const wLabel = state.warehouseFilter === 'ALL'
-          ? 'All Warehouses'
-          : (state.warehouseOptionsMap.get(state.warehouseFilter) || state.warehouseFilter);
         document.getElementById('scopePlantTag').textContent = pLabel;
-        const scopeWarehouseTag = document.getElementById('scopeWarehouseTag');
-        if (scopeWarehouseTag) scopeWarehouseTag.textContent = wLabel;
         document.getElementById('scopeSchemaTag').textContent =
           `${state.dynamicColumns.length} Data Fields • ${getGlobalFilteredRecords().length.toLocaleString()} Rows`;
       }
