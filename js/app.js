@@ -5,7 +5,6 @@ import { initializeUsageTrends } from './usage-trends.js?v=warehouse-maintenance
 import { initializeInventoryAnalytics } from './inventory-analytics.js?v=inventory-analytics-1';
 import { initializeFeatureOperations } from './feature-operations.js?v=maintenance-calendar-view-2';
 import { initializeMachineReliability } from './machine-reliability.js?v=machine-reliability-1';
-import { initializeLeadTimeAnalytics } from './lead-time-analytics.js?v=lead-time-1';
 
 window.lucide?.createIcons();
 initializeDashboard();
@@ -15,7 +14,6 @@ initializeUsageTrends(sapDataPromise);
 initializeInventoryAnalytics(sapDataPromise);
 initializeFeatureOperations(sapDataPromise);
 initializeMachineReliability();
-initializeLeadTimeAnalytics(sapDataPromise);
 
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;

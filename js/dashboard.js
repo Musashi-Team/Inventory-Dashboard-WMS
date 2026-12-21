@@ -650,8 +650,6 @@ export function initializeDashboard() {
         'Searching...': 'Mencari...',
         'Units': 'Unit',
         'Actions': 'Tindakan',
-        'Actual and running procurement lead-time monitoring': 'Pemantauan lead time aktual dan pengadaan yang sedang berjalan',
-        'Actual Lead Time': 'Lead Time Aktual',
         'Add Maintenance Plan': 'Tambah Rencana Maintenance',
         'Add Material': 'Tambah Material',
         'Add Plan': 'Tambah Rencana',
@@ -714,8 +712,6 @@ export function initializeDashboard() {
         'Material Type (MaterialType)': 'Jenis Material (MaterialType)',
         'Opening Stock (openingStock)': 'Stok Awal (openingStock)',
         'Initial Stock (initialStock)': 'Saldo Awal (initialStock)',
-        'Completed PR': 'PR Selesai',
-        'Demo Long Lead': 'Demo Lead Time Panjang',
         'Usage Frequency Score': 'Skor Frekuensi Penggunaan',
         '2024 Total Usage': 'Total Penggunaan 2024',
         '2025 Total Usage': 'Total Penggunaan 2025',
@@ -732,14 +728,12 @@ export function initializeDashboard() {
         'Department': 'Departemen',
         'Description': 'Deskripsi',
         'Derived loading-time share gauge': 'Gauge porsi waktu loading turunan',
-        'Dynamic Classification': 'Klasifikasi Dinamis',
         'Employee Email': 'Email Karyawan',
         'Employee Name': 'Nama Karyawan',
         'Employees': 'Karyawan',
         'End Date': 'Tanggal Selesai',
         'Estimated': 'Perkiraan',
         'Estimated GR': 'Penerimaan Barang Perkiraan (GR)',
-        'Estimated Lead Time': 'Lead Time Perkiraan',
         'Export Filtered (.xlsx)': 'Ekspor Data Terfilter (.xlsx)',
         'Factory': 'Pabrik',
         'Factory 1': 'Pabrik 1',
@@ -762,14 +756,12 @@ export function initializeDashboard() {
         'Movement history or opening/current stock is incomplete or does not reconcile; historical balances are unavailable.': 'Riwayat pergerakan atau stok awal/saat ini tidak lengkap atau tidak sesuai; saldo historis tidak tersedia.',
         'Last GI': 'GI Terakhir',
         'Last updated: -': 'Terakhir diperbarui: -',
-        'Lead Time Trend': 'Tren Lead Time',
         'Loading demo data...': 'Memuat data demo...',
         'Loading demo movement history…': 'Memuat riwayat pergerakan demo…',
         'Loading demo receipt and movement history…': 'Memuat riwayat penerimaan dan pergerakan demo…',
         'Loading inventory details...': 'Memuat detail inventori...',
         'Loading the local inventory demo dataset.': 'Memuat dataset demo inventori lokal.',
         'Loading_Time_min monthly total': 'Total bulanan Loading_Time_min',
-        'Long Lead': 'Lead Time Panjang',
         'Machine': 'Mesin',
         'Machine breakdown monitoring from the Call System reliability workbook.': 'Pemantauan breakdown mesin dari workbook keandalan Call System.',
         'Machine Number': 'Nomor Mesin',
@@ -783,7 +775,6 @@ export function initializeDashboard() {
         'Mark all unread': 'Tandai semua belum dibaca',
         'Master Data Employee': 'Data Induk Karyawan',
         'Material (optional)': 'Material (opsional)',
-        'Material Lead Time Analysis': 'Analisis Lead Time Material',
         'Material Number / Description': 'Nomor Material / Deskripsi',
         'Material Preparation': 'Persiapan Material',
         'Material movement classification bar chart': 'Grafik batang klasifikasi pergerakan material',
@@ -797,8 +788,6 @@ export function initializeDashboard() {
         'Name': 'Nama',
         'Navigation': 'Navigasi',
         'Next month': 'Bulan berikutnya',
-        'No completed procurement cycles in the current filters': 'Tidak ada siklus pengadaan selesai pada filter ini.',
-        'No completed purchase items in this period.': 'Tidak ada item pembelian yang selesai pada periode ini.',
         'No machine master records match the current filters.': 'Tidak ada data master mesin yang sesuai dengan filter saat ini.',
         'No April machine summaries match the current filters.': 'Tidak ada ringkasan mesin bulan April yang sesuai dengan filter saat ini.',
         'No monthly breakdown aggregates match the current filters.': 'Tidak ada agregat breakdown bulanan yang sesuai dengan filter saat ini.',
@@ -944,8 +933,6 @@ export function initializeDashboard() {
         'Sudden Usage Alerts': 'Peringatan Penggunaan Mendadak',
         'Switch language to Indonesian': 'Ganti bahasa ke Indonesia',
         'Target Achievement & Demo Data Status': 'Pencapaian Target & Status Data Demo',
-        'Target Lead Time': 'Target Lead Time',
-        'Targets are shown only when historical actuals or an explicit configuration provide them. Completed Lead Time starts at the employee PR date and ends only when net valid GR quantity completes the requested quantity. Missing SAP dates are reported as unavailable; no PO date or 14-day assumption is used.': 'Target hanya ditampilkan apabila riwayat aktual atau konfigurasi eksplisit tersedia. Lead Time yang selesai dimulai dari tanggal PR karyawan dan berakhir hanya ketika kuantitas GR bersih yang valid memenuhi kuantitas permintaan. Tanggal SAP yang tidak tersedia dilaporkan sebagai tidak tersedia; tidak ada asumsi tanggal PO atau 14 hari.',
         'Target, actual, median, estimate, and history confidence': 'Target, aktual, median, perkiraan, dan tingkat keyakinan riwayat',
         'Toggle dark mode': 'Beralih ke mode gelap',
         'Toggle dashboard controls': 'Buka atau tutup filter dashboard',
@@ -1087,10 +1074,6 @@ export function initializeDashboard() {
           if (match) translated = `Minimum: ${match[1]} • Normal: ${match[2]} • Maksimum: ${match[3]}`;
           match = normalized.match(/^([\d,.]+) days?$/);
           if (match) translated = `${match[1]} hari`;
-          match = normalized.match(/^([\d,]+)\/([\d,]+) completed procurement cycles met material targets$/);
-          if (match) translated = `${match[1]} dari ${match[2]} siklus pengadaan memenuhi target lead time material`;
-          match = normalized.match(/^Completed PR: ([\d,]+)$/);
-          if (match) translated = `PR Selesai: ${match[1]}`;
           match = normalized.match(/^Stock is at\/below reorder level \(([^)]+)\); outstanding PO is ([\d,.]+)\.$/);
           if (match) translated = `Stok berada di/di bawah level pemesanan ulang (${match[1]}); PO terbuka berjumlah ${match[2]}.`;
           match = normalized.match(/^Spike: ([\d,.]+) on (.+) \(threshold ([\d,.]+)\)$/);
@@ -1218,10 +1201,6 @@ export function initializeDashboard() {
           if (match) translated = `Min: ${match[1]} • Normal: ${match[2]} • Max: ${match[3]}`;
           match = normalized.match(/^([\d,.]+) hari$/);
           if (match) translated = `${match[1]} ${match[1] === '1' ? 'day' : 'days'}`;
-          match = normalized.match(/^([\d,]+) dari ([\d,]+) siklus pengadaan memenuhi target lead time material$/);
-          if (match) translated = `${match[1]}/${match[2]} completed procurement cycles met material targets`;
-          match = normalized.match(/^PR Selesai: ([\d,]+)$/);
-          if (match) translated = `Completed PR: ${match[1]}`;
           match = normalized.match(/^Stok berada di\/di bawah level pemesanan ulang \(([^)]+)\); PO terbuka berjumlah ([\d,.]+)\.$/);
           if (match) translated = `Stock is at/below reorder level (${match[1]}); outstanding PO is ${match[2]}.`;
           match = normalized.match(/^Lonjakan: ([\d,.]+) pada (.+) \(ambang ([\d,.]+)\)$/);

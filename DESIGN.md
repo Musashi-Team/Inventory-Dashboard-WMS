@@ -9,7 +9,7 @@ Dokumen ini mendeskripsikan sistem desain (_design system_), struktur tata letak
 - **Design Read**: _Industrial WMS operations dashboard for warehouse and maintenance teams, in a high-contrast tabular utility style, dial `ENERGY 1 / RHYTHM 2 / MOTION 1`._
 - **Dial: ENERGY 1 / RHYTHM 2 / MOTION 1**:
   - `ENERGY 1` (Calm): Operasional gudang memprioritaskan keterbacaan angka dan alert stok kritis tanpa dekorasi berlebih.
-  - `RHYTHM 2` (Balanced): Grid KPI seragam untuk pemindaian cepat, diselingi variasi panel analitik (Candlestick/Line/Doughnut) dan tabel watchlist.
+  - `RHYTHM 2` (Balanced): Grid KPI seragam untuk pemindaian cepat, diselingi panel analitik dan tabel watchlist.
   - `MOTION 1` (Subtle): Hanya hover/focus state dan transisi drawer/modal yang fungsional (patuh `prefers-reduced-motion`).
 - **Tema Utama**: Industrial Warehouse Dashboard (bersih, kontras tinggi, berfokus pada keterbacaan data dan angka tabular).
 - **Mode Tampilan**: Mendukung **Light Mode** (default, tersimpan di `localStorage` via `inventoryTheme`) dan **Dark Mode** (`body.dark-mode` diaktifkan lewat tombol `#themeToggleBtn`).
@@ -19,7 +19,7 @@ Dokumen ini mendeskripsikan sistem desain (_design system_), struktur tata letak
   - [css/responsive.css](css/responsive.css): Override Dark Mode, layout responsif, aksesibilitas (`cursor: pointer`, `:focus-visible`, target sentuh 44px, `prefers-reduced-motion`), dan komponen kustom.
   - [css/inventory-summary.css](css/inventory-summary.css): Gaya khusus untuk `.summary-interactive-card` dan modal `#inventorySummaryModal`.
 - **Ikonografi (R-04)**: Kombinasi inline SVG (untuk kontrol shell header/navigasi inti agar render instan tanpa ketergantungan runtime) dan [Lucide Icons](js/vendor/lucide.min.js) (`data-lucide="..."`) untuk aksi operasional & analitik (stroke 2px konsisten pada 14–20px).
-- **Visualisasi Data**: [Chart.js](js/vendor/chart.umd.min.js) serta Canvas 2D kustom (untuk Candlestick Chart pada _Lead Time Trend_).
+- **Visualisasi Data**: [Chart.js](js/vendor/chart.umd.min.js) untuk grafik dashboard.
 
 ---
 
@@ -132,24 +132,12 @@ Dokumen ini mendeskripsikan sistem desain (_design system_), struktur tata letak
 - **Header Panel**: Judul (`text-sm font-bold`) + subjudul (`text-xs text-[#6B7280]`), dengan kontrol filter/tombol di kanan atas (`flex-wrap justify-between`).
 - **Canvas Wrapper**: Setiap `<canvas>` Chart.js dibungkus `<div class="relative ...">` dengan tinggi terukur (mis. `min-h-[240px]`, `h-[260px]`, `h-[280px]`, atau `clamp(...)`) agar tidak memicu _ResizeObserver loop_.
 
-### C. Lead Time Trend & Dynamic Classification (`#lead-time-trend`)
-
-- **KPI Row (`#leadTimeKpis`)**: 6 tombol KPI (_Average Actual_, _Average Running_, _Completed PR_, _Outstanding PR_, _Long Lead Materials_, _Delayed PR_) dalam grid adaptif (2 / 3 / 6 kolom).
-- **Filter & Toolbar**:
-  - 6 filter (_Plant_, _Material_, _Classification_, _Supplier_, _Start Date_, _End Date_) dalam `.lead-time-filter-grid` (1 / 3 / 6 kolom).
-  - Toggle tipe chart (_Candlestick_, _Line_, _Area_), timeframe (_1D_, _1W_, _1M_, _3M_, _1Y_, _ALL_), dan kontrol zoom (`-`, `+`, `Reset`).
-  - Status aktif tombol menggunakan `border-[#D62828] bg-[#FEF2F2] text-[#991B1B] font-bold`.
-- **Chart Area (`.lead-time-chart-wrap`)**: Tinggi adaptif `clamp(220px, 34vh, 320px)`. Candlestick digambar langsung pada Canvas 2D dengan _ResizeObserver_ agar otomatis menyesuaikan ukuran saat tab dibuka/di-resize.
-- **Panel Bawah (`.lead-time-bottom-grid`)**:
-  - Kiri (2fr pada `>= 1100px`): **Running PR Monitor** dengan input pencarian dan tabel scrollable (`max-height: clamp(220px, 32vh, 320px)`).
-  - Kanan (1fr pada `>= 1100px`): **Dynamic Classification** dengan ringkasan _Standard_ (`#166534`) vs _Special_ (`#D62828`) dan Doughnut Chart (`leadTimeMatrixChart`) dalam `.lead-time-matrix-wrap` (`clamp(180px, 26vh, 230px)`).
-
-### D. Tabel Data & Watchlist
+### C. Tabel Data & Watchlist
 
 - **Wrapper**: `.table-scroll-wrapper` dengan header `bg-[#F8F9FA] text-[10px] uppercase text-[#6B7280]` dan pemisah baris `divide-y divide-[#E5E7EB]`.
 - **Row Hover**: `hover:bg-[#F8F9FA]` (Light) / `#374151` (Dark).
 
-### E. Modal Dialog
+### D. Modal Dialog
 
 - Backdrop gelap semi-transparan dengan panel `bg-white rounded-2xl border border-[#E5E7EB]` dan `max-h-[90vh]` / `max-h-[92vh]`.
 - Modal utama meliputi: `#inventorySummaryModal`, `#stockSettingsModal`, `#exportModal`, `#addPrModal`, `#addPlanModal`, `#planDetailModal`, dan `#employeeModal`.
@@ -162,8 +150,6 @@ Karena [css/style.css](css/style.css) dikompilasi dengan breakpoint custom (`sm:
 
 - **`< 640px` (Mobile)**: Grid 1–2 kolom, sidebar berupa drawer overlay.
 - **`640px – 1023px` (Tablet)**: Grid KPI & filter 2–3 kolom.
-- **`>= 1024px` (Laptop / Desktop)**: KPI & filter _Lead Time Trend_ menjadi 6 kolom sejajar.
-- **`>= 1100px`**: Panel bawah _Running PR Monitor_ dan _Dynamic Classification_ bersebelahan (2:1).
 - **`>= 1440px` (Wide Desktop)**: Sidebar permanen (`lg:sticky`), grid utama `lg:grid-cols-12`.
 
 ### F. Skala Radius & Kebijakan Badge

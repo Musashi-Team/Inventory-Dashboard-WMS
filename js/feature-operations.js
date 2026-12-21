@@ -456,21 +456,6 @@ export async function initializeFeatureOperations(dataPromise) {
     document.getElementById('prStockInfo').classList.add('hidden');
     openModal('addPrModal');
   });
-  window.addEventListener('lead-time-open-add-pr', event => {
-    const detail = event.detail || {};
-    document.getElementById('addPrForm').reset();
-    document.getElementById('prNumber').value = nextPrNumber();
-    document.getElementById('prRequestDate').value = isoToday();
-    document.getElementById('prRequiredDate').value = isoToday();
-    document.getElementById('prMaterial').value = detail.material || '';
-    if (detail.plant) document.getElementById('prPlant').value = detail.plant;
-    if (detail.quantity) document.getElementById('prQuantity').value = detail.quantity;
-    document.getElementById('prReason').value = detail.recommendation
-      ? 'Lead Time replenishment recommendation'
-      : '';
-    updatePrStock();
-    openModal('addPrModal');
-  });
   ['prMaterial', 'prPlant', 'prStorage', 'prQuantity'].forEach(id => document.getElementById(id).addEventListener('input', updatePrStock));
   document.getElementById('prPlant').addEventListener('change', updatePrStock);
   document.getElementById('prStorage').addEventListener('change', updatePrStock);

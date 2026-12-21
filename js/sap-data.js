@@ -612,20 +612,9 @@ export function buildSapDemoData(sourceRecords = dummyInventoryRecords) {
       const orderDate = shiftIsoDate(finalReceiptDate, -lead);
       const po = `4511${pad(index * 3 + cycle + 1, 6)}`;
       const orderedQuantity = 10 + ((index + cycle) % 6) * 5;
-      const employeePrNumber = `2${pad(index * 3 + cycle + 1, 7)}`;
-      const employeePrDate = shiftIsoDate(orderDate, -(3 + (cycle % 3)));
 
       purchasingOrders.push({
         purchaseOrder: po,
-        employeePurchaseRequisition: employeePrNumber,
-        employeePurchaseRequisitionItem: '0001',
-        employeePurchaseRequisitionDate: employeePrDate,
-        purchaseRequisition: employeePrNumber,
-        purchaseRequisitionItem: '0001',
-        purchaseRequisitionDate: employeePrDate,
-        portalPurchaseRequisition: `PRT-${pad(index * 3 + cycle + 1, 6)}`,
-        portalPurchaseRequisitionDate: shiftIsoDate(orderDate, 2),
-        requisitionerPath: index % 5 === 0,
         material: source.materialCode,
         materialDescription: source.materialName,
         supplier,
@@ -690,20 +679,9 @@ export function buildSapDemoData(sourceRecords = dummyInventoryRecords) {
     const outstandingQuantity = status === 'Cancelled'
       ? orderedQuantity
       : Math.max(0, orderedQuantity - receivedQuantity);
-    const employeePrNumber = `3${pad(index + 1, 7)}`;
-    const employeePrDate = shiftIsoDate(orderDate, -5);
 
     purchasingOrders.push({
       purchaseOrder: po,
-      employeePurchaseRequisition: employeePrNumber,
-      employeePurchaseRequisitionItem: '0001',
-      employeePurchaseRequisitionDate: employeePrDate,
-      purchaseRequisition: employeePrNumber,
-      purchaseRequisitionItem: '0001',
-      purchaseRequisitionDate: employeePrDate,
-      portalPurchaseRequisition: `PRT-${pad(index + 101, 6)}`,
-      portalPurchaseRequisitionDate: shiftIsoDate(orderDate, 2),
-      requisitionerPath: index % 6 === 0,
       material: source.materialCode,
       materialDescription: source.materialName,
       supplier,
