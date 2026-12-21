@@ -19,7 +19,6 @@ document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
 
   const closeTargets = [
-    ['stockSettingsModal', '#closeSettingsModalBtn'],
     ['exportModal', '#closeExportModalBtn'],
     ['addPrModal', '[data-close-modal="addPrModal"]'],
     ['addPlanModal', '[data-close-modal="addPlanModal"]'],

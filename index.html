@@ -160,15 +160,6 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88l1.42 1.42M18.36 5.64l-1.42 1.42M7.06 16.94l-1.42 1.42M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
             </button>
-            <button id="openSettingsModalBtn" type="button"
-              aria-label="Settings"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs sm:text-sm font-semibold text-[#374151] transition-colors">
-              <svg aria-hidden="true" class="w-4 h-4 text-[#D62828]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <span class="header-action-label">Settings</span>
-            </button>
             <button id="openExportModalBtn" type="button" aria-label="Export" disabled
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-xs sm:text-sm font-semibold text-[#374151] transition-colors disabled:opacity-45 disabled:cursor-not-allowed">
               <svg aria-hidden="true" class="w-4 h-4 text-[#D62828]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1440,120 +1431,6 @@
 
       </div>
     </main>
-  </div>
-
-  <div id="stockSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1F2937]/45 p-4">
-    <div class="stock-settings-dialog bg-white rounded-2xl border border-[#E5E7EB] max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between gap-3">
-        <div>
-          <span class="text-xs font-semibold text-[#D62828]">Stock Rules &amp; Checklist</span>
-          <h2 class="text-base font-bold text-[#1F2937]">Pengaturan Minimal, Max &amp; Normal Stock per Jenis Barang</h2>
-          <p class="text-xs text-[#6B7280] mt-0.5">Centang jenis barang (Category) yang ingin diatur, tentukan nilai Min/Max/Normal, lalu simpan untuk mengaktifkan status stok.</p>
-        </div>
-        <button id="closeSettingsModalBtn" type="button" aria-label="Close stock settings" class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]">
-          <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="stock-settings-body p-5 overflow-y-auto flex-1">
-        <div class="p-4 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#374151]">
-              1. Pilih Jenis Barang (Sistem Ceklis)
-            </div>
-            <div class="flex items-center gap-2">
-              <button id="selectAllCategoriesBtn" type="button"
-                class="px-2.5 py-1 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[11px] font-semibold text-[#374151]">
-                Centang Semua
-              </button>
-              <button id="clearAllCategoriesBtn" type="button"
-                class="px-2.5 py-1 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[11px] font-semibold text-[#6B7280]">
-                Hapus Ceklis
-              </button>
-            </div>
-          </div>
-
-          <div id="categoryChecklistContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
-            <div class="text-xs text-[#6B7280] col-span-2">Belum ada data inventory.</div>
-          </div>
-
-          <div class="pt-3 border-t border-[#E5E7EB]">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#374151] mb-2.5">
-              2. Atur Nilai Minimal, Max &amp; Normal Stock
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div>
-                <label for="cfgMinStockInput" class="block text-[11px] font-semibold text-[#374151] mb-1">
-                  Minimal Stock
-                </label>
-                <input id="cfgMinStockInput" type="number" min="0" step="1" placeholder="Contoh: 20"
-                  class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] tabular-nums" />
-                <span class="text-[10px] text-[#6B7280]">Batas bawah stok</span>
-              </div>
-
-              <div>
-                <label for="cfgMaxStockInput" class="block text-[11px] font-semibold text-[#374151] mb-1">
-                  Max Stock
-                </label>
-                <input id="cfgMaxStockInput" type="number" min="0" step="1" placeholder="Contoh: 100"
-                  class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] tabular-nums" />
-                <span class="text-[10px] text-[#6B7280]">Kapasitas maks stok</span>
-              </div>
-
-              <div>
-                <label for="cfgNormalStockInput" class="block text-[11px] font-semibold text-[#374151] mb-1">
-                  Normal Stock (Target)
-                </label>
-                <input id="cfgNormalStockInput" type="number" min="0" step="1" placeholder="Contoh: 60"
-                  class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#1F2937] focus:outline-none focus:border-[#D62828] tabular-nums" />
-                <span class="text-[10px] text-[#6B7280]">Acuan stok normal</span>
-              </div>
-            </div>
-
-            <div class="mt-3 p-3 rounded-lg bg-white border border-[#E5E7EB] text-[11px] text-[#374151] leading-relaxed">
-              <span class="font-bold text-[#D62828]">Logika Aktif:</span>
-              Jika <strong>Current Stock &le; Reorder/Critical</strong> &rarr; <span class="font-bold text-[#D62828]">Critical</span>;
-              jika <strong>Current Stock &le; Minimal Stock</strong> &rarr; <span class="font-bold text-[#991B1B]">Low</span>;
-              jika <strong>Current Stock &gt; Minimal Stock</strong> &rarr; <span class="font-bold text-[#374151]">Normal</span> (dengan target referensi <strong>Normal Stock</strong> &amp; batas atas <strong>Max Stock</strong>).
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <button id="resetAllRulesBtn" type="button"
-              class="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-xs font-semibold text-[#6B7280]">
-              Reset Semua Rule
-            </button>
-            <button id="applyCheckedRuleBtn" type="button"
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D62828] hover:bg-[#991B1B] text-white text-xs font-semibold transition-colors">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
-              <span>Terapkan ke Jenis Barang Tercantang</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="stock-settings-rules-panel flex flex-col min-h-0">
-          <div class="flex items-center justify-between mb-2">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-[#374151]">
-              Rule Aktif Tersimpan (<span id="activeRulesCount">0</span>)
-            </h4>
-          </div>
-          <div id="activeRulesList" class="border border-[#E5E7EB] rounded-xl divide-y divide-[#E5E7EB] bg-white">
-            <div class="p-4 text-center text-xs text-[#6B7280]">Belum ada rule jenis barang yang diaktifkan.</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="px-5 py-3.5 border-t border-[#E5E7EB] bg-[#F8F9FA] flex items-center justify-end gap-2.5">
-        <button id="closeSettingsFooterBtn" type="button"
-          class="px-4 py-2 rounded-xl bg-[#1F2937] hover:bg-[#374151] text-white text-xs sm:text-sm font-semibold transition-colors">
-          Selesai &amp; Perbarui Dashboard
-        </button>
-      </div>
-    </div>
   </div>
 
   <div id="addPrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1F2937]/45 p-4">

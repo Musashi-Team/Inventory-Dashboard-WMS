@@ -6,7 +6,6 @@ import { getSavedTheme, saveTheme } from './theme.js';
 
 export function initializeDashboard() {
 
-      const STORAGE_STOCK_RULES_KEY = 'sap_dashboard_stock_rules_v1';
 
       const KNOWN_PLANT_LABELS = {
         'PLT-CKR': 'Plant Cikarang',
@@ -66,45 +65,13 @@ export function initializeDashboard() {
         return null;
       }
 
-      function loadSavedStockRules() {
-        try {
-          const raw = localStorage.getItem(STORAGE_STOCK_RULES_KEY);
-          if (!raw) return {};
-          const parsed = JSON.parse(raw);
-          return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch (e) {
-          return {};
-        }
-      }
-
-      function saveStockRulesToStorage(rulesObj) {
-        try {
-          localStorage.setItem(STORAGE_STOCK_RULES_KEY, JSON.stringify(rulesObj));
-        } catch (e) {
-        }
-      }
-
-      function getEffectiveThresholds(record, rulesMap = {}) {
-        const catRule = rulesMap[record.materialCategory];
+      function getEffectiveThresholds(record) {
         const curStock = parseNumberSafe(record.currentStock);
 
         let minStock = parseNumberSafe(record.minimumStock);
         let maxStock = parseNumberSafe(record.maximumStock);
         let normalStock = parseNumberSafe(record.normalStock);
         let reorderLevel = parseNumberSafe(record.reorderLevel);
-
-        let ruleApplied = false;
-        if (catRule) {
-          ruleApplied = true;
-          if (parseNumberSafe(catRule.minStock) !== null) minStock = parseNumberSafe(catRule.minStock);
-          if (parseNumberSafe(catRule.maxStock) !== null) maxStock = parseNumberSafe(catRule.maxStock);
-          if (parseNumberSafe(catRule.normalStock) !== null) normalStock = parseNumberSafe(catRule.normalStock);
-          if (parseNumberSafe(catRule.reorderLevel) !== null) {
-            reorderLevel = parseNumberSafe(catRule.reorderLevel);
-          } else if (minStock !== null) {
-            reorderLevel = Math.floor(minStock * 0.5);
-          }
-        }
 
         if (reorderLevel === null && minStock !== null) {
           reorderLevel = Math.floor(minStock * 0.5);
@@ -115,14 +82,13 @@ export function initializeDashboard() {
           minStock,
           maxStock,
           normalStock,
-          reorderLevel,
-          ruleApplied
+          reorderLevel
         };
       }
 
       const InventoryStatusEngine = {
-        evaluate(record, rulesMap = {}) {
-          const eff = getEffectiveThresholds(record, rulesMap);
+        evaluate(record) {
+          const eff = getEffectiveThresholds(record);
           if (
             eff.currentStock === null ||
             eff.minStock === null ||
@@ -154,12 +120,11 @@ export function initializeDashboard() {
           if (normalized === 'normal' || normalized === 'instock') return 'Normal';
           if (normalized === 'outofstock') return 'Out of Stock';
         }
-        return InventoryStatusEngine.evaluate(record, state.stockRules);
+        return InventoryStatusEngine.evaluate(record);
       }
 
       const state = {
         isConnected: false,
-        stockRules: loadSavedStockRules(),
         activeNav: 'overview',
         plantFilter: 'ALL',
         warehouseFilter: 'ALL',
@@ -459,7 +424,6 @@ export function initializeDashboard() {
         'Plant Location': 'Lokasi Plant',
         'All Plants': 'Semua Plant',
         'All Warehouses': 'Semua Gudang',
-        'Settings': 'Pengaturan',
         'Export': 'Ekspor',
         'Sync:': 'Sinkronisasi:',
         'Data:': 'Data:',
@@ -586,28 +550,7 @@ export function initializeDashboard() {
         'Combined Available Stock': 'Total Stok Tersedia',
         'Multi-Year Monthly Consumption Profile (2024–2026)': 'Profil Konsumsi Bulanan Beberapa Tahun (2024–2026)',
         'Aggregated usage across visible plants & warehouses for the selected material': 'Total penggunaan material terpilih di plant dan gudang yang terlihat',
-        'Stock Rules & Checklist': 'Aturan Stok & Daftar Periksa',
-        'Pengaturan Minimal, Max & Normal Stock per Jenis Barang': 'Pengaturan Stok Minimum, Maksimum & Normal per Jenis Barang',
-        'Centang jenis barang (Category) yang ingin diatur, tentukan nilai Min/Max/Normal, lalu simpan untuk mengaktifkan status stok.': 'Centang kategori yang ingin diatur, tentukan nilai minimum/maksimum/normal, lalu simpan untuk mengaktifkan status stok.',
-        '1. Pilih Jenis Barang (Sistem Ceklis)': '1. Pilih Jenis Barang',
-        'Centang Semua': 'Pilih Semua',
-        'Hapus Ceklis': 'Hapus Pilihan',
         'Belum ada data inventory.': 'Belum ada data inventori.',
-        '2. Atur Nilai Minimal, Max & Normal Stock': '2. Atur Stok Minimum, Maksimum & Normal',
-        'Minimal Stock': 'Stok Minimum',
-        'Batas bawah stok': 'Batas minimum stok',
-        'Max Stock': 'Stok Maksimum',
-        'Kapasitas maks stok': 'Kapasitas maksimum stok',
-        'Normal Stock (Target)': 'Stok Normal (Target)',
-        'Acuan stok normal': 'Acuan untuk stok normal',
-        'Reorder / Critical': 'Pemesanan Ulang / Kritis',
-        'Opsional (≤ Critical)': 'Opsional (≤ Kritis)',
-        'Logika Aktif:': 'Logika Aktif:',
-        'Reset Semua Rule': 'Atur Ulang Semua Aturan',
-        'Terapkan ke Jenis Barang Tercantang': 'Terapkan ke Kategori Terpilih',
-        'Tersimpan otomatis di browser': 'Tersimpan otomatis di browser',
-        'Belum ada rule jenis barang yang diaktifkan.': 'Belum ada aturan kategori yang diaktifkan.',
-        'Selesai & Perbarui Dashboard': 'Selesai & Perbarui Dashboard',
         'Export Inventory & Usage Report (.xlsx)': 'Ekspor Inventori & Laporan Penggunaan (.xlsx)',
         'Exports preserve all detected API column headers & row values': 'Ekspor mempertahankan semua header kolom API dan nilai baris',
         'Select Report Type': 'Pilih Jenis Laporan',
@@ -995,27 +938,7 @@ export function initializeDashboard() {
         'Belum ada data yang cocok dengan filter atau kata kunci pencarian.': 'No inventory data matches the current filters or search keyword.',
         'Tidak ada data yang cocok dengan filter atau kata kunci pencarian.': 'No inventory data matches the current filters or search keyword.',
         'Belum ada jenis barang terdeteksi.': 'No material categories detected.',
-        'Belum ada rule jenis barang yang diaktifkan.': 'No material category rules are active.',
         'Gagal memuat data!': 'Failed to load data!',
-        'Terapkan ke Jenis Barang Tercantang': 'Apply to selected categories',
-        'Pengaturan Minimal, Max & Normal Stock per Jenis Barang': 'Minimum, Maximum & Normal Stock Settings by Category',
-        'Centang jenis barang (Category) yang ingin diatur, tentukan nilai Min/Max/Normal, lalu simpan untuk mengaktifkan status stok.': 'Select categories, set minimum/maximum/normal values, then save to enable stock status.',
-        '1. Pilih Jenis Barang (Sistem Ceklis)': '1. Select Material Categories',
-        'Centang Semua': 'Select All',
-        'Hapus Ceklis': 'Clear Selection',
-        '2. Atur Nilai Minimal, Max & Normal Stock': '2. Set Minimum, Maximum & Normal Stock',
-        'Minimal Stock': 'Minimum Stock',
-        'Batas bawah stok': 'Minimum stock threshold',
-        'Max Stock': 'Maximum Stock',
-        'Kapasitas maks stok': 'Maximum stock capacity',
-        'Normal Stock (Target)': 'Normal Stock (Target)',
-        'Acuan stok normal': 'Normal stock reference',
-        'Reorder / Critical': 'Reorder / Critical',
-        'Opsional (≤ Critical)': 'Optional (≤ Critical)',
-        'Logika Aktif:': 'Active Logic:',
-        'Reset Semua Rule': 'Reset All Rules',
-        'Tersimpan otomatis di browser': 'Automatically saved in browser',
-        'Selesai & Perbarui Dashboard': 'Done & Update Dashboard',
         'Cari kata...': 'Search...',
         'Dashboard Inventory Monitoring Warehouse': 'Inventory Monitoring Dashboard',
         'Connection Status: Connecting...': 'Connection Status: Connecting...',
@@ -1032,7 +955,6 @@ export function initializeDashboard() {
         '; jika': '; if',
         'dengan target referensi': 'with target reference',
         '& batas atas': '& upper limit',
-        'Rule Aktif Tersimpan (': 'Saved Active Rules (',
         'Reason / Keterangan': 'Reason / Details'
       };
 
@@ -1631,101 +1553,6 @@ export function initializeDashboard() {
         renderMaterialDetailsView();
       }
 
-      function recalculateAllRecordStatuses() {
-        state.records = state.records.map(r => ({
-          ...r,
-          status: getRecordStatus(r)
-        }));
-        state.watchlistRecords = getGlobalFilteredRecords()
-          .filter(record => record.status === 'Critical' || record.status === 'Low')
-          .slice(0, 10);
-      }
-
-      function renderStockSettingsModal() {
-        const checklistContainer = document.getElementById('categoryChecklistContainer');
-        const rulesListContainer = document.getElementById('activeRulesList');
-        const rulesCountEl = document.getElementById('activeRulesCount');
-
-        const apiCategories = [...new Set(state.filterOptions.categories || [])].sort();
-        const categoryCountMap = new Map((state.dashboardSummary?.byCategory || [])
-          .map(item => [item.name, item.records]));
-        const ruleKeys = Object.keys(state.stockRules).sort();
-        const allCategories = [...new Set([...apiCategories, ...ruleKeys])].sort();
-
-        rulesCountEl.textContent = String(ruleKeys.length);
-
-        if (allCategories.length === 0) {
-          checklistContainer.innerHTML = `<div class="text-xs text-[#6B7280] col-span-2">Belum ada jenis barang terdeteksi.</div>`;
-        } else {
-          checklistContainer.innerHTML = allCategories.map((cat, idx) => {
-            const hasRule = Boolean(state.stockRules[cat]);
-            const itemCount = categoryCountMap.get(cat) || 0;
-            const ruleBadge = hasRule
-              ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#FEE2E2] text-[#991B1B]">Aktif</span>`
-              : `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#F3F4F6] text-[#6B7280]">Default</span>`;
-            return `
-              <label for="catCheck_${idx}" class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${hasRule ? 'border-[#D62828] bg-[#FEF2F2]/60' : 'border-[#E5E7EB] bg-white'} hover:bg-[#F8F9FA] cursor-pointer transition-colors">
-                <span class="flex items-center gap-2 min-w-0">
-                  <input id="catCheck_${idx}" type="checkbox" value="${escapeHtml(cat)}" ${hasRule ? 'checked' : ''}
-                    class="stock-category-checkbox w-4 h-4 rounded border-[#D1D5DB] text-[#D62828] focus:ring-[#D62828] accent-[#D62828] shrink-0" />
-                  <span class="text-xs font-semibold text-[#1F2937] truncate">${escapeHtml(cat)}</span>
-                  <span class="text-[10px] text-[#6B7280] tabular-nums shrink-0">(${itemCount})</span>
-                </span>
-                ${ruleBadge}
-              </label>
-            `;
-          }).join('');
-        }
-
-        if (ruleKeys.length === 0) {
-          rulesListContainer.innerHTML = `<div class="p-4 text-center text-xs text-[#6B7280]">Belum ada rule jenis barang yang diaktifkan.</div>`;
-        } else {
-          rulesListContainer.innerHTML = ruleKeys.map(cat => {
-            const rule = state.stockRules[cat];
-            const minTxt = rule.minStock !== null && rule.minStock !== undefined ? rule.minStock : '-';
-            const maxTxt = rule.maxStock !== null && rule.maxStock !== undefined ? rule.maxStock : '-';
-            const normTxt = rule.normalStock !== null && rule.normalStock !== undefined ? rule.normalStock : '-';
-            const ropTxt = rule.reorderLevel !== null && rule.reorderLevel !== undefined ? rule.reorderLevel : 'Auto';
-            return `
-              <div class="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-                <div>
-                  <div class="font-bold text-[#1F2937]">${escapeHtml(cat)}</div>
-                  <div class="flex flex-wrap items-center gap-2 mt-1 tabular-nums text-[11px]">
-                    <span class="px-2 py-0.5 rounded bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] font-semibold">Min: ${minTxt}</span>
-                    <span class="px-2 py-0.5 rounded bg-[#F3F4F6] text-[#1F2937] border border-[#E5E7EB] font-semibold">Max: ${maxTxt}</span>
-                    <span class="px-2 py-0.5 rounded bg-[#F8F9FA] text-[#374151] border border-[#D1D5DB] font-semibold">Normal: ${normTxt}</span>
-                    <span class="px-2 py-0.5 rounded bg-white text-[#6B7280] border border-[#E5E7EB]">Critical &le; ${ropTxt}</span>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <button type="button" data-load-rule="${escapeHtml(cat)}"
-                    class="load-rule-btn px-2.5 py-1 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[11px] font-semibold text-[#374151]">
-                    Edit
-                  </button>
-                  <button type="button" data-delete-rule="${escapeHtml(cat)}"
-                    class="delete-rule-btn px-2.5 py-1 rounded-lg border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[11px] font-semibold text-[#991B1B]">
-                    Hapus
-                  </button>
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
-      }
-
-      function openStockSettingsModal() {
-        renderStockSettingsModal();
-        const modal = document.getElementById('stockSettingsModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-
-      function closeStockSettingsModal() {
-        const modal = document.getElementById('stockSettingsModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-
       function updateScopeTags() {
         const pLabel = state.plantFilter === 'ALL'
           ? 'All Plants'
@@ -1934,8 +1761,8 @@ export function initializeDashboard() {
               <td class="py-2.5 px-4 font-bold text-[#1F2937] tabular-nums whitespace-nowrap">${escapeHtml(item.materialCode)}</td>
               <td class="py-2.5 px-4 text-[#374151]">${escapeHtml(item.materialName)}</td>
               <td class="py-2.5 px-4 text-right font-extrabold text-[#D62828] tabular-nums">${item.currentStock.toLocaleString()}</td>
-              <td class="py-2.5 px-4 text-right text-[#6B7280] tabular-nums">${getEffectiveThresholds(item, state.stockRules).reorderLevel ?? '-'}</td>
-              <td class="py-2.5 px-4 text-right text-[#6B7280] tabular-nums">${getEffectiveThresholds(item, state.stockRules).minStock ?? '-'}</td>
+              <td class="py-2.5 px-4 text-right text-[#6B7280] tabular-nums">${getEffectiveThresholds(item).reorderLevel ?? '-'}</td>
+              <td class="py-2.5 px-4 text-right text-[#6B7280] tabular-nums">${getEffectiveThresholds(item).minStock ?? '-'}</td>
               <td class="py-2.5 px-4 text-right text-[#6B7280] tabular-nums">${item.leadTimeDays}d</td>
               <td class="py-2.5 px-4 whitespace-nowrap">${getStatusBadgeHTML(item.status)}</td>
             </tr>
@@ -2331,7 +2158,7 @@ export function initializeDashboard() {
 
         const grid = document.getElementById('detailLocationsGrid');
         grid.innerHTML = matchingRecords.map(rec => {
-          const eff = getEffectiveThresholds(rec, state.stockRules);
+          const eff = getEffectiveThresholds(rec);
           const maxRef = eff.maxStock || Math.max(rec.currentStock * 2, 100);
           const pct = Math.min(100, Math.round((rec.currentStock / maxRef) * 100));
           const barColor = rec.status === 'Critical' ? 'bg-[#DC2626]' : rec.status === 'Low' ? 'bg-[#F59E0B]' : rec.status === 'Normal' ? 'bg-[#22C55E]' : 'bg-[#94A3B8]';
@@ -2784,114 +2611,6 @@ export function initializeDashboard() {
           closeModal();
         });
 
-        document.getElementById('openSettingsModalBtn').addEventListener('click', openStockSettingsModal);
-        document.getElementById('closeSettingsModalBtn').addEventListener('click', closeStockSettingsModal);
-        document.getElementById('closeSettingsFooterBtn').addEventListener('click', () => {
-          closeStockSettingsModal();
-          if (state.isConnected) renderAllViews();
-        });
-        document.getElementById('stockSettingsModal').addEventListener('click', e => {
-          if (e.target.id === 'stockSettingsModal') closeStockSettingsModal();
-        });
-
-        document.getElementById('selectAllCategoriesBtn').addEventListener('click', () => {
-          document.querySelectorAll('.stock-category-checkbox').forEach(cb => { cb.checked = true; });
-        });
-
-        document.getElementById('clearAllCategoriesBtn').addEventListener('click', () => {
-          document.querySelectorAll('.stock-category-checkbox').forEach(cb => { cb.checked = false; });
-        });
-
-        document.getElementById('applyCheckedRuleBtn').addEventListener('click', () => {
-          const checkedBoxes = [...document.querySelectorAll('.stock-category-checkbox:checked')];
-          if (checkedBoxes.length === 0) {
-            showToast('Centang minimal satu jenis barang terlebih dahulu.');
-            return;
-          }
-
-          const minValRaw = document.getElementById('cfgMinStockInput').value.trim();
-          const maxValRaw = document.getElementById('cfgMaxStockInput').value.trim();
-          const normValRaw = document.getElementById('cfgNormalStockInput').value.trim();
-
-          if (minValRaw === '' && maxValRaw === '' && normValRaw === '' && ropValRaw === '') {
-            showToast('Isi minimal salah satu nilai Minimal Stock, Max Stock, atau Normal Stock.');
-            return;
-          }
-
-          const minStock = minValRaw !== '' ? Number(minValRaw) : null;
-          const maxStock = maxValRaw !== '' ? Number(maxValRaw) : null;
-          const normalStock = normValRaw !== '' ? Number(normValRaw) : null;
-          const reorderLevel = ropValRaw !== '' ? Number(ropValRaw) : (minStock !== null ? Math.floor(minStock * 0.5) : null);
-
-          if ((minStock !== null && Number.isNaN(minStock)) ||
-              (maxStock !== null && Number.isNaN(maxStock)) ||
-              (normalStock !== null && Number.isNaN(normalStock)) ||
-              (reorderLevel !== null && Number.isNaN(reorderLevel))) {
-            showToast('Pastikan nilai stok berupa angka yang valid.');
-            return;
-          }
-
-          if (minStock !== null && maxStock !== null && minStock > maxStock) {
-            showToast('Minimal Stock tidak boleh lebih besar dari Max Stock.');
-            return;
-          }
-
-          checkedBoxes.forEach(cb => {
-            const catName = cb.value;
-            const prev = state.stockRules[catName] || {};
-            state.stockRules[catName] = {
-              minStock: minStock !== null ? minStock : (prev.minStock ?? null),
-              maxStock: maxStock !== null ? maxStock : (prev.maxStock ?? null),
-              normalStock: normalStock !== null ? normalStock : (prev.normalStock ?? null),
-              reorderLevel: reorderLevel !== null ? reorderLevel : (prev.reorderLevel ?? null)
-            };
-          });
-
-          saveStockRulesToStorage(state.stockRules);
-          recalculateAllRecordStatuses();
-          renderStockSettingsModal();
-          if (state.isConnected) renderAllViews();
-          showToast(`Rule stok diterapkan ke ${checkedBoxes.length} jenis barang.`);
-        });
-
-        document.getElementById('resetAllRulesBtn').addEventListener('click', () => {
-          state.stockRules = {};
-          saveStockRulesToStorage(state.stockRules);
-          recalculateAllRecordStatuses();
-          renderStockSettingsModal();
-          if (state.isConnected) renderAllViews();
-          showToast('Semua rule jenis barang telah direset.');
-        });
-
-        document.getElementById('activeRulesList').addEventListener('click', e => {
-          const editBtn = e.target.closest('.load-rule-btn');
-          if (editBtn) {
-            const cat = editBtn.getAttribute('data-load-rule');
-            const rule = state.stockRules[cat];
-            if (rule) {
-              document.getElementById('cfgMinStockInput').value = rule.minStock ?? '';
-              document.getElementById('cfgMaxStockInput').value = rule.maxStock ?? '';
-              document.getElementById('cfgNormalStockInput').value = rule.normalStock ?? '';
-              document.querySelectorAll('.stock-category-checkbox').forEach(cb => {
-                cb.checked = (cb.value === cat);
-              });
-              showToast(`Memuat pengaturan "${cat}" ke form.`);
-            }
-            return;
-          }
-
-          const delBtn = e.target.closest('.delete-rule-btn');
-          if (delBtn) {
-            const cat = delBtn.getAttribute('data-delete-rule');
-            delete state.stockRules[cat];
-            saveStockRulesToStorage(state.stockRules);
-            recalculateAllRecordStatuses();
-            renderStockSettingsModal();
-            if (state.isConnected) renderAllViews();
-            showToast(`Rule "${cat}" dihapus.`);
-          }
-        });
-
         document.getElementById('exportFilteredBtn').addEventListener('click', () => {
           exportToExcel('FILTERED');
         });
@@ -2899,7 +2618,6 @@ export function initializeDashboard() {
         initializeInventorySummaryModal({
           getScopedRecords: getGlobalFilteredRecords,
           getAllRecords: () => state.records,
-          getEffectiveThresholds: record => getEffectiveThresholds(record, state.stockRules),
           getPlantLabel: code => state.plantOptionsMap.get(code) || code,
           getStorageLabel: code => state.warehouseOptionsMap.get(code) || code
         });

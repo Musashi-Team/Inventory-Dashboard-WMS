@@ -6,7 +6,6 @@
     body.dark-mode #topAppHeader,
     body.dark-mode #sidebarDrawer,
     body.dark-mode #headerControlsPanel,
-    body.dark-mode #stockSettingsModal > div,
     body.dark-mode #exportModal > div,
     body.dark-mode #addPrModal > div,
     body.dark-mode #addPlanModal > div,
@@ -248,7 +247,6 @@
     #openNotificationsBtn,
     #themeToggleBtn,
     #closeMobileMenuBtn,
-    #closeSettingsModalBtn,
     #closeExportModalBtn,
     #closeInventorySummaryModalBtn,
     #manualSyncBtn,
@@ -604,7 +602,6 @@ thead th.sticky-col-right {
     }
 
     @media (max-width: 1439.98px) {
-      #openSettingsModalBtn,
       #openExportModalBtn {
         width: 38px;
         height: 38px;
@@ -1307,32 +1304,6 @@ thead th.sticky-col-right {
       }
     }
 
-    .stock-settings-body {
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    @media (min-width: 900px) {
-      .stock-settings-dialog {
-        width: min(95vw, 72rem);
-        max-width: 72rem;
-      }
-
-      .stock-settings-body {
-        display: grid;
-        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-        gap: 1.25rem;
-        align-items: start;
-      }
-
-      .stock-settings-rules-panel {
-        height: 100%;
-      }
-
-      #activeRulesList {
-        max-height: 55vh;
-        overflow-y: auto;
       }
     }
   
