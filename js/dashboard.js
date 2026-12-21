@@ -945,7 +945,7 @@ export function initializeDashboard() {
         'Switch language to Indonesian': 'Ganti bahasa ke Indonesia',
         'Target Achievement & Demo Data Status': 'Pencapaian Target & Status Data Demo',
         'Target Lead Time': 'Target Lead Time',
-        'Target Lead Time uses a material-specific configured value or the existing material lead-time default, falling back to 14 days. Completed history uses valid GR quantity only. If PR date is unavailable, the demo PO order date is explicitly shown as a proxy.': 'Target Lead Time menggunakan nilai konfigurasi khusus material atau nilai default lead time material yang tersedia, dengan nilai cadangan 14 hari. Riwayat yang selesai hanya menggunakan kuantitas GR yang valid. Jika tanggal PR tidak tersedia, tanggal pemesanan PO demo ditampilkan sebagai pengganti.',
+        'Targets are shown only when historical actuals or an explicit configuration provide them. Completed Lead Time starts at the employee PR date and ends only when net valid GR quantity completes the requested quantity. Missing SAP dates are reported as unavailable; no PO date or 14-day assumption is used.': 'Target hanya ditampilkan apabila riwayat aktual atau konfigurasi eksplisit tersedia. Lead Time yang selesai dimulai dari tanggal PR karyawan dan berakhir hanya ketika kuantitas GR bersih yang valid memenuhi kuantitas permintaan. Tanggal SAP yang tidak tersedia dilaporkan sebagai tidak tersedia; tidak ada asumsi tanggal PO atau 14 hari.',
         'Target, actual, median, estimate, and history confidence': 'Target, aktual, median, perkiraan, dan tingkat keyakinan riwayat',
         'Toggle dark mode': 'Beralih ke mode gelap',
         'Toggle dashboard controls': 'Buka atau tutup filter dashboard',

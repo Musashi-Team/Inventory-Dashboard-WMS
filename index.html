@@ -759,6 +759,50 @@
                 </div>
                 <span id="leadTimeChartDetail" class="text-[#6B7280]">Select a point to inspect purchase items.</span>
               </div>
+              <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 pt-1">
+                <div class="rounded-xl border border-[#E5E7EB] p-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <h4 class="text-sm font-bold text-[#1F2937]">Lead Time Distribution</h4>
+                      <p class="text-[11px] text-[#6B7280]">Actual completed procurement cycles by exact duration</p>
+                    </div>
+                  </div>
+                  <div class="relative h-[220px] mt-2">
+                    <canvas id="leadTimeDistributionChart"></canvas>
+                  </div>
+                  <div id="leadTimeDistributionDetail" class="mt-2 text-[11px] text-[#6B7280]">Select a duration bar to inspect transactions.</div>
+                </div>
+                <div class="rounded-xl border border-[#E5E7EB] p-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <h4 class="text-sm font-bold text-[#1F2937]">Year-over-Year Lead Time</h4>
+                      <p class="text-[11px] text-[#6B7280]">Equal periods using completed actual transactions</p>
+                    </div>
+                  </div>
+                  <div id="leadTimeYoYSummary" class="mt-3 grid grid-cols-2 gap-2"></div>
+                  <div class="relative h-[140px] mt-2">
+                    <canvas id="leadTimeYoYChart"></canvas>
+                  </div>
+                </div>
+              </div>
+              <div class="rounded-xl border border-[#E5E7EB] overflow-hidden">
+                <div class="px-3 py-2 border-b border-[#E5E7EB]">
+                  <h4 class="text-sm font-bold text-[#1F2937]">Distribution Transaction Detail</h4>
+                  <p class="text-[11px] text-[#6B7280]">Material-level SAP procurement trace</p>
+                </div>
+                <div class="lead-time-table-scroll table-scroll-wrapper max-h-64 overflow-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-[#F8F9FA] text-[10px] uppercase text-[#6B7280]">
+                      <tr>
+                        <th class="px-3 py-2">Duration</th><th class="px-3 py-2">Material</th><th class="px-3 py-2">PR Employee</th><th class="px-3 py-2">PR Portal</th><th class="px-3 py-2">PO</th><th class="px-3 py-2">Plant</th><th class="px-3 py-2">GR Qty</th><th class="px-3 py-2">Complete GR</th>
+                      </tr>
+                    </thead>
+                    <tbody id="leadTimeDistributionDetailBody" class="divide-y divide-[#E5E7EB]">
+                      <tr><td colspan="8" class="px-3 py-6 text-center text-[#6B7280]">Select a distribution bar.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
 
             <div class="lead-time-bottom-grid grid grid-cols-1 xl:grid-cols-3 gap-4">
@@ -815,7 +859,7 @@
                 </div>
                 <span class="rounded-md border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1 text-[11px] font-semibold text-[#991B1B]">Demo / Local Data</span>
               </div>
-              <p class="mt-3 text-[11px] leading-5 text-[#6B7280]">Target Lead Time uses a material-specific configured value or the existing material lead-time default, falling back to 14 days. Completed history uses valid GR quantity only. If PR date is unavailable, the demo PO order date is explicitly shown as a proxy.</p>
+              <p class="mt-3 text-[11px] leading-5 text-[#6B7280]">Targets are shown only when historical actuals or an explicit configuration provide them. Completed Lead Time starts at the employee PR date and ends only when net valid GR quantity completes the requested quantity. Missing SAP dates are reported as unavailable; no PO date or 14-day assumption is used.</p>
             </div>
 
             <div class="rounded-xl border border-[#E5E7EB] overflow-hidden">

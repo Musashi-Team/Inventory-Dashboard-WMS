@@ -96,7 +96,7 @@ const CARD_DETAILS = {
       ['Material Description', record => record.materialName],
       ['Plant', record => record.plantCode],
       ['Supplier', (record, thresholds, leadTime) => leadTime.supplier],
-      ['Purchase Request Date', (record, thresholds, leadTime) => leadTime.purchaseOrderDate],
+      ['Employee PR Date', (record, thresholds, leadTime) => leadTime.purchaseOrderDate],
       ['Goods Receipt Date', (record, thresholds, leadTime) => leadTime.goodsReceiptDate],
       ['Actual Lead Time (Days)', (record, thresholds, leadTime) => leadTime.actualLeadTime]
     ]
@@ -197,9 +197,27 @@ function buildLeadTimeLookup(data) {
     );
     const latest = completed[0];
     const latestOrder = latest?.order || orders[0];
-    const purchaseOrderDate = latestOrder?.orderDate || 'N/A';
-    const goodsReceiptDate = latest?.receipt?.postingDate || 'N/A';
-    const actualLeadTime = dateDifferenceDays(purchaseOrderDate, goodsReceiptDate);
+    const employeePurchaseRequisitionDate = latestOrder?.employeePurchaseRequisitionDate ||
+      latestOrder?.purchaseRequisitionDate || 'N/A';
+    let accumulated = 0;
+    let goodsReceiptDate = 'N/A';
+    if (latestOrder) {
+      const validReceipts = (receiptsByOrder.get(latestOrder.purchaseOrder) || [])
+        .filter(receipt => receipt.movementType === '101' && !receipt.isReversal &&
+          !receipt.reversedBy && !receipt.reversalOf)
+        .sort((a, b) => String(a.postingDate || '').localeCompare(String(b.postingDate || '')));
+      for (const receipt of validReceipts) {
+        accumulated += Math.abs(Number(receipt.qtyInUnit || receipt.quantity || 0));
+        if (Number(latestOrder.orderedQuantity || 0) > 0 &&
+          accumulated >= Number(latestOrder.orderedQuantity)) {
+          goodsReceiptDate = receipt.postingDate || 'N/A';
+          break;
+        }
+      }
+    }
+    const actualLeadTime = employeePurchaseRequisitionDate !== 'N/A'
+      ? dateDifferenceDays(employeePurchaseRequisitionDate, goodsReceiptDate)
+      : 'N/A';
     return {
       supplier: latestOrder?.supplier || latest?.receipt?.supplier || 'N/A',
       purchaseOrderDate,

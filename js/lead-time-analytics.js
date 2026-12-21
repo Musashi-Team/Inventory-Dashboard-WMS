@@ -2,7 +2,6 @@ import { getSapDemoData } from './api.js?v=warehouse-maintenance-1';
 
 const PR_KEY = 'inventory_demo_purchase_requisitions_v1';
 const PR_TARGET_KEY = 'inventory_demo_lead_time_targets_v1';
-const DEFAULT_TARGET_DAYS = 14;
 
 const state = {
   data: null,
@@ -11,7 +10,10 @@ const state = {
   zoom: 1,
   runningSearch: '',
   leadChart: null,
-  matrixChart: null
+  matrixChart: null,
+  distributionChart: null,
+  yoyChart: null,
+  distributionSelection: null
 };
 
 function escapeHtml(value) {
@@ -80,9 +82,11 @@ function getTargetLeadTime(material, data) {
   const overrides = getTargetOverrides();
   const overridden = Number(overrides[material]);
   if (Number.isFinite(overridden) && overridden > 0) return overridden;
-  const row = (data.mb52Snapshot || []).find(item => item.Material === material);
-  const existing = Number(row?.leadTimeDays);
-  return existing > 0 ? existing : DEFAULT_TARGET_DAYS;
+  const history = (calculateProcurementFromActualCache || data.__procurementActualCache || [])
+    .filter(row => row.material === material)
+    .map(row => row.leadTime)
+    .filter(value => Number.isFinite(value));
+  return history.length ? Math.round(median(history)) : null;
 }
 
 function calculateProcurement(data) {
@@ -113,16 +117,33 @@ function calculateProcurement(data) {
     }
 
     if (finalReceiptDate && ordered > 0) {
+      const procurementStartDate = order.employeePurchaseRequisitionDate ||
+        order.purchaseRequisitionDate || '';
+      if (!procurementStartDate) {
+        // A complete GR cannot establish Lead Time until the employee PR date is available.
+        return;
+      }
       actual.push({
         ...order,
         poItem: '0001',
-        prNumber: order.purchaseRequisition || '',
+        prNumber: order.employeePurchaseRequisition || order.purchaseRequisition || '',
         prItem: order.purchaseRequisitionItem || '',
-        procurementStartDate: order.purchaseRequisitionDate || order.orderDate,
-        startDateSource: order.purchaseRequisitionDate ? 'Purchase Requisition' : 'PO Order Date (Demo proxy)',
+        portalPrNumber: order.portalPurchaseRequisition || '',
+        portalPrDate: order.portalPurchaseRequisitionDate || '',
+        lpsNumber: order.lpsNumber || '',
+        lpsDate: order.lpsDate || '',
+        lpsStatus: order.lpsStatus || '',
+        ringiNumber: order.ringiNumber || '',
+        ringiDate: order.ringiDate || '',
+        ringiStatus: order.ringiStatus || '',
+        procurementStartDate,
+        startDateSource: procurementStartDate ? 'Employee PR Date (SAP)' : 'Not available',
         finalReceiptDate,
-        leadTime: diffDays(order.purchaseRequisitionDate || order.orderDate, finalReceiptDate),
-        validReceived: accumulated
+        leadTime: procurementStartDate ? diffDays(procurementStartDate, finalReceiptDate) : null,
+        validReceived: accumulated,
+        firstReceiptDate: receipts[0]?.postingDate || '',
+        grStatus: accumulated >= ordered ? 'Complete' : 'Partial',
+        requisitionerPath: order.requisitionerPath === true
       });
       return;
     }
@@ -140,16 +161,20 @@ function calculateProcurement(data) {
       else if (remaining <= 7) status = 'Approaching Due';
     }
     if (accumulated > 0) status = status === 'Overdue' ? 'Overdue' : 'Partially Received';
+    const procurementStartDate = order.employeePurchaseRequisitionDate ||
+      order.purchaseRequisitionDate || '';
     running.push({
       ...order,
       poItem: '0001',
-      prNumber: order.purchaseRequisition || '',
+      prNumber: order.employeePurchaseRequisition || order.purchaseRequisition || '',
       prItem: order.purchaseRequisitionItem || '',
-      procurementStartDate: order.purchaseRequisitionDate || order.orderDate,
-      startDateSource: order.purchaseRequisitionDate ? 'Purchase Requisition' : 'PO Order Date (Demo proxy)',
+      portalPrNumber: order.portalPurchaseRequisition || '',
+      portalPrDate: order.portalPurchaseRequisitionDate || '',
+      procurementStartDate,
+      startDateSource: procurementStartDate ? 'Employee PR Date (SAP)' : 'Not available',
       outstandingQuantity: outstanding,
       receivedQuantity: accumulated,
-      runningLeadTime: diffDays(order.purchaseRequisitionDate || order.orderDate, asOf),
+      runningLeadTime: procurementStartDate ? diffDays(procurementStartDate, asOf) : null,
       estimatedLeadTime: getEstimatedLeadTime(order.material, data),
       targetLeadTime: getTargetLeadTime(order.material, data),
       status,
@@ -192,8 +217,9 @@ function getEstimatedLeadTime(material, data) {
     ? calculateProcurementFromActualCache
     : (data.__procurementActualCache || []))
     .filter(row => row.material === material)
-    .map(row => row.leadTime);
-  if (!rows.length) return getTargetLeadTime(material, data);
+    .map(row => row.leadTime)
+    .filter(value => Number.isFinite(value));
+  if (!rows.length) return null;
   const recent = rows.slice(-5);
   return Math.round(median(recent));
 }
@@ -299,8 +325,10 @@ function buildTrend(actual) {
   });
   return [...buckets.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([period, values]) => {
     const actualLead = average(values.map(row => row.leadTime));
-    const estimatedLead = average(values.map(row => getEstimatedLeadTime(row.material, state.data)));
-    const targetLead = average(values.map(row => getTargetLeadTime(row.material, state.data)));
+    const estimatedValues = values.map(row => getEstimatedLeadTime(row.material, state.data)).filter(value => Number.isFinite(value));
+    const targetValues = values.map(row => getTargetLeadTime(row.material, state.data)).filter(value => Number.isFinite(value));
+    const estimatedLead = estimatedValues.length ? average(estimatedValues) : null;
+    const targetLead = targetValues.length ? average(targetValues) : null;
     return { period, actualLead, estimatedLead, targetLead, count: values.length };
   });
 }
@@ -329,8 +357,8 @@ function renderChart(filtered) {
       labels: trend.map(row => row.period),
       datasets: [
         { label: isIndonesian ? 'Lead Time Aktual' : 'Actual Lead Time', data: trend.map(row => Number(row.actualLead.toFixed(1))), borderColor: '#D62828', backgroundColor: area ? 'rgba(214,40,40,0.12)' : 'transparent', fill: area, tension: 0.25, pointRadius: 3 },
-        { label: isIndonesian ? 'Lead Time Perkiraan' : 'Estimated Lead Time', data: trend.map(row => Number(row.estimatedLead.toFixed(1))), borderColor: '#2563EB', backgroundColor: 'transparent', borderDash: [5, 4], tension: 0.25, pointRadius: 2 },
-        { label: 'Target Lead Time', data: trend.map(row => Number(row.targetLead.toFixed(1))), borderColor: '#166534', backgroundColor: 'transparent', borderDash: [2, 3], tension: 0, pointRadius: 2 }
+        { label: isIndonesian ? 'Lead Time Perkiraan' : 'Estimated Lead Time', data: trend.map(row => row.estimatedLead === null ? null : Number(row.estimatedLead.toFixed(1))), borderColor: '#2563EB', backgroundColor: 'transparent', borderDash: [5, 4], tension: 0.25, pointRadius: 2 },
+        { label: 'Historical Median Target', data: trend.map(row => row.targetLead === null ? null : Number(row.targetLead.toFixed(1))), borderColor: '#166534', backgroundColor: 'transparent', borderDash: [2, 3], tension: 0, pointRadius: 2 }
       ]
     },
     options: {
@@ -346,6 +374,122 @@ function renderChart(filtered) {
   state.leadChart = new Chart(canvas.getContext('2d'), config);
 }
 
+function renderDistribution(actual) {
+  const map = new Map();
+  actual.forEach(row => {
+    const days = Number(row.leadTime);
+    if (!Number.isFinite(days)) return;
+    const list = map.get(days) || [];
+    list.push(row);
+    map.set(days, list);
+  });
+  const entries = [...map.entries()].sort(([a], [b]) => a - b);
+  const canvas = document.getElementById('leadTimeDistributionChart');
+  if (state.distributionChart) state.distributionChart.destroy();
+  if (!entries.length) {
+    document.getElementById('leadTimeDistributionDetail').textContent = 'No completed material transactions in the current filters.';
+    return;
+  }
+  const colors = getThemeColors();
+  state.distributionChart = new Chart(canvas.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: entries.map(([days]) => `${days}d`),
+      datasets: [{
+        label: 'Completed material transactions',
+        data: entries.map(([, rows]) => rows.length),
+        backgroundColor: '#D62828',
+        borderRadius: 3,
+        maxBarThickness: 28
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      scales: {
+        x: { ticks: { color: colors.muted }, grid: { display: false } },
+        y: { beginAtZero: true, ticks: { precision: 0, color: colors.muted }, grid: { color: colors.grid } }
+      },
+      plugins: { legend: { display: false } },
+      onClick: (_event, elements) => {
+        if (!elements.length) return;
+        const [days, rows] = entries[elements[0].index];
+        state.distributionSelection = days;
+        document.getElementById('leadTimeDistributionDetail').textContent =
+          `${rows.length} material transaction${rows.length === 1 ? '' : 's'} with an actual lead time of ${days} days.`;
+        document.getElementById('leadTimeDistributionDetailBody').innerHTML = rows.map(row => `
+          <tr class="hover:bg-[#F8F9FA]">
+            <td class="px-3 py-2 font-bold tabular-nums">${days}d</td>
+            <td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.material)}<span class="block font-normal text-[#6B7280]">${escapeHtml(row.materialDescription || 'Not available')}</span></td>
+            <td class="px-3 py-2">${escapeHtml(row.prNumber || 'Not available')}<span class="block text-[10px] text-[#6B7280]">${escapeHtml(row.procurementStartDate || 'Date not available')}</span></td>
+            <td class="px-3 py-2">${escapeHtml(row.portalPrNumber || 'Not available')}<span class="block text-[10px] text-[#6B7280]">${escapeHtml(row.portalPrDate || 'Date not available')}</span></td>
+            <td class="px-3 py-2">${escapeHtml(row.purchaseOrder || 'Not available')}<span class="block text-[10px] text-[#6B7280]">${escapeHtml(row.supplier || 'Supplier not available')}</span></td>
+            <td class="px-3 py-2">${escapeHtml(row.plant || 'Not available')}</td>
+            <td class="px-3 py-2 text-right tabular-nums">${escapeHtml(row.validReceived ?? 'Not available')}</td>
+            <td class="px-3 py-2">${escapeHtml(row.firstReceiptDate || 'Not available')}<span class="block text-[10px] text-[#6B7280]">${escapeHtml(row.grStatus || 'Status not available')}</span></td>
+          </tr>`).join('');
+      }
+    }
+  });
+}
+
+function renderYoY(actual) {
+  const asOf = dateOnly(state.data.asOfDate) || new Date();
+  const currentYear = asOf.getFullYear();
+  const priorYear = currentYear - 1;
+  const currentCutoffMonth = asOf.getMonth();
+  const currentRows = actual.filter(row => {
+    const date = dateOnly(row.finalReceiptDate);
+    return date && date.getFullYear() === currentYear && date.getMonth() <= currentCutoffMonth;
+  });
+  const priorRows = actual.filter(row => {
+    const date = dateOnly(row.finalReceiptDate);
+    return date && date.getFullYear() === priorYear && date.getMonth() <= currentCutoffMonth;
+  });
+  const currentValues = currentRows.map(row => row.leadTime).filter(Number.isFinite);
+  const priorValues = priorRows.map(row => row.leadTime).filter(Number.isFinite);
+  const currentAvg = currentValues.length ? average(currentValues) : null;
+  const priorAvg = priorValues.length ? average(priorValues) : null;
+  const change = currentAvg !== null && priorAvg !== null ? currentAvg - priorAvg : null;
+  const changeLabel = change === null ? 'No equal-period comparison'
+    : change < 0 ? `Faster by ${Math.abs(change).toFixed(1)} days`
+      : change > 0 ? `Slower by ${change.toFixed(1)} days`
+        : 'No average change';
+
+  document.getElementById('leadTimeYoYSummary').innerHTML = [
+    [`${priorYear} average`, priorAvg === null ? 'N/A' : `${priorAvg.toFixed(1)}d`],
+    [`${currentYear} average`, currentAvg === null ? 'N/A' : `${currentAvg.toFixed(1)}d`],
+    [`${priorYear} median`, priorValues.length ? `${median(priorValues).toFixed(1)}d` : 'N/A'],
+    [`${currentYear} median`, currentValues.length ? `${median(currentValues).toFixed(1)}d` : 'N/A'],
+    [`${priorYear} completed`, priorRows.length.toLocaleString()],
+    ['Change', changeLabel]
+  ].map(([label, value]) => `<div class="rounded-lg bg-[#F8F9FA] p-2"><div class="text-[9px] uppercase font-bold text-[#6B7280]">${escapeHtml(label)}</div><div class="mt-1 text-sm font-extrabold text-[#1F2937]">${escapeHtml(value)}</div></div>`).join('');
+
+  const canvas = document.getElementById('leadTimeYoYChart');
+  if (state.yoyChart) state.yoyChart.destroy();
+  state.yoyChart = new Chart(canvas.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: [`${priorYear}`, `${currentYear}`],
+      datasets: [{
+        label: 'Average Lead Time',
+        data: [priorAvg, currentAvg],
+        backgroundColor: ['#9CA3AF', '#D62828'],
+        borderRadius: 3,
+        maxBarThickness: 44
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      scales: { y: { beginAtZero: true, ticks: { callback: value => `${value}d` } }, x: { grid: { display: false } } },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
 function renderRunningRows(running) {
   const query = state.runningSearch.toLowerCase();
   const rows = running
@@ -359,14 +503,19 @@ function renderRunningRows(running) {
             ? 'bg-[#FEF3C7] text-[#92400E]'
             : 'bg-[#F3F4F6] text-[#374151]';
         const estimatedDate = dateOnly(row.procurementStartDate);
-        if (estimatedDate) estimatedDate.setDate(estimatedDate.getDate() + Number(row.estimatedLeadTime || row.targetLeadTime || DEFAULT_TARGET_DAYS));
-        const estimatedText = estimatedDate ? estimatedDate.toISOString().slice(0, 10) : '-';
+        const estimate = Number(row.estimatedLeadTime);
+        if (estimatedDate && Number.isFinite(estimate) && estimate > 0) {
+          estimatedDate.setDate(estimatedDate.getDate() + estimate);
+        }
+        const estimatedText = estimatedDate && Number.isFinite(estimate) && estimate > 0
+          ? estimatedDate.toISOString().slice(0, 10)
+          : 'Not available';
         return `<tr class="hover:bg-[#F8F9FA]">
           <td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.prNumber || '-')}<span class="block font-normal text-[#6B7280]">${escapeHtml(row.prItem || '')}</span></td>
           <td class="px-3 py-2"><span class="font-bold">${escapeHtml(row.material)}</span><span class="block text-[#6B7280]">${escapeHtml(row.materialDescription)}</span></td>
           <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(row.procurementStartDate)}<span class="block text-[10px] text-[#6B7280]">${escapeHtml(row.startDateSource)}</span></td>
-          <td class="px-3 py-2 text-right font-bold tabular-nums">${row.runningLeadTime}</td>
-          <td class="px-3 py-2 text-right tabular-nums">${row.estimatedLeadTime}</td>
+          <td class="px-3 py-2 text-right font-bold tabular-nums">${row.runningLeadTime ?? 'N/A'}</td>
+          <td class="px-3 py-2 text-right tabular-nums">${row.estimatedLeadTime ?? 'N/A'}</td>
           <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(estimatedText)}</td>
           <td class="px-3 py-2"><span class="inline-flex rounded-full px-2 py-1 text-[10px] font-bold ${statusClass}">${escapeHtml(row.status)}</span></td>
         </tr>`;
@@ -397,7 +546,7 @@ function buildMaterialAnalysis(actual, classifications) {
       median: leadValues.length ? median(leadValues) : null,
       estimated,
       target,
-      longLead: actualAverage !== null ? actualAverage > target : leadValues.length === 0 && target >= 30,
+      longLead: target !== null && actualAverage !== null ? actualAverage > target : false,
       limited: leadValues.length < 3
     });
   });
@@ -423,9 +572,9 @@ function renderMaterialAnalysis(actual, classifications) {
         <td class="px-3 py-2 text-right tabular-nums">${row.average === null ? '-' : `${row.average.toFixed(1)}d`}</td>
         <td class="px-3 py-2 text-right tabular-nums">${row.median === null ? '-' : `${row.median.toFixed(1)}d`}</td>
         <td class="px-3 py-2 text-right tabular-nums">${row.estimated}d</td>
-        <td class="px-3 py-2 text-right tabular-nums">${row.target}d</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.target === null ? 'Not available' : `${row.target}d`}</td>
         <td class="px-3 py-2">${row.longLead ? '<span class="text-[#D62828] font-bold">Long Lead</span>' : '<span class="text-[#166534] font-bold">Normal</span>'}</td>
-        <td class="px-3 py-2 whitespace-nowrap">${row.limited ? 'Limited history' : 'Historical data'}<button type="button" data-target-material="${escapeHtml(row.material)}" data-target-value="${row.target}" class="ml-2 rounded border border-[#D1D5DB] px-1.5 py-0.5 text-[10px]">Set target</button></td>
+        <td class="px-3 py-2 whitespace-nowrap">${row.limited ? 'Limited history' : 'Historical data'}${row.target === null ? '' : `<button type="button" data-target-material="${escapeHtml(row.material)}" data-target-value="${row.target}" class="ml-2 rounded border border-[#D1D5DB] px-1.5 py-0.5 text-[10px]">Set target</button>`}</td>
       </tr>`).join('')
     : '<tr><td colspan="10" class="px-3 py-8 text-center text-[#6B7280]">No material analysis data matches the filters.</td></tr>';
   document.querySelectorAll('[data-target-material]').forEach(button => {
@@ -553,7 +702,7 @@ function renderSuddenUsageAndReplenishment() {
         <td class="px-3 py-2 text-right tabular-nums">${row.inventoryPosition}</td>
         <td class="px-3 py-2 text-right tabular-nums">${row.reorderLevel}</td>
         <td class="px-3 py-2 text-right tabular-nums">${row.maximumStock}</td>
-        <td class="px-3 py-2 text-right tabular-nums">${row.estimated}d / ${row.target}d</td>
+        <td class="px-3 py-2 text-right tabular-nums">${row.estimated == null ? 'N/A' : `${row.estimated}d`} / ${row.target == null ? 'N/A' : `${row.target}d`}</td>
         <td class="px-3 py-2 text-right font-bold tabular-nums">${row.recommended}</td>
         <td class="px-3 py-2">${escapeHtml(row.reason)}</td>
         <td class="px-3 py-2"><button type="button" data-add-pr-material="${escapeHtml(row.material)}" data-add-pr-plant="${escapeHtml(row.plant)}" data-add-pr-quantity="${row.recommended}" class="rounded-lg border border-[#D62828] px-2 py-1 text-[10px] font-bold text-[#991B1B]">Open Add PR</button></td>
@@ -593,19 +742,23 @@ function renderMatrix(classifications) {
 }
 
 function renderKpis(actual, running) {
-  const estimated = running.length
-    ? average(running.map(row => row.estimatedLeadTime))
-    : average(actual.map(row => getEstimatedLeadTime(row.material, state.data)));
-  const achieved = actual.filter(row => row.leadTime <= getTargetLeadTime(row.material, state.data)).length;
-  const achievement = actual.length ? (achieved / actual.length) * 100 : 0;
+  const estimatedValues = running.map(row => row.estimatedLeadTime).filter(value => Number.isFinite(value));
+  const estimated = estimatedValues.length ? average(estimatedValues) : 0;
+  const targetEligible = actual.filter(row => getTargetLeadTime(row.material, state.data) !== null);
+  const achieved = targetEligible.filter(row =>
+    row.leadTime <= getTargetLeadTime(row.material, state.data)).length;
+  const achievement = targetEligible.length ? (achieved / targetEligible.length) * 100 : 0;
   const averageActual = actual.length ? average(actual.map(row => row.leadTime)) : 0;
   const kpis = [
     ['Average Actual', `${averageActual.toFixed(1)} days`],
-    ['Average Estimated', `${estimated.toFixed(1)} days`],
-    ['Completed PR', actual.length.toLocaleString()],
+    ['Average Estimated', estimatedValues.length ? `${estimated.toFixed(1)} days` : 'Not available'],
+    ['Completed Items', actual.length.toLocaleString()],
     ['Running PR', running.length.toLocaleString()],
     ['Target Achievement', `${achievement.toFixed(1)}%`],
-    ['Demo Long Lead', String(new Set(actual.filter(row => row.leadTime > getTargetLeadTime(row.material, state.data)).map(row => row.material)).size)]
+    ['Historical Long Lead', String(new Set(actual.filter(row => {
+      const target = getTargetLeadTime(row.material, state.data);
+      return target !== null && row.leadTime > target;
+    }).map(row => row.material)).size)]
   ];
   document.getElementById('leadTimeKpis').innerHTML = kpis.map(([label, value]) =>
     `<div class="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
@@ -613,7 +766,9 @@ function renderKpis(actual, running) {
       <span class="mt-1 block text-xl font-extrabold text-[#1F2937] tabular-nums">${escapeHtml(value)}</span>
     </div>`).join('');
   document.getElementById('leadTimeTargetAchievement').textContent =
-    actual.length ? `${achieved}/${actual.length} completed procurement cycles met material targets` : 'No completed procurement cycles in the current filters';
+    targetEligible.length
+      ? `${achieved}/${targetEligible.length} completed procurement cycles met historical median targets`
+      : 'No historical median target is available in the current filters';
 }
 
 function populateFilters(data) {
@@ -644,6 +799,8 @@ function renderAll() {
   const filtered = getFilteredProcurement(state.data, actual, running);
   renderKpis(filtered.actual, filtered.running);
   renderChart(filtered);
+  renderDistribution(filtered.actual);
+  renderYoY(filtered.actual);
   renderRunningRows(filtered.running);
   renderMatrix(classifications);
   renderMaterialAnalysis(filtered.actual, classifications);
