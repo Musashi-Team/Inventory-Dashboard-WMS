@@ -3,15 +3,17 @@ const MONTHLY_ROWS_START = 4;
 const MASTER_ROWS_START = 4;
 const WORST_ROWS_START = 4;
 const PROD_COLORS = ['#D62828', '#374151', '#2563EB', '#059669', '#D97706'];
+const BREAKDOWN_THRESHOLDS = Object.freeze({
+  timeMinutes: { high: null, low: null },
+  frequency: { high: null, low: null }
+});
 
 const state = {
   data: null,
   charts: new Map(),
   reliabilityPage: {
-    master: { page: 1, pageSize: 10, sortKey: 'machineId', direction: 'asc' },
-    worst: { page: 1, pageSize: 10, sortKey: 'downTime', direction: 'desc' },
-    callSystemMachine: { page: 1, pageSize: 10, sortKey: 'downTime', direction: 'desc' },
-    callSystemMonthly: { page: 1, pageSize: 10, sortKey: 'month', direction: 'desc' }
+    summary: { page: 1, pageSize: 10, sortKey: 'machineId', direction: 'asc' },
+    worst: { page: 1, pageSize: 10, sortKey: 'downTime', direction: 'desc' }
   }
 };
 
@@ -29,21 +31,16 @@ function numeric(value) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+function clean(value) {
+  return String(value ?? '').trim();
+}
+
 function excelDateToMonth(value) {
   if (typeof value === 'number' && Number.isFinite(value)) {
     return new Date(Date.UTC(1899, 11, 30) + Math.round(value) * 86400000).toISOString().slice(0, 7);
   }
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 7);
-}
-
-function clean(value) {
-  return String(value ?? '').trim();
-}
-
-function cleanMaker(value) {
-  const maker = clean(value);
-  return maker === '0' ? '' : maker;
 }
 
 function readWorkbookRows(sheet, startIndex) {
@@ -82,12 +79,7 @@ export async function fetchMachineReliabilityData() {
       machineName: clean(row[12]),
       location: clean(row[13]),
       line: clean(row[14]),
-      maker: cleanMaker(row[15]),
-      operatingHours: numeric(row[16]),
-      stopPlanningHours: numeric(row[17]),
-      breakdownTimeMinutes: numeric(row[18]),
-      frequency: numeric(row[19]),
-      consumableCostRp: numeric(row[20])
+      maker: clean(row[15]) === '0' ? '' : clean(row[15])
     }));
 
   const worstApril = readWorkbookRows(sheet, WORST_ROWS_START)
@@ -100,7 +92,7 @@ export async function fetchMachineReliabilityData() {
       downTime: numeric(row[26]),
       frequency: numeric(row[27]),
       machineType: clean(row[28]),
-      maker: cleanMaker(row[29])
+      maker: clean(row[29]) === '0' ? '' : clean(row[29])
     }));
 
   return { monthly, machines, worstApril };
@@ -108,32 +100,6 @@ export async function fetchMachineReliabilityData() {
 
 function selectedValue(id) {
   return document.getElementById(id)?.value || 'ALL';
-}
-
-function inMonthRange(month, from, to) {
-  return (!from || month >= from) && (!to || month <= to);
-}
-
-function monthlyRows(prefix) {
-  const from = document.getElementById(`${prefix}FromMonth`).value;
-  const to = document.getElementById(`${prefix}ToMonth`).value;
-  const prod = selectedValue(`${prefix}ProdFilter`);
-  return state.data.monthly.filter(row =>
-    inMonthRange(row.month, from, to) && (prod === 'ALL' || row.prod === prod)
-  );
-}
-
-function machineById() {
-  return new Map(state.data.machines.map(machine => [machine.machineId, machine]));
-}
-
-function tableScope(prefix) {
-  return {
-    prod: selectedValue(`${prefix}ProdFilter`),
-    section: selectedValue(`${prefix}SectionFilter`),
-    location: selectedValue(`${prefix}LocationFilter`),
-    maker: selectedValue(`${prefix}MakerFilter`)
-  };
 }
 
 function fillSelect(id, values, allLabel) {
@@ -149,67 +115,86 @@ function populateFilters() {
   const months = [...new Set(state.data.monthly.map(row => row.month))].sort();
   const minMonth = months[0] || '';
   const maxMonth = months[months.length - 1] || '';
-  ['reliability', 'callSystem'].forEach(prefix => {
-    const from = document.getElementById(`${prefix}FromMonth`);
-    const to = document.getElementById(`${prefix}ToMonth`);
-    from.min = minMonth;
-    from.max = maxMonth;
-    to.min = minMonth;
-    to.max = maxMonth;
-    if (!from.value && minMonth) from.value = minMonth;
-    if (!to.value && maxMonth) to.value = maxMonth;
-    fillSelect(`${prefix}ProdFilter`, state.data.monthly.map(row => row.prod), 'All PROD');
-    fillSelect(`${prefix}SectionFilter`, state.data.worstApril.map(row => row.section), 'All Sections');
-    fillSelect(`${prefix}LocationFilter`, state.data.machines.map(row => row.location), 'All Locations');
-    fillSelect(`${prefix}MakerFilter`, [
-      ...state.data.machines.map(row => row.maker),
-      ...state.data.worstApril.map(row => row.maker)
-    ], 'All Makers');
+  const minYear = minMonth.slice(0, 4);
+  const maxYear = maxMonth.slice(0, 4);
+
+  ['reliabilityFromMonth', 'reliabilityToMonth'].forEach(id => {
+    const input = document.getElementById(id);
+    input.min = minMonth;
+    input.max = maxMonth;
   });
-  fillSelect('machineMasterLineFilter', state.data.machines.map(row => row.line), 'All Lines');
+  if (!document.getElementById('reliabilityFromMonth').value) document.getElementById('reliabilityFromMonth').value = minMonth;
+  if (!document.getElementById('reliabilityToMonth').value) document.getElementById('reliabilityToMonth').value = maxMonth;
+
+  fillSelect('reliabilityProdFilter', state.data.monthly.map(row => row.prod), 'All PROD');
+  fillSelect('reliabilitySectionFilter', state.data.worstApril.map(row => row.section), 'All Sections');
+  fillSelect('reliabilityLocationFilter', state.data.machines.map(row => row.location), 'All Locations');
+  fillSelect('reliabilityMakerFilter', [
+    ...state.data.machines.map(row => row.maker),
+    ...state.data.worstApril.map(row => row.maker)
+  ], 'All Makers');
+
+  ['Summary', 'Worst', 'Loading'].forEach(prefix => {
+    const month = document.getElementById(`reliability${prefix}Month`);
+    const year = document.getElementById(`reliability${prefix}Year`);
+    const from = document.getElementById(`reliability${prefix}From`);
+    const to = document.getElementById(`reliability${prefix}To`);
+    [month, from, to].forEach(input => {
+      input.min = minMonth;
+      input.max = maxMonth;
+    });
+    if (!month.value) month.value = maxMonth;
+    if (!year.value) year.value = maxYear;
+    if (!from.value) from.value = minMonth;
+    if (!to.value) to.value = maxMonth;
+    if (year.min !== minYear) year.min = minYear || '2000';
+    if (year.max !== maxYear) year.max = maxYear || '2100';
+  });
   updateReliabilityDataNotice(minMonth, maxMonth);
 }
 
 function updateReliabilityDataNotice(minMonth, maxMonth) {
   const notice = document.getElementById('reliabilityDataNotice');
   if (!state.data || !notice) return;
-  const language = document.documentElement.lang;
-  if (language === 'id') {
-    notice.textContent =
-      `Sumber: Data_dashboard.xlsx · Callsystem_Reliability · Cakupan agregat bulanan: ${minMonth || '-'} sampai ${maxMonth || '-'}. ` +
-      `${state.data.monthly.length} catatan PROD bulanan, ${state.data.machines.length} mesin master, ${state.data.worstApril.length} baris ringkasan April.`;
-    return;
-  }
   notice.textContent =
-    `Source: Data_dashboard.xlsx · Callsystem_Reliability · Monthly aggregate coverage: ${minMonth || '-'} to ${maxMonth || '-'}. ` +
-    `${state.data.monthly.length} monthly PROD records, ${state.data.machines.length} master machines, ${state.data.worstApril.length} April summary rows.`;
+    `Source: Data_dashboard.xlsx · Callsystem_Reliability. Monthly aggregate coverage: ${minMonth || '-'} to ${maxMonth || '-'}. ` +
+    `${state.data.monthly.length} monthly PROD records, ${state.data.machines.length} machine identity records, ` +
+    `${state.data.worstApril.length} April summary rows. The April source has no year/date field.`;
 }
 
-function filteredMachines(prefix, search = '', includeLineFilter = prefix === 'reliability') {
-  const filters = tableScope(prefix);
-  const line = includeLineFilter ? selectedValue('machineMasterLineFilter') : 'ALL';
-  const query = search.trim().toLocaleLowerCase();
-  return state.data.machines.filter(machine =>
-    (filters.location === 'ALL' || machine.location === filters.location) &&
-    (filters.maker === 'ALL' || machine.maker === filters.maker) &&
-    (line === 'ALL' || machine.line === line) &&
-    (!query || `${machine.machineId} ${machine.machineName}`.toLocaleLowerCase().includes(query))
+function monthlyRows() {
+  const from = document.getElementById('reliabilityFromMonth').value;
+  const to = document.getElementById('reliabilityToMonth').value;
+  const prod = selectedValue('reliabilityProdFilter');
+  return state.data.monthly.filter(row =>
+    (!from || row.month >= from) &&
+    (!to || row.month <= to) &&
+    (prod === 'ALL' || row.prod === prod)
   );
 }
 
-function machineMasterMap() {
-  return machineById();
+function tableScope() {
+  return {
+    prod: selectedValue('reliabilityProdFilter'),
+    section: selectedValue('reliabilitySectionFilter'),
+    location: selectedValue('reliabilityLocationFilter'),
+    maker: selectedValue('reliabilityMakerFilter')
+  };
 }
 
-function filteredWorst(prefix, search = '') {
-  const filters = tableScope(prefix);
-  const machines = machineMasterMap();
+function machineById() {
+  return new Map(state.data.machines.map(machine => [machine.machineId, machine]));
+}
+
+function filteredWorstRows(rows, search = '') {
+  const filters = tableScope();
+  const machines = machineById();
   const query = search.trim().toLocaleLowerCase();
-  return state.data.worstApril.filter(row => {
+  return rows.filter(row => {
     const master = machines.get(row.machineId);
     const maker = master?.maker || row.maker;
     const location = master?.location || '';
-    const searchable = `${row.machineId} ${row.machineType}`.toLocaleLowerCase();
+    const searchable = `${row.machineId} ${master?.machineName || ''} ${row.machineType}`.toLocaleLowerCase();
     return (filters.prod === 'ALL' || row.prod === filters.prod) &&
       (filters.section === 'ALL' || row.section === filters.section) &&
       (filters.location === 'ALL' || location === filters.location) &&
@@ -218,8 +203,55 @@ function filteredWorst(prefix, search = '') {
   });
 }
 
-function filteredMonthlyForCharts() {
-  return monthlyRows('reliability');
+function periodRows(prefix, rows, supportsDate) {
+  const period = selectedValue(`reliability${prefix}Period`);
+  if (period === 'ALL') return rows;
+  if (!supportsDate || period === 'DAILY' || period === 'WEEKLY') return [];
+  if (period === 'MONTHLY') {
+    const month = document.getElementById(`reliability${prefix}Month`).value;
+    return month ? rows.filter(row => row.month === month) : [];
+  }
+  if (period === 'YEARLY') {
+    const year = document.getElementById(`reliability${prefix}Year`).value;
+    return year ? rows.filter(row => row.month.startsWith(year)) : [];
+  }
+  if (period === 'CUSTOM') {
+    const from = document.getElementById(`reliability${prefix}From`).value;
+    const to = document.getElementById(`reliability${prefix}To`).value;
+    return rows.filter(row => (!from || row.month >= from) && (!to || row.month <= to));
+  }
+  return [];
+}
+
+function periodDetail(prefix, supportsDate) {
+  const period = selectedValue(`reliability${prefix}Period`);
+  if (period === 'ALL') {
+    return supportsDate
+      ? 'All available monthly aggregate data.'
+      : 'All available source period: April summary (year unavailable).';
+  }
+  if (period === 'DAILY' || period === 'WEEKLY') {
+    return 'Unavailable: the current source provides monthly aggregates only.';
+  }
+  if (!supportsDate) {
+    return 'Unavailable: the April summary source has no year/date field.';
+  }
+  if (period === 'MONTHLY') return `Monthly: ${document.getElementById(`reliability${prefix}Month`).value || '-'}`;
+  if (period === 'YEARLY') return `Yearly accumulation: ${document.getElementById(`reliability${prefix}Year`).value || '-'}`;
+  if (period === 'CUSTOM') {
+    const from = document.getElementById(`reliability${prefix}From`).value;
+    const to = document.getElementById(`reliability${prefix}To`).value;
+    return `Custom range: ${from || '-'} to ${to || '-'}`;
+  }
+  return '';
+}
+
+function updatePeriodControls(prefix) {
+  const period = selectedValue(`reliability${prefix}Period`);
+  document.getElementById(`reliability${prefix}Month`).classList.toggle('hidden', period !== 'MONTHLY');
+  document.getElementById(`reliability${prefix}Year`).classList.toggle('hidden', period !== 'YEARLY');
+  document.getElementById(`reliability${prefix}From`).classList.toggle('hidden', period !== 'CUSTOM');
+  document.getElementById(`reliability${prefix}To`).classList.toggle('hidden', period !== 'CUSTOM');
 }
 
 function formatNumber(value, maximumFractionDigits = 0) {
@@ -227,16 +259,7 @@ function formatNumber(value, maximumFractionDigits = 0) {
 }
 
 function formatDuration(minutes) {
-  const hours = minutes / 60;
-  return `${formatNumber(hours, 1)} h (${formatNumber(minutes)} min)`;
-}
-
-function formatCurrency(value) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0
-  }).format(value);
+  return `${formatNumber(minutes / 60, 1)} h (${formatNumber(minutes)} min)`;
 }
 
 function sum(rows, key) {
@@ -244,23 +267,16 @@ function sum(rows, key) {
 }
 
 function renderKpis(rows) {
-  const monthlyAvailable = rows.length > 0;
-  const machineRows = filteredMachines('reliability', '', false);
-  const dummyCost = sum(machineRows, 'consumableCostRp');
-  const dummyOperatingHours = sum(machineRows, 'operatingHours');
-  const setText = (id, value) => {
-    const element = document.getElementById(id);
-    if (element) element.textContent = value;
-  };
-
-  setText('reliabilityKpiBreakdowns', monthlyAvailable ? formatNumber(sum(rows, 'frequency')) : '-');
-  setText('reliabilityKpiDowntime', monthlyAvailable ? formatDuration(sum(rows, 'breakdownTimeMinutes')) : '-');
-  setText('reliabilityKpiDowntimeDetail', monthlyAvailable ? 'Source: Breakdown_Time_min' : 'No monthly data for the current filters.');
-  setText('reliabilityKpiOperating', monthlyAvailable ? formatDuration(sum(rows, 'loadingTimeMinutes')) : '-');
-  setText('reliabilityKpiOperatingDetail', monthlyAvailable
-    ? `Monthly Loading_Time_min. Separate master dummy: ${formatNumber(dummyOperatingHours)} h.`
-    : `No monthly data. Separate master dummy: ${formatNumber(dummyOperatingHours)} h.`);
-  setText('reliabilityKpiCost', formatCurrency(dummyCost));
+  const available = rows.length > 0;
+  document.getElementById('reliabilityKpiBreakdowns').textContent = available ? formatNumber(sum(rows, 'frequency')) : '-';
+  document.getElementById('reliabilityKpiDowntime').textContent = available ? formatDuration(sum(rows, 'breakdownTimeMinutes')) : '-';
+  document.getElementById('reliabilityKpiDowntimeDetail').textContent = available
+    ? 'Source: Breakdown_Time_min'
+    : 'No monthly data for the current filters.';
+  document.getElementById('reliabilityKpiOperating').textContent = available ? formatDuration(sum(rows, 'loadingTimeMinutes')) : '-';
+  document.getElementById('reliabilityKpiOperatingDetail').textContent = available
+    ? 'Source: Loading_Time_min'
+    : 'No monthly data for the current filters.';
 }
 
 function disposeCharts() {
@@ -274,18 +290,6 @@ function chartTheme() {
     text: dark ? '#E5E7EB' : '#374151',
     grid: dark ? '#374151' : '#E5E7EB'
   };
-}
-
-function chartLabel(value) {
-  if (document.documentElement.lang !== 'id') return value;
-  const translations = {
-    'Loading time share': 'Porsi waktu loading',
-    'Breakdown time share': 'Porsi waktu breakdown',
-    'Breakdown Time (min)': 'Waktu Breakdown (menit)',
-    'Loading Time (min)': 'Waktu Loading (menit)',
-    'Frequency Breakdown': 'Frekuensi Breakdown'
-  };
-  return translations[value] || value;
 }
 
 function chartBaseOptions() {
@@ -313,12 +317,12 @@ function showChartEmpty(canvasId, emptyId, empty) {
 }
 
 function renderGauge(rows) {
-  const empty = rows.length === 0;
-  showChartEmpty('reliabilityGaugeChart', 'reliabilityGaugeEmpty', empty);
-  if (empty) return;
   const loading = sum(rows, 'loadingTimeMinutes');
   const breakdown = sum(rows, 'breakdownTimeMinutes');
-  const share = loading + breakdown ? loading / (loading + breakdown) * 100 : 0;
+  const valid = rows.length > 0 && loading + breakdown > 0;
+  showChartEmpty('reliabilityGaugeChart', 'reliabilityGaugeEmpty', !valid);
+  if (!valid) return;
+  const share = loading / (loading + breakdown) * 100;
   const dark = document.body.classList.contains('dark-mode');
   const centerLabel = {
     id: 'reliabilityGaugeCenterLabel',
@@ -340,7 +344,7 @@ function renderGauge(rows) {
   const chart = new Chart(document.getElementById('reliabilityGaugeChart').getContext('2d'), {
     type: 'doughnut',
     data: {
-      labels: ['Loading time share', 'Breakdown time share'].map(chartLabel),
+      labels: ['Loading Time Share', 'Breakdown Time Share'],
       datasets: [{
         data: [share, Math.max(0, 100 - share)],
         backgroundColor: ['#D62828', dark ? '#374151' : '#E5E7EB'],
@@ -364,16 +368,43 @@ function renderGauge(rows) {
   state.charts.set('reliabilityGaugeChart', chart);
 }
 
-function renderReliabilityCharts(rows) {
+function renderTimeChart(rows) {
+  const valid = rows.length > 0 && (sum(rows, 'loadingTimeMinutes') + sum(rows, 'breakdownTimeMinutes')) > 0;
+  showChartEmpty('reliabilityTimeChart', 'reliabilityTimeEmpty', !valid);
+  if (!valid) return;
+  const period = selectedValue('reliabilityLoadingPeriod');
+  const label = period === 'ALL'
+    ? 'All available period'
+    : period === 'MONTHLY'
+      ? document.getElementById('reliabilityLoadingMonth').value
+      : period === 'YEARLY'
+        ? document.getElementById('reliabilityLoadingYear').value
+        : period === 'CUSTOM'
+          ? `${document.getElementById('reliabilityLoadingFrom').value} – ${document.getElementById('reliabilityLoadingTo').value}`
+          : period;
+  const chart = new Chart(document.getElementById('reliabilityTimeChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: [label],
+      datasets: [
+        { label: 'Loading Time (min)', data: [sum(rows, 'loadingTimeMinutes')], backgroundColor: '#374151', borderRadius: 3 },
+        { label: 'Breakdown Time (min)', data: [sum(rows, 'breakdownTimeMinutes')], backgroundColor: '#D62828', borderRadius: 3 }
+      ]
+    },
+    options: chartBaseOptions()
+  });
+  state.charts.set('reliabilityTimeChart', chart);
+}
+
+function renderReliabilityCharts(rows, loadingRows) {
   disposeCharts();
-  renderGauge(rows);
+  renderGauge(loadingRows);
+  renderTimeChart(loadingRows);
+
   const empty = rows.length === 0;
-  [
-    ['reliabilityTrendChart', 'reliabilityTrendEmpty'],
-    ['reliabilityDowntimeChart', 'reliabilityDowntimeEmpty'],
-    ['reliabilityTimeChart', 'reliabilityTimeEmpty'],
-    ['reliabilityFrequencyChart', 'reliabilityFrequencyEmpty']
-  ].forEach(([canvasId, emptyId]) => showChartEmpty(canvasId, emptyId, empty));
+  ['reliabilityTrendChart', 'reliabilityDowntimeChart', 'reliabilityFrequencyChart'].forEach(id => {
+    showChartEmpty(id, `${id.replace('Chart', 'Empty')}`, empty);
+  });
   if (empty) return;
 
   const monthKeys = [...new Set(rows.map(row => row.month))].sort();
@@ -413,35 +444,14 @@ function renderReliabilityCharts(rows) {
   const downtimeOptions = chartBaseOptions();
   downtimeOptions.indexAxis = 'y';
   downtimeOptions.plugins.legend = { display: false };
-  downtimeOptions.plugins.tooltip.callbacks = {
-    label: item => `${formatNumber(item.raw)} min`
-  };
+  downtimeOptions.plugins.tooltip.callbacks = { label: item => `${formatNumber(item.raw)} min` };
   state.charts.set('reliabilityDowntimeChart', new Chart(document.getElementById('reliabilityDowntimeChart').getContext('2d'), {
     type: 'bar',
     data: {
       labels: prodTotals.map(row => row.prod),
-      datasets: [{ label: chartLabel('Breakdown Time (min)'), data: prodTotals.map(row => row.downtime), backgroundColor: prodBarColors, borderRadius: 4 }]
+      datasets: [{ label: 'Breakdown Time (min)', data: prodTotals.map(row => row.downtime), backgroundColor: prodBarColors, borderRadius: 4 }]
     },
     options: downtimeOptions
-  }));
-
-  const monthlyTotals = monthKeys.map(month => {
-    const group = rows.filter(row => row.month === month);
-    return {
-      loading: sum(group, 'loadingTimeMinutes'),
-      breakdown: sum(group, 'breakdownTimeMinutes')
-    };
-  });
-  state.charts.set('reliabilityTimeChart', new Chart(document.getElementById('reliabilityTimeChart').getContext('2d'), {
-    type: 'bar',
-    data: {
-      labels: monthLabels,
-      datasets: [
-        { label: chartLabel('Loading Time (min)'), data: monthlyTotals.map(row => row.loading), backgroundColor: '#374151', borderRadius: 3 },
-        { label: chartLabel('Breakdown Time (min)'), data: monthlyTotals.map(row => row.breakdown), backgroundColor: '#D62828', borderRadius: 3 }
-      ]
-    },
-    options: chartBaseOptions()
   }));
 
   const frequencyOptions = chartBaseOptions();
@@ -450,7 +460,7 @@ function renderReliabilityCharts(rows) {
     type: 'bar',
     data: {
       labels: prodTotals.map(row => row.prod),
-      datasets: [{ label: chartLabel('Frequency Breakdown'), data: prodTotals.map(row => row.frequency), backgroundColor: prodBarColors, borderRadius: 4 }]
+      datasets: [{ label: 'Frequency Breakdown', data: prodTotals.map(row => row.frequency), backgroundColor: prodBarColors, borderRadius: 4 }]
     },
     options: frequencyOptions
   }));
@@ -517,149 +527,103 @@ function bindTable(rootId, tableKey, render) {
   });
 }
 
-function highThreshold(rows, key) {
-  const values = rows.map(row => numeric(row[key])).filter(value => value > 0).sort((a, b) => a - b);
-  return values.length ? values[Math.floor((values.length - 1) * 0.9)] : Infinity;
+function breakdownStatus(value, threshold) {
+  if (!threshold || threshold.high === null || threshold.low === null) return '';
+  if (value >= threshold.high) return '<span class="ml-1 inline-flex rounded-full border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-bold text-[#991B1B]">High</span>';
+  if (value <= threshold.low) return '<span class="ml-1 inline-flex rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-1.5 py-0.5 text-[9px] font-bold text-[#166534]">Low</span>';
+  return '';
 }
 
-function highMarker(value, threshold) {
-  return value >= threshold
-    ? '<span class="ml-1 inline-flex rounded-full border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-bold text-[#991B1B]">High</span>'
-    : '';
-}
-
-function renderMasterTable() {
-  const rows = filteredMachines('reliability', document.getElementById('machineMasterSearch').value);
-  renderTable('machineMasterTableRoot', 'master', rows, [
-    { key: 'machineId', label: 'Machine ID' },
-    { key: 'machineName', label: 'Machine Name' },
-    { key: 'location', label: 'Machine Location' },
-    { key: 'line', label: 'Machine Line' },
-    { key: 'maker', label: 'Machine Maker' }
-  ], row => `<tr class="border-b border-[#E5E7EB] hover:bg-[#F8F9FA]"><td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.machineId)}</td><td class="px-3 py-2">${escapeHtml(row.machineName)}</td><td class="px-3 py-2">${escapeHtml(row.location)}</td><td class="px-3 py-2">${escapeHtml(row.line)}</td><td class="px-3 py-2">${escapeHtml(row.maker)}</td></tr>`,
-  'No machine master records match the current filters.');
-}
-
-function worstColumns() {
-  return [
-    { key: 'prod', label: 'PROD' },
-    { key: 'section', label: 'Section' },
-    { key: 'line', label: 'Line' },
-    { key: 'machineId', label: 'Machine No' },
-    { key: 'downTime', label: 'Down Time*' },
-    { key: 'frequency', label: 'Frequency Trouble' },
-    { key: 'machineType', label: 'Type Machine' },
-    { key: 'maker', label: 'Maker' }
-  ];
-}
-
-function renderWorstTable() {
-  const rows = filteredWorst('reliability', document.getElementById('worstMachineSearch').value);
-  const downtimeThreshold = highThreshold(rows, 'downTime');
-  const frequencyThreshold = highThreshold(rows, 'frequency');
-  renderTable('worstMachineTableRoot', 'worst', rows, worstColumns(), row =>
-    `<tr class="border-b border-[#E5E7EB] hover:bg-[#F8F9FA]"><td class="px-3 py-2">${escapeHtml(row.prod)}</td><td class="px-3 py-2">${escapeHtml(row.section)}</td><td class="px-3 py-2">${escapeHtml(row.line)}</td><td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.machineId)}</td><td class="px-3 py-2">${formatNumber(row.downTime, 3)}${highMarker(row.downTime, downtimeThreshold)}</td><td class="px-3 py-2">${formatNumber(row.frequency)}${highMarker(row.frequency, frequencyThreshold)}</td><td class="px-3 py-2">${escapeHtml(row.machineType)}</td><td class="px-3 py-2">${escapeHtml(row.maker)}</td></tr>`,
-    'No April machine summaries match the current filters.');
-}
-
-function renderReliability() {
-  if (!state.data) return;
-  const rows = filteredMonthlyForCharts();
-  renderKpis(rows);
-  renderReliabilityCharts(rows);
-  renderMasterTable();
-  renderWorstTable();
-}
-
-function callSystemMachineRows(search = '') {
-  const worst = filteredWorst('callSystem', search);
-  const machines = machineMasterMap();
-  const downtimeThreshold = highThreshold(worst, 'downTime');
-  const frequencyThreshold = highThreshold(worst, 'frequency');
-  return worst.map(row => {
-    const master = machines.get(row.machineId);
+function machineSummaryRows(prefix, search = '') {
+  const rows = periodRows(prefix, state.data.worstApril, false);
+  return filteredWorstRows(rows, search).map(row => {
+    const master = machineById().get(row.machineId);
     return {
-      section: row.section,
-      machineId: row.machineId,
-      machineName: master?.machineName || '',
-      machineType: row.machineType,
-      location: master?.location || '',
-      line: master?.line || row.line,
-      maker: master?.maker || row.maker,
-      downTime: row.downTime,
-      frequency: row.frequency,
-      downtimeThreshold,
-      frequencyThreshold
+      ...row,
+      machineName: master?.machineName || ''
     };
   });
 }
 
-function renderCallSystem() {
-  if (!state.data) return;
-  const monthly = monthlyRows('callSystem');
-  const worstCount = filteredWorst('callSystem').length;
-  const worst = callSystemMachineRows(document.getElementById('callSystemMachineSearch').value);
-  document.getElementById('callSystemKpiFrequency').textContent = monthly.length ? formatNumber(sum(monthly, 'frequency')) : '-';
-  document.getElementById('callSystemKpiDowntime').textContent = monthly.length ? formatDuration(sum(monthly, 'breakdownTimeMinutes')) : '-';
-  document.getElementById('callSystemKpiMachines').textContent = formatNumber(worstCount);
-  document.getElementById('callSystemKpiMaster').textContent = formatNumber(filteredMachines('callSystem').length);
-  renderTable('callSystemMachineTableRoot', 'callSystemMachine', worst, [
-    { key: 'section', label: 'Section' },
-    { key: 'machineId', label: 'Machine ID' },
-    { key: 'machineName', label: 'Machine Name' },
-    { key: 'location', label: 'Machine Location' },
-    { key: 'line', label: 'Machine Line' },
-    { key: 'maker', label: 'Machine Maker' },
+function renderSummaryTable() {
+  const rows = machineSummaryRows('Summary', document.getElementById('breakdownSummarySearch').value);
+  renderTable('breakdownSummaryTableRoot', 'summary', rows, [
+    { key: 'machineId', label: 'Machine Name / Machine ID' },
     { key: 'machineType', label: 'Machine Type' },
-    { key: 'downTime', label: 'Breakdown Time*' },
-    { key: 'frequency', label: 'Frequency Breakdown' }
-  ], row => `<tr class="border-b border-[#E5E7EB] hover:bg-[#F8F9FA]"><td class="px-3 py-2">${escapeHtml(row.section)}</td><td class="px-3 py-2 font-mono font-bold">${escapeHtml(row.machineId)}</td><td class="px-3 py-2">${escapeHtml(row.machineName || '-')}</td><td class="px-3 py-2">${escapeHtml(row.location || '-')}</td><td class="px-3 py-2">${escapeHtml(row.line)}</td><td class="px-3 py-2">${escapeHtml(row.maker)}</td><td class="px-3 py-2">${escapeHtml(row.machineType)}</td><td class="px-3 py-2">${formatNumber(row.downTime, 3)}${highMarker(row.downTime, row.downtimeThreshold)}</td><td class="px-3 py-2">${formatNumber(row.frequency)}${highMarker(row.frequency, row.frequencyThreshold)}</td></tr>`,
-  'No April machine summaries match the current filters.');
-  renderTable('callSystemMonthlyTableRoot', 'callSystemMonthly', monthly, [
-    { key: 'month', label: 'Month' },
-    { key: 'prod', label: 'PROD' },
-    { key: 'loadingTimeMinutes', label: 'Loading Time (min)' },
-    { key: 'breakdownTimeMinutes', label: 'Breakdown Time (min)' },
-    { key: 'frequency', label: 'Frequency Breakdown' }
-  ], row => `<tr class="border-b border-[#E5E7EB] hover:bg-[#F8F9FA]"><td class="px-3 py-2">${escapeHtml(row.month)}</td><td class="px-3 py-2">${escapeHtml(row.prod)}</td><td class="px-3 py-2 text-right">${formatNumber(row.loadingTimeMinutes)}</td><td class="px-3 py-2 text-right">${formatNumber(row.breakdownTimeMinutes)}</td><td class="px-3 py-2 text-right">${formatNumber(row.frequency)}</td></tr>`,
-  'No monthly breakdown aggregates match the current filters.');
+    { key: 'section', label: 'Section' },
+    { key: 'downTime', label: 'Breakdown Time (source unit)' },
+    { key: 'frequency', label: 'Breakdown Frequency' }
+  ], row => `<tr class="border-b border-[#E5E7EB] hover:bg-[#F8F9FA]"><td class="px-3 py-2"><span class="font-bold">${escapeHtml(row.machineName || '-')}</span><span class="block font-mono text-[10px] text-[#6B7280]">${escapeHtml(row.machineId)}</span></td><td class="px-3 py-2">${escapeHtml(row.machineType || '-')}</td><td class="px-3 py-2">${escapeHtml(row.section || '-')}</td><td class="px-3 py-2">${formatNumber(row.downTime, 3)}${breakdownStatus(row.downTime, BREAKDOWN_THRESHOLDS.timeMinutes)}</td><td class="px-3 py-2">${formatNumber(row.frequency)}${breakdownStatus(row.frequency, BREAKDOWN_THRESHOLDS.frequency)}</td></tr>`,
+  'No breakdown summary records match the selected period and filters.');
 }
 
-function renderAll() {
-  renderReliability();
-  renderCallSystem();
+function renderWorstTable() {
+  const rows = machineSummaryRows('Worst', document.getElementById('worstMachineSearch').value);
+  renderTable('worstMachineTableRoot', 'worst', rows, [
+    { key: 'machineId', label: 'Machine Name / Machine ID' },
+    { key: 'machineType', label: 'Machine Type' },
+    { key: 'section', label: 'Section' },
+    { key: 'downTime', label: 'Breakdown Time (source unit)' },
+    { key: 'frequency', label: 'Breakdown Frequency' }
+  ], row => `<tr class="border-b border-[#E5E7EB] hover:bg-[#F8F9FA]"><td class="px-3 py-2"><span class="font-bold">${escapeHtml(row.machineName || '-')}</span><span class="block font-mono text-[10px] text-[#6B7280]">${escapeHtml(row.machineId)}</span></td><td class="px-3 py-2">${escapeHtml(row.machineType || '-')}</td><td class="px-3 py-2">${escapeHtml(row.section || '-')}</td><td class="px-3 py-2">${formatNumber(row.downTime, 3)}${breakdownStatus(row.downTime, BREAKDOWN_THRESHOLDS.timeMinutes)}</td><td class="px-3 py-2">${formatNumber(row.frequency)}${breakdownStatus(row.frequency, BREAKDOWN_THRESHOLDS.frequency)}</td></tr>`,
+  'No worst-machine records match the selected period and filters.');
 }
 
-function updateReliabilityDataNoticeForLanguage() {
-  const months = [...new Set(state.data?.monthly.map(row => row.month) || [])].sort();
-  updateReliabilityDataNotice(months[0] || '', months[months.length - 1] || '');
+function renderMonthlyCard() {
+  const uniqueMachines = new Set(
+    state.data.worstApril
+      .filter(row => row.frequency > 0)
+      .map(row => row.machineId)
+      .filter(Boolean)
+  );
+  document.getElementById('monthlyAffectedMachineCount').textContent = formatNumber(uniqueMachines.size);
+  document.getElementById('monthlyAffectedPeriod').textContent = 'April (year unavailable)';
+  document.getElementById('monthlyAffectedDetail').textContent =
+    `Counted ${formatNumber(uniqueMachines.size)} unique Machine ID values with frequency > 0. Previous-month comparison is unavailable from the current source.`;
 }
 
-function resetFilters(prefix) {
-  ['FromMonth', 'ToMonth'].forEach(suffix => { document.getElementById(`${prefix}${suffix}`).value = ''; });
+function renderReliability() {
+  if (!state.data) return;
+  const rows = monthlyRows();
+  const loadingRows = periodRows('Loading', state.data.monthly.filter(row =>
+    selectedValue('reliabilityProdFilter') === 'ALL' || row.prod === selectedValue('reliabilityProdFilter')
+  ), true);
+  renderKpis(rows);
+  renderReliabilityCharts(rows, loadingRows);
+  renderSummaryTable();
+  renderWorstTable();
+  renderMonthlyCard();
+  document.getElementById('reliabilitySummaryPeriodDetail').textContent =
+    `${periodDetail('Summary', false)} High/Low classification is unavailable because validated thresholds are not in the source.`;
+  document.getElementById('reliabilityWorstPeriodDetail').textContent =
+    `${periodDetail('Worst', false)} Ranking uses source breakdown time; frequency is supporting information.`;
+  document.getElementById('reliabilityLoadingPeriodDetail').textContent =
+    `${periodDetail('Loading', true)} Ratio uses accumulated totals: Loading Time / (Loading Time + Breakdown Time) × 100%.`;
+}
+
+function resetFilters() {
+  document.getElementById('reliabilityFromMonth').value = '';
+  document.getElementById('reliabilityToMonth').value = '';
   ['ProdFilter', 'SectionFilter', 'LocationFilter', 'MakerFilter'].forEach(suffix => {
-    document.getElementById(`${prefix}${suffix}`).value = 'ALL';
+    document.getElementById(`reliability${suffix}`).value = 'ALL';
   });
-  if (prefix === 'reliability') {
-    document.getElementById('machineMasterSearch').value = '';
-    document.getElementById('machineMasterLineFilter').value = 'ALL';
-    document.getElementById('worstMachineSearch').value = '';
-  } else document.getElementById('callSystemMachineSearch').value = '';
-  state.reliabilityPage.master.page = 1;
+  ['Summary', 'Worst', 'Loading'].forEach(prefix => {
+    document.getElementById(`reliability${prefix}Period`).value = 'ALL';
+    updatePeriodControls(prefix);
+  });
+  document.getElementById('breakdownSummarySearch').value = '';
+  document.getElementById('worstMachineSearch').value = '';
+  state.reliabilityPage.summary.page = 1;
   state.reliabilityPage.worst.page = 1;
-  state.reliabilityPage.callSystemMachine.page = 1;
-  state.reliabilityPage.callSystemMonthly.page = 1;
-  renderAll();
+  renderReliability();
 }
 
 function setLoading(loading) {
-  ['reliability', 'callSystem'].forEach(prefix => {
-    document.getElementById(`${prefix === 'reliability' ? 'reliability' : 'callSystem'}LoadingState`).classList.toggle('hidden', !loading);
-    document.getElementById(`${prefix === 'reliability' ? 'reliability' : 'callSystem'}Content`).classList.toggle('hidden', loading);
-    const error = document.getElementById(`${prefix === 'reliability' ? 'reliability' : 'callSystem'}ErrorState`);
-    error.classList.add('hidden');
-    error.textContent = '';
-  });
+  document.getElementById('reliabilityLoadingState').classList.toggle('hidden', !loading);
+  document.getElementById('reliabilityContent').classList.toggle('hidden', loading);
+  const error = document.getElementById('reliabilityErrorState');
+  error.classList.add('hidden');
+  error.textContent = '';
 }
 
 async function reloadData() {
@@ -668,58 +632,55 @@ async function reloadData() {
     state.data = await fetchMachineReliabilityData();
     populateFilters();
     setLoading(false);
-    renderAll();
+    renderReliability();
   } catch (error) {
     console.error('Unable to load machine reliability data.', error);
-    ['reliability', 'callSystem'].forEach(prefix => {
-      const id = prefix === 'reliability' ? 'reliability' : 'callSystem';
-      document.getElementById(`${id}LoadingState`).classList.add('hidden');
-      document.getElementById(`${id}Content`).classList.add('hidden');
-      const message = document.getElementById(`${id}ErrorState`);
-      message.textContent = `${error.message} Check the workbook and network, then select Reload data.`;
-      message.classList.remove('hidden');
-    });
+    document.getElementById('reliabilityLoadingState').classList.add('hidden');
+    document.getElementById('reliabilityContent').classList.add('hidden');
+    const message = document.getElementById('reliabilityErrorState');
+    message.textContent = `${error.message} Check the workbook and network, then select Reload data.`;
+    message.classList.remove('hidden');
   }
 }
 
-function bindFilters(prefix) {
-  ['FromMonth', 'ToMonth', 'ProdFilter', 'SectionFilter', 'LocationFilter', 'MakerFilter'].forEach(suffix => {
-    const element = document.getElementById(`${prefix}${suffix}`);
-    element.addEventListener('input', renderAll);
-    element.addEventListener('change', renderAll);
+function bindFilters() {
+  ['reliabilityFromMonth', 'reliabilityToMonth', 'reliabilityProdFilter', 'reliabilitySectionFilter', 'reliabilityLocationFilter', 'reliabilityMakerFilter']
+    .forEach(id => {
+      document.getElementById(id).addEventListener('input', renderReliability);
+      document.getElementById(id).addEventListener('change', renderReliability);
+    });
+  ['Summary', 'Worst', 'Loading'].forEach(prefix => {
+    const period = document.getElementById(`reliability${prefix}Period`);
+    period.addEventListener('change', () => {
+      updatePeriodControls(prefix);
+      renderReliability();
+    });
+    [`reliability${prefix}Month`, `reliability${prefix}Year`, `reliability${prefix}From`, `reliability${prefix}To`].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderReliability);
+    });
   });
 }
 
 export function initializeMachineReliability() {
-  bindTable('machineMasterTableRoot', 'master', renderMasterTable);
+  bindTable('breakdownSummaryTableRoot', 'summary', renderSummaryTable);
   bindTable('worstMachineTableRoot', 'worst', renderWorstTable);
-  bindTable('callSystemMachineTableRoot', 'callSystemMachine', renderCallSystem);
-  bindTable('callSystemMonthlyTableRoot', 'callSystemMonthly', renderCallSystem);
-  bindFilters('reliability');
-  bindFilters('callSystem');
-  document.getElementById('machineMasterSearch').addEventListener('input', () => {
-    state.reliabilityPage.master.page = 1;
-    renderMasterTable();
-  });
-  document.getElementById('machineMasterLineFilter').addEventListener('change', () => {
-    state.reliabilityPage.master.page = 1;
-    renderMasterTable();
+  bindFilters();
+  document.getElementById('breakdownSummarySearch').addEventListener('input', () => {
+    state.reliabilityPage.summary.page = 1;
+    renderSummaryTable();
   });
   document.getElementById('worstMachineSearch').addEventListener('input', () => {
     state.reliabilityPage.worst.page = 1;
     renderWorstTable();
   });
-  document.getElementById('callSystemMachineSearch').addEventListener('input', () => {
-    state.reliabilityPage.callSystemMachine.page = 1;
-    renderCallSystem();
-  });
-  document.getElementById('resetReliabilityFiltersBtn').addEventListener('click', () => resetFilters('reliability'));
-  document.getElementById('resetCallSystemFiltersBtn').addEventListener('click', () => resetFilters('callSystem'));
+  document.getElementById('resetReliabilityFiltersBtn').addEventListener('click', resetFilters);
   document.getElementById('reloadReliabilityDataBtn').addEventListener('click', reloadData);
-  document.getElementById('reloadCallSystemDataBtn').addEventListener('click', reloadData);
   document.getElementById('languageToggleBtn').addEventListener('click', () => {
-    updateReliabilityDataNoticeForLanguage();
-    requestAnimationFrame(renderAll);
+    updateReliabilityDataNotice(
+      state.data?.monthly.map(row => row.month).sort()[0] || '',
+      state.data?.monthly.map(row => row.month).sort().at(-1) || ''
+    );
+    requestAnimationFrame(renderReliability);
   });
   window.addEventListener('machine-reliability-view-shown', renderReliability);
   window.addEventListener('themechange', renderReliability);

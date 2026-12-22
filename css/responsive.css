@@ -1052,12 +1052,6 @@ thead th.sticky-col-right {
       overflow: auto;
     }
 
-    body.dark-mode #callSystemContent > div:first-child {
-      border-color: #854D0E !important;
-      background-color: #3F3418 !important;
-      color: #FDE68A !important;
-    }
-
     .maintenance-calendar-detail-modal {
       width: min(96vw, 56rem);
     }
